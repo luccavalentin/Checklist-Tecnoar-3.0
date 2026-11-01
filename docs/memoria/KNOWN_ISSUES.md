@@ -1,0 +1,67 @@
+# Problemas conhecidos
+
+**Consulte antes de tratar algo como bug novo.** Origem: `docs/AUDITORIA-2026-09-13.md`
+(dívida por prioridade) e `docs/MIGRACAO-SUPABASE-VPS.md` seção 8.
+
+## Quebrado de verdade hoje
+
+| # | Problema | Causa | Efeito |
+| --- | --- | --- | --- |
+| 1 | Apagar mensagem e segundo tique no chat do chamado falham | `20261009_conversa_completa.sql` nunca aplicada | `sos_apagar_mensagem` e `sos_marcar_mensagens_entregues` não existem no banco |
+| 2 | Chat com a Tecnoar mostra "canal ainda não ativado" | `20261024_chat_equipe_tecnoar.sql` nunca aplicada | tela inutilizável |
+| 3 | Totais errados com volume | somas e listas feitas no cliente | Visão Geral, uso de tags, exportação de clientes e Garantias (teto de 200) **erram sem aviso acima de 1.000 linhas** |
+
+Os itens 1 e 2 devem ser resolvidos **antes de clonar o banco** para a VPS, para
+a cópia nascer correta.
+
+## Risco de perder trabalho ou dados
+
+| # | Problema | Nota |
+| --- | --- | --- |
+| 4 | **~42 mil linhas existem só neste computador** | o SOS inteiro, migrações, testes e funções. Commitar e dar push é o item nº 1 da auditoria. Depois, fazer `deploy/publicar.sh` recusar publicar com árvore suja e gravar o commit publicado |
+| 5 | Backup sem restauração testada e sem cópia fora | o `backup.sh` da VPS foi testado, mas não está agendado e não sai da VPS; PITR do plano Supabase não confirmado |
+| 6 | Supabase Auth: confirmação de e-mail e proteção contra senha vazada desligadas | sem confirmação, conta do app **nunca herda cadastro sozinha** — a central vincula. Ajuste é no painel |
+
+## Armadilhas que já custaram tempo (não repetir)
+
+- **`COMPOSE_FILE` no `.env` oficial do Supabase desliga o override
+  automático.** Apontando só para `docker-compose.yml`, os ajustes de porta eram
+  ignorados em silêncio e o Postgres subiu exposto em `0.0.0.0`, numa VPS sem
+  firewall ativo. Hoje a variável lista os três arquivos.
+- **O banco do Supabase só atende em IPv6.** O host tem; os containers do
+  compose, não. O cliente roda num container com `--network host`.
+- **Senha com `@` quebra a URL `postgresql://`.** Usar `PGPASSWORD` e
+  parâmetros, não URL.
+- **`docker compose exec -T` engole o stdin do script.** Dentro de heredoc
+  precisa de `< /dev/null`, ou o resto do script desaparece sem erro.
+- **Monolito `20260912_sos_tecnoar.sql`**: produção o divide em oito partes.
+  Aplicá-lo depois do histórico reinstala versões antigas de nove funções do
+  SOS. Está em `JA-APLICADAS.json` por isso.
+- **Rota registrada sem tela em `TELAS`** cai em `ModuloPendente` — se o item
+  apareceu no menu e a tela "não existe", é isso.
+- `DOCUMENTACAO-TECNICA.md` seção 13 descreve o despacho com **60 km**; a
+  migração `20261002` mudou a regra para **80 km medidos da base**. Documento
+  desatualizado, não bug.
+- A senha do banco de produção está em `/opt/supabase/.senha-producao` (600) na
+  VPS. **Apagar quando a migração terminar.**
+
+## Dívida estrutural (não é bug, é custo)
+
+| # | Item | Tamanho |
+| --- | --- | --- |
+| 7 | **Chamadas diretas ao Supabase espalhadas pelas telas** do Checklist; falta `src/dados/<domínio>.ts` com chaves de cache padronizadas, como já existe em `src/sos/api.ts`. A auditoria de 13/09/2026 contou 393 chamadas em 64 telas; em 31/10/2026, **60 arquivos de `src/paginas` têm `.from('` ou `.rpc(`**. Para remedir, sem depender de número escrito à mão: `grep -rlE "\.from\('\|\.rpc\(" src/paginas \| wc -l` | G |
+| 8 | Arquivos gigantes: Fornecedores 1.355, ConfiguracoesSOS 1.330, Clientes 1.087, EditorOS 1.039, DetalheChamado, Usuarios, Checklists; no app FluxoSOS, ChamadoCliente, EmServico | M/G |
+| 9 | Três kits de interface: páginas "Premium" do Checklist com cores fixas (`KpiCard` definido **8 vezes**) e dois kits no app (`comum/ui.tsx` e `mecanico/ui.tsx`) que já divergem | M |
+| 10 | `sos_vigiar` existe em **duas cópias de ~200 linhas**; falta uma função por arquivo | M |
+| 11 | `src/tipos/supabase.ts` não conhece nenhuma tabela `sos_`; os tipos do SOS são escritos à mão | P |
+| 12 | Tempo real assina tabelas inteiras e recarrega tudo a cada evento | M/G |
+| 13 | `notificacoes`, `sos_eventos`, `sos_ia_mensagens` e `auditoria` crescem para sempre, sem retenção | P |
+| 14 | `eslint-disable` para um linter que não está instalado: **30 ocorrências em 20 arquivos** de `src/` e `app/src/` em 31/10/2026 | P |
+| 15 | OSRM de demonstração, Nominatim e tiles do OSM **não permitem uso comercial intenso** | M |
+| 16 | Omie apaga cliente que perdeu a tag (cascata em agendamentos, contratos e histórico do SOS); deveria inativar | P |
+
+## Pendências de desempenho deliberadamente não resolvidas
+
+Registradas em `DOCUMENTACAO-TECNICA.md` seção 5 ("Pendências de desempenho
+deliberadamente não resolvidas" e "Pendência conhecida"). **Não "corrigir" sem
+ler o motivo lá.**

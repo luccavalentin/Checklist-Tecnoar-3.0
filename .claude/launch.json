@@ -1,0 +1,78 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tecnoar-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "sos-app-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "-c",
+        "vite.app.config.ts"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "sos-app-producao",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "-c",
+        "vite.app.config.ts",
+        "--port",
+        "4174",
+        "--strictPort"
+      ],
+      "port": 4174
+    },
+    {
+      "name": "checklist-na-vps",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "vps",
+        "--port",
+        "5175",
+        "--strictPort"
+      ],
+      "port": 5175
+    },
+    {
+      "name": "sos-na-vps",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "-c",
+        "vite.app.config.ts",
+        "--mode",
+        "vps",
+        "--port",
+        "5176",
+        "--strictPort"
+      ],
+      "port": 5176
+    },
+    {
+      "name": "omie-estoque-painel",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "ferramentas/omie-estoque/dados",
+        "--port",
+        "4190",
+        "--strictPort"
+      ],
+      "port": 4190
+    }
+  ]
+}

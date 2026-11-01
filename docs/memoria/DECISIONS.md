@@ -1,0 +1,42 @@
+# Decisões técnicas
+
+Por que as coisas são assim. **Leia antes de desfazer alguma delas.** Só entram
+decisões registradas; nada aqui é suposição. Mais recente no topo.
+
+| Data | Decisão | Por quê |
+| --- | --- | --- |
+| 31/10/2026 | `.claude/` sai do `.git/info/exclude`: hooks, comandos, `settings.json` e `launch.json` passam a ser versionados | automação fora do Git se perde ao trocar de máquina, e o objetivo da memória é justamente sobreviver a isso. O estado local continua ignorado, mas pelo `.gitignore`, que viaja com o repositório |
+| 31/10/2026 | Comando de hook com **caminho relativo**, não absoluto | caminho absoluto funcionava nesta máquina e quebraria em qualquer outra; agora que o arquivo é versionado, portabilidade vale mais que a garantia local |
+| 31/10/2026 | Pasta da memória chamada `docs/memoria/` | nenhum arquivo do projeto cita ferramenta de assistência |
+| 26/10/2026 | `COMPOSE_FILE` do `.env` da VPS lista os **três** arquivos de compose | com um só, os ajustes de porta eram ignorados em silêncio e o Postgres subiu exposto em `0.0.0.0` numa VPS sem firewall ativo |
+| 26/10/2026 | O cliente de banco na VPS roda em container com `--network host` | o Postgres do Supabase **só atende em IPv6**; o host tem, os containers do compose não |
+| 26/10/2026 | Conexão ao banco por `PGPASSWORD` e parâmetros, nunca por URL `postgresql://` | senha com `@` quebra a URL |
+| 26/10/2026 | Arquivos do Storage migram **só na virada** | migrar antes faz nascerem arquivos novos no meio da janela |
+| 25/10/2026 | **SendPulse** como SMTP | plano gratuito de 12.000/mês, 400/dia, 50/hora — o teto por hora é o primeiro a apertar e está muito acima do movimento atual |
+| 25/10/2026 | Recomendação: **reaproveitar o JWT secret** na virada | não há motivo para desconectar as quatro contas existentes |
+| 24/10/2026 | Peça 3D nova repete material, luz e ângulo do kit | meia dúzia de renders diferentes ao lado de ícones de traço lê como erro, não como escolha |
+| 24/10/2026 | O botão SOS continua um `<button>` HTML com aro de reserva no CSS | **pedido de socorro não pode depender de um arquivo de imagem carregar** |
+| 24/10/2026 | Peça 3D só acima de ~28 px; abas e atalhos usam um grupo desenhado para 24 px | peça detalhada pequena vira borrão |
+| 22/10/2026 | Autorizada a identidade 3D e o motion no SOS, preservando a marca original | pedido explícito do cliente, com os assets entregues |
+| 02/10/2026 | **Cobertura comercial (80 km da base) separada da proximidade operacional e do percurso** | eram três coisas num número só: `raio_busca_km` nasceu 80, nunca foi usado, e as ondas foram semeadas com 60 |
+| 02/10/2026 | Política de despacho **versionada** em tabela, sem onda ilimitada na versão 2 | mudar faixa ou tempo passa a ser edição de campo na Gestão SOS, sem deploy |
+| 30/09–01/10/2026 | Despacho em **ondas**, com a Tecnoar na primeira janela | chamado gritado para todo mundo não dá conta; e **Tecnoar longe vem antes de parceiro perto** por decisão de priorizar a própria operação |
+| 30/09/2026 | Onda final como rede de segurança (comportamento antigo) na versão 1 | melhor um mecânico longe do que caminhoneiro sozinho na pista — **revisto na versão 2**, que não tem onda ilimitada |
+| 30/09/2026 | `sos_ofertas` fecha a RLS do mecânico | o mecânico vê o chamado porque **tem oferta**, não porque o chamado existe |
+| 30/09/2026 | Chave `sos_config.despacho_em_ondas` para voltar ao comportamento antigo | poder reverter sem migração |
+| — | **Sem PostGIS**: pré-filtro de retângulo e haversine em `sos_distancia_km` | `npm run test:sos` roda em PGlite, que não tem a extensão; perder a suíte custa mais que o índice ganha. Trocar por `ST_DWithin` depois mexe só em `sos_candidatos` |
+| — | Toda view com `security_invoker = true` | sem isso a view roda com os privilégios de quem a criou e contorna a RLS das tabelas de origem |
+| — | Migração sempre em arquivo novo; `JA-APLICADAS.json` barra o que reverteria o histórico | reaplicar o monolito `20260912` reinstalava versões antigas de nove funções do SOS, e o teste passava a provar outra coisa |
+| — | UUID do Tecnoar como código de integração na Omie | reenviar atualiza em vez de duplicar |
+| — | Mapa de campos Omie **único**, em `_compartilhado/mapa.ts` | impede gravar preço de venda numa coluna chamada custo |
+| — | Rota sem tela registrada cai em `ModuloPendente` | a interface declara o que não existe em vez de fingir |
+| — | Primeira conta criada vira administrador ativo | bootstrap obrigatório: sem ele ninguém poderia aprovar ninguém |
+| — | PWA com **atualização por confirmação** | não trocar de versão no meio de um chamado |
+| — | Tailwind v4 sem `tailwind.config.js`; tokens em `src/styles/theme.css` | v4 configura por CSS |
+
+## Como registrar uma decisão nova
+
+Uma linha: data, a decisão em uma frase, e **o porquê** — o porquê é o que
+impede alguém de desfazer. Decisão de interface com diário mais longo vai para
+`DESIGN.md`; decisão de infraestrutura, para `docs/MIGRACAO-SUPABASE-VPS.md`.
+Aqui fica sempre o resumo com o link mental para o documento de origem.

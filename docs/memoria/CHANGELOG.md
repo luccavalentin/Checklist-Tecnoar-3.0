@@ -1,0 +1,70 @@
+# Histórico de mudanças
+
+Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
+`DESIGN.md`; para a infraestrutura, `docs/MIGRACAO-SUPABASE-VPS.md` seção 0.
+
+## Não commitado (árvore de trabalho, 31/10/2026)
+
+Cerca de **80 caminhos sujos** (a contagem exata está no checkpoint automático
+de [SESSION_HANDOFF.md](SESSION_HANDOFF.md)). Conteúdo resumido:
+
+- **Migrações novas** (8): `20261002_sos_cobertura_80km`,
+  `20261003_financeiro_recurso_de_permissao`,
+  `20261004_garantir_cliente_veiculo_sem_ambiguidade`,
+  `20261005_saida_patio_sem_ambiguidade`, `20261006_sos_reserva_atomica`,
+  `20261007_sos_orcamento_versionado`, `20261008_notificacoes_sem_emoji`,
+  `20261009_conversa_completa`. Mais
+  `supabase/aplicar-no-banco/cobertura-80km-e-correcoes.sql` e
+  `supabase/historico-producao/JA-APLICADAS.json`.
+- **Interface**: `src/componentes/ui/PopupSistema.tsx` + `popup-sistema.css`
+  (novos), ajustes em `Sobreposicoes.tsx`, `AlertaSOS.tsx`, `BuscaGlobal.tsx`,
+  `ConviteInstalacao.tsx`, `NotificacoesDoAparelho.tsx`, `CabecalhoOS.tsx`,
+  `ConfiguracoesSOS.tsx`, `main.tsx` dos dois apps.
+- **Ferramentas e scripts** (novos): `ferramentas/omie-estoque/`,
+  `scripts/banco/`, `scripts/testes-checklist/`, auxiliares em
+  `scripts/testes-sos/`.
+- **Documentação e design** (novos): `docs/produtos-sos/`, `design/telas/`,
+  `design/conceitos-3d/`, `design/sos-emblema.png`, duas artes em
+  `app/public/sos/mobile-3d/`.
+- **Memória do projeto** (novos): `CLAUDE.md`, os 17 documentos de
+  `docs/memoria/` e, em `.claude/`, `settings.json`, `launch.json`, 5 comandos
+  `memoria-*` e 6 scripts em `hooks/`.
+- `.gitignore`, `package.json`, `DESIGN.md`, `supabase/migrations/20260902_financeiro.sql`.
+- `tmp/` com ~30 scripts de verificação visual (descartáveis).
+
+**18 arquivos modificados, 825 inserções, 122 remoções** segundo `git diff --stat`.
+
+## Commits (mais recente primeiro)
+
+| Commit | O quê |
+| --- | --- |
+| `97259c6` | esqueleto do banco de teste ganha realtime e mime types do bucket |
+| `144560d` | e-mails de conta com a identidade Tecnoar |
+| `4b741ed` | plano e diário da migração do Supabase para a VPS |
+| `9a2fc05` | cabeçalho da Visão Geral, alvo de toque e fundo do acesso |
+| `add40ed` | tela de cobertura e despacho na central |
+| `3a0f54a` | chat humano e refino da interface dos aplicativos |
+| `14e65c3` | painel compactado, ação de novo chamado centralizada |
+| `96abc01` | identidade corrigida e elementos 3D completos nos aplicativos |
+| `4f6c8cf` | peças 3D na folha de status do mecânico |
+| `ec3cf05` | aviso de notificações removido do início do mecânico |
+| `26997d3` | `fetchpriority` repassado ao DOM das imagens |
+| `c50268c` | ícones regenerados e elementos 3D do cliente completos |
+| `cb60c96` | peças 3D destacadas nos temas claro e escuro |
+| `9137671` | experiência 3D unificada entre cliente e mecânico |
+| `0383852` | migrações do despacho em ondas num arquivo só |
+
+Para o histórico completo: `git log --oneline`.
+
+## Marcos anteriores
+
+| Data | Marco |
+| --- | --- |
+| 25–26/10/2026 | Pilha Supabase de pé na VPS, banco copiado e conferido, prova de ponta a ponta pelos dois aplicativos |
+| 24/10/2026 | Refinamento premium do 3D; identidade na versão do mecânico |
+| 22/10/2026 | Cliente autoriza a identidade 3D e entrega os arquivos oficiais de marca |
+| 01–02/10/2026 | Motor de ondas e cobertura de 80 km com bases/filiais |
+| 30/09/2026 | Ofertas e política de despacho |
+| 13/09/2026 | Auditoria do sistema (`docs/AUDITORIA-2026-09-13.md`) |
+| 12/09/2026 | SOS Tecnoar entra no banco (`20260912_sos_tecnoar.sql`) |
+| 02/09/2026 | Primeira migração do histórico versionado (`20260902_financeiro.sql`) |

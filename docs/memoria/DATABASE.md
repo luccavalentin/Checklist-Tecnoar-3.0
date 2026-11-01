@@ -1,0 +1,73 @@
+# Banco de dados
+
+PostgreSQL no Supabase, projeto **`zdhebeqlhynffxfmedvj`** (produção).
+Inventário completo de tabelas, views e domínios em `DOCUMENTACAO-TECNICA.md`
+seção 4; RLS e permissões na seção 5. **Não duplicar a lista aqui.**
+
+## Números de referência
+
+| | Documentação técnica (seção 4) | Cópia na VPS, 26/10/2026 |
+| --- | --- | --- |
+| Tabelas | 71 + 7 views | 96 tabelas |
+| Funções | — | 198 |
+| Políticas RLS | — | 292 |
+| Índices / gatilhos / enums | — | 343 / 60 / 58 |
+
+A diferença entre 71 e 96 é o SOS, que cresceu depois da seção 4 ser escrita.
+`[velho]` — a seção 4 precisa de recontagem.
+
+## Regras que não se quebram
+
+1. **Toda mudança de schema é uma migração nova** em `supabase/migrations/`,
+   com data no nome. **Nunca reaplicar arquivo antigo**: funções redefinidas
+   depois voltariam à versão velha.
+2. **`supabase/historico-producao/`** guarda a cópia do que já rodou em
+   produção e é o que recria o banco nos testes.
+3. **`supabase/historico-producao/JA-APLICADAS.json`** lista as migrações que
+   **não** devem ser aplicadas por cima do histórico. A regra não é "já está em
+   produção", é "aplicar isto reverteria o histórico". Caso que motivou a lista:
+   `20260912_sos_tecnoar.sql` é um monolito que a produção divide em oito
+   partes; aplicá-lo depois do histórico reinstalava versões antigas de nove
+   funções do SOS e o teste passava a provar outra coisa.
+4. **Toda view nova declara `security_invoker = true`.** Sem isso a view roda
+   com os privilégios de quem a criou e **contorna a RLS das tabelas de
+   origem** — seria a saída mais fácil para vazar a base inteira.
+5. **Depois de mudar o schema, regerar `src/tipos/supabase.ts`** a partir dos
+   tipos do projeto. Não editar à mão. `[velho]` hoje esse arquivo **não conhece
+   nenhuma tabela `sos_`**: os tipos do SOS são escritos à mão.
+6. **RLS ativa em todas as tabelas.** A interface não é camada de segurança.
+
+## O repositório não é o retrato do banco
+
+Existem migrações no repositório que **nunca rodaram em produção**. Conferido no
+backteste de 25/10/2026:
+
+| Migração | Efeito de não estar aplicada |
+| --- | --- |
+| `20261009_conversa_completa.sql` | `sos_apagar_mensagem` e `sos_marcar_mensagens_entregues` não existem: apagar mensagem e o segundo tique falham no chat do chamado |
+| `20261024_chat_equipe_tecnoar.sql` | o Chat com a Tecnoar mostra "canal ainda não ativado" |
+
+Das 117 funções que os dois aplicativos chamam, **111 existem e estão liberadas**
+em produção; as 6 que faltam são exatamente dessas duas migrações.
+
+**Antes de afirmar que algo existe no banco, confira no banco.** Em
+`scripts/banco/` há dois utilitários: `comparar-impressao.mjs` (compara o
+repositório com o banco) e `gerar-arquivo-unico.mjs` (consolida migrações para
+colar no painel).
+
+Para aplicar o chat da equipe há um passo a passo próprio em
+`docs/CHAT-TECNOAR-ATIVACAO.md`, com um aviso que importa: aplicar **somente**
+`20261024_chat_equipe_tecnoar.sql`, nunca o conjunto todo de migrações antigas.
+
+## Pasta `aplicar-no-banco/`
+
+SQL consolidado, pronto para colar no painel do Supabase quando uma mudança
+precisa entrar em produção sem CLI. Hoje contém
+`cobertura-80km-e-correcoes.sql` `[?]` — verificar se já foi aplicado.
+
+## Testes
+
+`npm run test:sos` e `npm run test:checklist` recriam o banco num PostgreSQL
+local em memória a partir de `historico-producao/`. **Não tocam na produção.**
+Não existe ambiente de teste separado no Supabase: teste de banco real é feito
+em produção dentro de transação desfeita (dívida registrada).

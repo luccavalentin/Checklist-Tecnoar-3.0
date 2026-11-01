@@ -17,3 +17,9 @@ docs/manual/*.png
 # Capturas e artefatos gerados por scripts de teste/manual
 output/
 .claude/settings.local.json
+
+# estado interno da memoria do projeto (local, nao versionado)
+.claude/.memoria-estado.json
+.claude/memoria-sessoes.log
+.claude/scheduled_tasks.lock
+.claude/scheduled_tasks.json

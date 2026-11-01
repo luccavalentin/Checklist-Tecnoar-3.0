@@ -1,0 +1,115 @@
+# Sistema visual
+
+**`DESIGN.md` é a fonte da verdade** e traz o diário das decisões de interface,
+com data. Aqui ficam os pontos que não se descobre lendo código.
+
+## Marca
+
+- Três versões oficiais em `public/brand/`: `tecnoar-negativo.svg` (fundo
+  escuro), `tecnoar-positivo.svg` (fundo claro), `tecnoar-mono.svg`.
+- `<Logo>` (`src/componentes/marca/`) escolhe sozinho pelo tema.
+- Preservar proporção, desenho e cores. **Não** criar símbolo reduzido
+  alternativo, recolorir, nem substituir por texto, iniciais ou arte gerada.
+- Referência de marca entregue pelo cliente em 22/10/2026: `LOGOS TECNOAR.pdf`
+  e `.cdr`.
+
+## Cor — **são duas paletas, uma por produto** `[ok]`
+
+Isto já foi confundido com erro de documentação. Não é:
+
+| Produto | Onde está | Navy | Laranja | Ciano |
+| --- | --- | --- | --- | --- |
+| **Checklist** | `src/styles/theme.css` (`--c-surface`, `--c-accent`, `--c-cyan`) | `#081830` | `#fc6400` | `#00a8e8` |
+| **App SOS** | CSS e TSX de `app/src/**` | `#0D1C33` | `#FF6600` | `#00AFEF` |
+
+O `README.md` descreve a do Checklist; o `DESIGN.md`, a do SOS. **Ao mexer em
+cor, confira em qual dos dois produtos você está.**
+
+### Paleta completa do app SOS (`DESIGN.md`)
+
+| Papel | Valor |
+| --- | --- |
+| Navy principal, cabeçalho, tema escuro | `#0D1C33` |
+| Azul institucional | `#002061` |
+| Ciano da marca, indicadores, foco | `#00AFEF` |
+| Laranja da marca e ação SOS | `#FF6600` |
+| Fundo claro do início | `#F5F7FB` |
+| Superfície escura do cliente | `#162A45` |
+| Texto secundário escuro | `#C4D3E5` |
+
+Variantes escuras para texto pequeno sobre branco: `#006895`, `#AD4300`.
+**Ciano e laranja puros não servem para texto pequeno em fundo branco.**
+Estado operacional mantém cor semântica e **nunca** é comunicado só pela cor.
+
+Tokens do Checklist em `src/styles/theme.css` (Tailwind v4, sem
+`tailwind.config.js`).
+
+## Tipografia
+
+App SOS: **Geist** e **Geist Mono** locais em `app/public/fonts`, declaradas em
+`tecnoar-fonts.css`; `app/index.html` antecipa o latin. Licença em `OFL.txt` e
+proveniência em `SOURCES.md`. Mono só onde largura fixa ajuda; tempo, distância
+e valores podem usar algarismos tabulares. **O Checklist preserva a tipografia
+que já tem.** Ícones: Lucide React, com rótulo visível ou nome acessível.
+
+## Arte 3D
+
+- Produção em `app/public/sos/kit-3d`. **`app/src/comum/kit3d.ts` é a única
+  porta**: nenhum caminho de imagem escrito solto numa tela.
+- Toda peça usa a mesma montagem: alumínio usinado, verniz laranja `#ff6600`,
+  fio de luz ciano `#00afef`, luz principal no alto à esquerda. **Peça nova
+  repete material, luz e ângulo.** Não gerar texto dentro das imagens.
+- **Tamanho manda no formato.** Peça detalhada abaixo de ~28 px vira borrão: a
+  estrela é 3D na avaliação (46 px) e de traço nas listas. O grupo de abas e
+  atalhos foi desenhado para ler a 24 px (silhueta grossa, poucas partes, muito
+  contraste) — peça de grupo detalhado não serve de aba, e vice-versa.
+- Peça fora de foco recua (`saturate` baixo, opacidade menor); a escolhida
+  acende e cresce um fio.
+- Toda peça pequena entra por `comum/Arte.tsx`, que **cai no ícone de traço** se
+  o arquivo não carregar. Nenhuma tela fica com buraco.
+- Arte decorativa: `alt` vazio, `aria-hidden`, `onError` que a esconde, e **não
+  captura toque**.
+- **O SOS continua um botão HTML.** "SOS TECNOAR" é texto por cima da peça e o
+  CSS tem aro laranja de reserva atrás: se a imagem não carregar, o alvo segue
+  redondo, legível e tocável. **Pedido de socorro não depende de um arquivo.**
+
+## Composição
+
+Superfícies sólidas, raios de 12 a 16 px, sombras suaves com deslocamento.
+Folhas inferiores e navegação têm raio maior. Alvos principais amplos;
+**não reduzir o SOS para acomodar decoração**. Em tela compacta, reduzir
+primeiro a altura da frota e os espaços auxiliares. Usar as safe areas.
+
+O acompanhamento conserva mapa Leaflet, rota, pinos e dados reais. **Nunca
+substituir o mapa por imagem nem inventar ETA, distância, disponibilidade ou
+avaliação para preencher a composição.**
+
+CSS por área: `cliente/inicio/inicio-premium.css`, `botaoSOS.css`,
+`cliente/chamado/avaliacao.css`, `acompanhamento-premium.css`,
+`comum/experiencia.css`, `comum/botoes-3d.css`, `mecanico/mecanico3d.css`.
+No Checklist: `src/componentes/ui/popup-sistema.css` e `Sobreposicoes.tsx`.
+
+## Movimento
+
+| O quê | Duração |
+| --- | --- |
+| Ações | 120 a 180 ms |
+| Folhas e cabeçalhos | 180 a 280 ms |
+| Entrada da frota inicial | 680 ms |
+| Respiro do botão SOS | 3,4 s em laço, duas ondas (laranja e ciano) |
+| Estrelas da avaliação | entram uma a uma, 60 ms entre elas |
+
+Curvas: `cubic-bezier(.23,1,.32,1)` e `cubic-bezier(.32,.72,0,1)`.
+
+Pulso rápido no SOS é brinquedo; o que transmite prontidão é a batida calma de
+um equipamento ligado. **Não** animar imagem decorativa em laço. **Não** animar
+a posição do mecânico sem dado real. Respeitar `prefers-reduced-motion`:
+remover entradas e deixar transições praticamente imediatas.
+
+## PWA e ícones
+
+Checklist e SOS têm configurações PWA **distintas**. O SOS inclui WebP e WOFF2
+no precache: fonte e arte não devem exigir serviço externo depois de instaladas.
+**Preservar a atualização por confirmação** para não trocar de versão no meio de
+um chamado. Favicon do Checklist em `public/favicon-tecnoar-oficial.svg` mais
+PNG de 32, 64 e 180 px.
