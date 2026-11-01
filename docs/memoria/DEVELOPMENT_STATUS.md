@@ -74,7 +74,10 @@ liberadas** em produção (backteste de 25/10/2026). As 6 que faltam são de
 
 ## Git
 
-Branch `main`. Último commit `97259c6`. **18 arquivos modificados** e cerca de
+Branch `main`. Os **dois últimos commits são a própria memória do projeto** e
+**nenhum dos dois foi enviado ao remoto**. O hash do último não está escrito
+aqui de propósito — envelheceria no commit seguinte; ele aparece no resumo do
+início de sessão e em `git log -1`. Restam **18 arquivos modificados** e cerca de
 60 novos (contagem exata no checkpoint de
 [SESSION_HANDOFF.md](SESSION_HANDOFF.md)) — incluindo 8 migrações do SOS e do
 financeiro, `ferramentas/`,

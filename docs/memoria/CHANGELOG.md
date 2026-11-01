@@ -26,10 +26,9 @@ de [SESSION_HANDOFF.md](SESSION_HANDOFF.md)). Conteúdo resumido:
 - **Documentação e design** (novos): `docs/produtos-sos/`, `design/telas/`,
   `design/conceitos-3d/`, `design/sos-emblema.png`, duas artes em
   `app/public/sos/mobile-3d/`.
-- **Memória do projeto** (novos): `CLAUDE.md`, os 17 documentos de
-  `docs/memoria/` e, em `.claude/`, `settings.json`, `launch.json`, 5 comandos
-  `memoria-*` e 6 scripts em `hooks/`.
-- `.gitignore`, `package.json`, `DESIGN.md`, `supabase/migrations/20260902_financeiro.sql`.
+- `.gitignore` (resta só o bloco da ferramenta Omie; o da memória foi
+  commitado), `package.json`, `DESIGN.md`,
+  `supabase/migrations/20260902_financeiro.sql`.
 - `tmp/` com ~30 scripts de verificação visual (descartáveis).
 
 **18 arquivos modificados, 825 inserções, 122 remoções** segundo `git diff --stat`.
@@ -38,6 +37,7 @@ de [SESSION_HANDOFF.md](SESSION_HANDOFF.md)). Conteúdo resumido:
 
 | Commit | O quê |
 | --- | --- |
+| `ab41f16` | **memória persistente do projeto**: `CLAUDE.md`, 17 documentos em `docs/memoria/`, 4 hooks, 5 comandos e o auditor — 32 arquivos, 2.175 linhas |
 | `97259c6` | esqueleto do banco de teste ganha realtime e mime types do bucket |
 | `144560d` | e-mails de conta com a identidade Tecnoar |
 | `4b741ed` | plano e diário da migração do Supabase para a VPS |
@@ -53,6 +53,10 @@ de [SESSION_HANDOFF.md](SESSION_HANDOFF.md)). Conteúdo resumido:
 | `cb60c96` | peças 3D destacadas nos temas claro e escuro |
 | `9137671` | experiência 3D unificada entre cliente e mecânico |
 | `0383852` | migrações do despacho em ondas num arquivo só |
+
+O commit que ajustou estes documentos para registrar `ab41f16` **não aparece na
+tabela de propósito**: escrever o próprio hash exigiria mais um commit, e assim
+sem fim. `git log --oneline -3` mostra.
 
 Para o histórico completo: `git log --oneline`.
 

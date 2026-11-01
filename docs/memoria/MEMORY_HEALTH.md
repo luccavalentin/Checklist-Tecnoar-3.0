@@ -23,6 +23,7 @@ documentação do sistema: é controle de qualidade dos documentos.
 | Redundância | documentos apontam para `DOCUMENTACAO-TECNICA.md` em vez de copiá-la; nenhuma lista de tabelas foi duplicada |
 | `validar-memoria.mjs` | **executado**: 17/17 documentos, 0 erro, 0 aviso, 7 notas (trechos `[?]`/`[velho]` conhecidos) |
 | Hooks | os quatro **executados à mão** com entrada simulada: saída 0, checkpoint gravado, registro de sessão criado |
+| Disparo real dos hooks | **confirmado** em 31/10 e 01/11/2026 pelos rastros em arquivo: `inicioSessao` e `pendente: null` no estado, checkpoint reescrito no `SESSION_HANDOFF`, três linhas em `memoria-sessoes.log` |
 
 Dois defeitos do próprio verificador foram encontrados e corrigidos nesse
 primeiro teste: alarme falso de segredo na frase "JWT secret: reaproveitar o

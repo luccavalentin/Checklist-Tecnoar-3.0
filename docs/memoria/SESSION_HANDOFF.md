@@ -13,11 +13,17 @@ Infraestrutura de memória persistente instalada do zero: `CLAUDE.md` na raiz,
 comandos `/memoria-*` em `.claude/commands/` e `.claude/settings.json` com os
 hooks registrados.
 
-Nada de produção foi tocado: **nenhum arquivo de `src/`, `app/` ou
-`supabase/` foi alterado, nenhuma migração executada, nenhum commit feito,
-nenhum segredo copiado.** A única alteração fora de `.claude/` e
-`docs/memoria/` foi acrescentar duas linhas ao `.gitignore`, para o estado
-local da memória não ser versionado.
+Nada de produção foi tocado: **nenhum arquivo de `src/`, `app/` ou `supabase/`
+foi alterado, nenhuma migração executada, nenhum segredo copiado.** Fora de
+`CLAUDE.md`, `docs/memoria/` e `.claude/`, só duas coisas mudaram: cinco linhas
+no `.gitignore`, para o estado local da memória não ser versionado, e a retirada
+da linha `.claude/` do `.git/info/exclude`.
+
+Entregue no commit **`ab41f16`** — 32 arquivos, 2.175 linhas, **não enviado ao
+remoto**. O commit levou só a memória: **os 78 caminhos sujos do trabalho
+anterior continuam na árvore**, inclusive a alteração do `.gitignore` referente
+à ferramenta Omie, que foi deliberadamente deixada de fora para ir no commit
+dela.
 
 ### O que foi efetivamente testado
 
@@ -26,10 +32,13 @@ local da memória não ser versionado.
 - `PreCompact` gravou o checkpoint entre os marcadores do próprio arquivo.
 - `SessionEnd` criou `.claude/memoria-sessoes.log`.
 - `validar-memoria.mjs`: 17/17 documentos, 0 erro, 0 aviso.
-- **Não testado**: o disparo real dos hooks pelo assistente. Isso só acontece
-  numa sessão nova — `.claude/settings.json` é lido na inicialização. Se o
-  resumo de contexto não aparecer no próximo início de sessão, o problema está
-  no registro, não nos scripts.
+- **Os quatro hooks dispararam de verdade** em 31/10 e 01/11/2026, já com o
+  caminho relativo que está no `settings.json`. A prova está em arquivo, não na
+  lembrança de uma conversa: `SessionStart` injetou o resumo e gravou
+  `inicioSessao` em `.claude/.memoria-estado.json`; `PreCompact` reescreveu o
+  bloco de checkpoint no fim deste documento; `Stop` gravou `pendente: null`
+  (nenhum outro hook escreve esse valor); `SessionEnd` deixou três linhas em
+  `.claude/memoria-sessoes.log`, uma delas com `fim=clear`.
 
 ### O que a próxima sessão deve fazer primeiro
 
@@ -53,11 +62,11 @@ scripts. Ficam fora, agora por `.gitignore` (que é versionado, então vale em
 qualquer máquina): `settings.local.json`, `.memoria-estado.json`,
 `memoria-sessoes.log` e `scheduled_tasks*`.
 
-**Risco que ficou:** os comandos dos hooks voltaram a usar caminho relativo,
-porque absoluto quebraria em outra máquina. Isso depende de o diretório de
-trabalho ser a raiz. **Confirmar no próximo início de sessão** que o resumo de
-contexto aparece; se não aparecer, [INDEX.md](INDEX.md) diz exatamente qual
-linha trocar. Também é possível que a ferramenta recoloque a linha `.claude/` no
+**Risco que ficou:** os comandos dos hooks usam caminho relativo, porque
+absoluto quebraria em outra máquina — então dependem de o diretório de trabalho
+ser a raiz. **Nesta máquina funciona**, confirmado no início de sessão de
+01/11/2026; se algum dia o resumo não aparecer, [INDEX.md](INDEX.md) diz
+exatamente qual linha trocar. Também é possível que a ferramenta recoloque a linha `.claude/` no
 exclude numa atualização futura — se os arquivos sumirem do `git status`, é isso.
 
 ### O nome da pasta
@@ -83,11 +92,11 @@ os únicos lugares que carregam o caminho.
 <!-- CHECKPOINT:INICIO -->
 ## Checkpoint automático
 
-Gravado em **31/10/2026 21:53** antes de compactação manual. Só estado do Git; sem transcrição.
+Gravado em **31/10/2026 22:53** antes de compactação automática. Só estado do Git; sem transcrição.
 
 - Ramo: `main`
-- Último commit: `97259c6 fix(testes): esqueleto do banco ganha realtime e mime types do bucket`
-- Caminhos sujos: **81** (63 novos, 18 modificados)
+- Último commit: `ab41f16 docs: memoria persistente do projeto para novas sessoes`
+- Caminhos sujos: **82** (60 novos, 22 modificados)
 
 ### Arquivos modificados (rastreados)
 - `.gitignore`
@@ -95,6 +104,10 @@ Gravado em **31/10/2026 21:53** antes de compactação manual. Só estado do Git
 - `app/src/cliente/dados.ts`
 - `app/src/main.tsx`
 - `app/src/mecanico/dados.ts`
+- `docs/memoria/CHANGELOG.md`
+- `docs/memoria/CURRENT_TASK.md`
+- `docs/memoria/DEVELOPMENT_STATUS.md`
+- `docs/memoria/SESSION_HANDOFF.md`
 - `package.json`
 - `scripts/testes-sos/LEIA-ME.md`
 - `scripts/testes-sos/fluxos-sos.mjs`

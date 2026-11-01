@@ -47,8 +47,11 @@ ssh -i ~/.ssh/tecnoar_vps -N -L 8000:172.16.1.5:8000 root@179.199.140.86
 
 Instalar a infraestrutura de memória persistente do projeto: `CLAUDE.md`,
 `docs/memoria/`, hooks em `.claude/hooks/` e comandos `/memoria-*`.
-**Somente documentação e configuração** — nenhum código de produção alterado,
-nenhuma migração executada, nenhum commit feito.
+**Somente documentação e configuração** — nenhum código de produção alterado e
+nenhuma migração executada. Entregue no commit **`ab41f16`** (32 arquivos), que
+levou apenas `CLAUDE.md`, `docs/memoria/`, `.claude/` e a parte da memória no
+`.gitignore`. **O resto da árvore suja ficou intacto**, inclusive a alteração do
+`.gitignore` referente à ferramenta Omie, que continua esperando o commit dela.
 
 Estado: **concluída**. Documentos escritos, hooks e comandos instalados e
 testados, e um teste de recuperação feito em contexto novo — que achou sete
