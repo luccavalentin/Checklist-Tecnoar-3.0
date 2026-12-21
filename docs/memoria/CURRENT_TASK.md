@@ -5,64 +5,36 @@
 > A solicitação atual do usuário sempre manda. Nada aqui deve ser executado
 > automaticamente só por estar escrito.
 
-## Sessão de 21/12/2026: visual novo, Tarefas da equipe e Atendimento
+## Estado em 21/12/2026: versão nova no ar, com o banco na VPS
 
-Pedido: refazer o visual, trazer o Kanban e o CRM de WhatsApp para **dentro**
-deste sistema, e testar de ponta a ponta. Código pronto e testado no ambiente
-local (`scripts/banco-local/LEIA-ME.md`). Na `main`. **Banco e funções
-ainda não foram aplicados em produção.**
+O visual novo, as Tarefas da equipe e o Atendimento estão publicados. Na mesma
+data, com autorização do usuário, **a produção saiu do Supabase hospedado e foi
+para `/opt/supabase` na VPS**. Endereço público do banco:
+`https://checklist.tecnoarsistemas.com.br` (só `/auth/v1`, `/rest/v1`,
+`/storage/v1`, `/functions/v1` e `/realtime/v1`; painel só por túnel SSH).
 
-Para entrar no ar, nesta ordem e só com pedido do usuário:
+O que falta:
 
-1. Aplicar `20261221_tarefas_da_equipe.sql` e `20261222_atendimento_whatsapp.sql`.
-2. Publicar as funções `atendimento-canal`, `atendimento-ia` e
-   `atendimento-mensagens`, e `atendimento-webhook` **sem** verificação de JWT.
-3. Publicar os dois aplicativos.
-4. Em Atendimento › Números: ligar o servidor da Evolution e conectar cada número.
-   Só então desligar o CRM antigo: o mesmo número não atende nos dois.
-5. Liberar o módulo Atendimento aos cargos que forem usar (Recepção, Gestão e
-   Administrador já nascem com ele).
+1. Usuário entrar com a conta real e conferir. Ninguém testou logado no ar.
+2. Em Atendimento › Números: ligar o servidor da Evolution e conectar cada
+   número. Só então desligar o CRM antigo: o mesmo número não atende nos dois.
+3. Copiar 5 anexos do hospedado (4 imagens de teste de 70 bytes e 1 áudio de
+   44 kB do chat do SOS): os registros vieram, os arquivos não.
+4. Gerar o APK novo do SOS `[?]` se houver aparelho com o instalado: ele aponta
+   para o banco antigo.
+5. Conferir o e-mail de recuperação de senha (SendPulse). O cadastro no app não
+   depende dele: a confirmação por e-mail está desligada, como era antes.
+6. Destino da cópia de segurança **fora** da VPS. A diária local roda às 6h15 UTC.
+7. Depois de alguns dias sem problema: desligar o hospedado e apagar
+   `/opt/supabase/.senha-producao`.
 
-O histórico do CRM antigo e as demandas do Kanban antigo **não foram copiados**:
-depende de acesso aos bancos deles.
+Histórico do CRM antigo e demandas do Kanban antigo **não foram copiados**.
 
-## Frente aberta do projeto
+### Voltar atrás
 
-**Autohospedar o Supabase na VPS** (`docs/MIGRACAO-SUPABASE-VPS.md`).
-A pilha está de pé, o banco foi copiado e conferido, e os dois aplicativos já
-rodaram contra a VPS por túnel SSH com dados reais. **A virada não aconteceu**:
-o Supabase hospedado `zdhebeqlhynffxfmedvj` continua sendo a produção.
-
-### Próximo passo concreto
-
-Nesta ordem, conforme [ROADMAP.md](ROADMAP.md):
-
-1. Feito em 21/12/2026: commit e push na `main`.
-2. **Aplicar `20261009_conversa_completa.sql` e `20261024_chat_equipe_tecnoar.sql`**
-   em produção, antes de clonar o banco (senão a cópia nasce com os mesmos dois
-   defeitos).
-3. Agendar o `backup.sh` no cron da VPS e escolher o destino da cópia **fora**
-   da VPS.
-
-### O que depende de você (não de código)
-
-| Pendência | Onde |
-| --- | --- |
-| DNS `api.tecnoarsistemas.com.br` → `179.199.140.86` | painel da **Hostinger** (o DNS está lá, não no Cloudflare) |
-| Destino e frequência do backup externo | decisão |
-| Confirmar o subdomínio da API | decisão |
-| SendPulse sair da moderação, com SPF e DKIM | prazo fora do nosso controle |
-| Confirmação de e-mail e proteção contra senha vazada | painel do **Supabase Auth** |
-| JWT secret: reaproveitar o atual | decisão (recomendação registrada: reaproveitar) |
-
-### Retomar os testes contra a VPS
-
-Abrir o túnel e usar os previews `checklist-na-vps` (5175) e `sos-na-vps` (5176),
-que já apontam para lá por `.env.vps`:
-
-```bash
-ssh -i ~/.ssh/tecnoar_vps -N -L 8000:172.16.1.5:8000 root@179.199.140.86
-```
+Site anterior na VPS: imagem `checklist-tecnoar:antes-20261221`. `.env` anterior:
+`.env.hospedado.local`. Banco e ajustes: `/opt/backups/supabase/antes-visual-novo-20261221/`.
+O que for lançado na VPS depois da troca **não** existe no hospedado.
 
 ## Tarefa desta sessão (31/10/2026)
 

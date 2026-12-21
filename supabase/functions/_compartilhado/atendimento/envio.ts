@@ -1,6 +1,6 @@
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 import { canalDaConversa, sendViaChannel, type MediaKind } from './canal.ts'
-import { avisar } from './http.ts'
+import { avisar, enderecoPublico } from './http.ts'
 
 export const TIPOS_DE_ANEXO: Record<string, MediaKind> = { imagem: 'image', video: 'video', audio: 'audio', documento: 'document' }
 
@@ -63,7 +63,7 @@ export async function entregar(admin: SupabaseClient, e: Envio): Promise<{ id: s
     // Bucket privado: o provedor busca o arquivo por um endereço que vence.
     const { data: url } = await admin.storage.from('atendimento').createSignedUrl(e.anexo.caminho, 3600)
     if (!url?.signedUrl) return await falhou('Não foi possível liberar o arquivo para envio.')
-    media = { url: url.signedUrl, mime: e.anexo.mime, name: e.anexo.nome, kind: TIPOS_DE_ANEXO[e.anexo.tipo] }
+    media = { url: url.signedUrl.replace(Deno.env.get('SUPABASE_URL')!, enderecoPublico()), mime: e.anexo.mime, name: e.anexo.nome, kind: TIPOS_DE_ANEXO[e.anexo.tipo] }
   }
 
   const texto = e.assinatura ? `*${e.assinatura}*\n${e.texto}`.trim() : e.texto

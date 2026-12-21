@@ -55,3 +55,10 @@ garantias, financeiro e cadastros): repaginar é trocar a aparência e **somar**
 o que é novo. Bloco, tela ou mapa que já existe só sai com pedido dele.
 
 Também pediu trabalho direto na `main`, sem ramo.
+
+## Banco no domínio do Checklist (21/12/2026)
+
+`api.tecnoarsistemas.com.br` não existe no DNS, então a API entra pelo domínio do
+Checklist, por caminho, com prioridade no Traefik. Não depende de DNS nem expõe o
+painel. `SUPABASE_URL` nas funções é interno; para o que o WhatsApp precisa
+alcançar, usar `enderecoPublico()`.

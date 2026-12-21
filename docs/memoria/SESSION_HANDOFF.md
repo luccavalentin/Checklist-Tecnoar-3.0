@@ -11,7 +11,8 @@
 Visual novo do Checklist, módulo **Tarefas da equipe** (o Kanban) e módulo
 **Atendimento** (WhatsApp com vários números e IA) prontos e testados no ambiente
 local e enviados à `main`, junto com o trabalho anterior que estava solto na
-árvore. **As migrações e funções novas não estão em produção.** O caminho para entrar no ar está em
+árvore. **Tudo no ar em 21/12/2026, com
+o banco de produção na VPS.** O caminho para entrar no ar está em
 [CURRENT_TASK.md](CURRENT_TASK.md).
 
 ### O que foi efetivamente testado

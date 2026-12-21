@@ -79,3 +79,11 @@ A base vetorial podia levar mais de 10 s e, até lá, sobravam só os pinos num
 fundo liso: o usuário entendeu que o mapa tinha sido retirado. `montarBase`
 (`src/sos/baseMapa.ts`) agora põe a imagem de reserva após 600 ms e só a tira
 com o vetor desenhado.
+
+## Cópia do Supabase: só `public` não basta (21/12/2026)
+
+`migrar-de-producao.sh` copiava só o esquema `public`. Ficavam de fora o esquema
+`privado` (avisos e notificações), as políticas de arquivos, o gatilho de cadastro
+em `auth.users` e a publicação do tempo real, e 191 funções nasciam executáveis
+sem login pelo padrão do destino. **Não usar esse script.** Refazer com
+`/opt/supabase/virada/refazer.sh` e conferir com `prova.sh`, na mesma pasta.

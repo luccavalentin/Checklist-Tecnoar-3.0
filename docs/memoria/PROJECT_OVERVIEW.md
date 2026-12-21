@@ -32,8 +32,8 @@ multi-tenancy, conta de empresa, seletor de organização ou qualquer abstraçã
 | `sos.tecnoarsistemas.com.br` | App SOS (cliente e mecânico) `[ok]` |
 | Checklist (web) | domínio em `deploy/` — `[?]` conferir |
 | `api.tecnoarsistemas.com.br` | API própria na VPS — `[plano]`, DNS pendente |
-| VPS `179.199.140.86` (`srv1950838`) | Docker + Traefik; Supabase autohospedado em `/opt/supabase` `[andamento]` |
-| Supabase `zdhebeqlhynffxfmedvj` | **produção atual**: banco, auth, storage, realtime, funções |
+| VPS `179.199.140.86` (`srv1950838`) | Docker + Traefik; Supabase em `/opt/supabase`, **produção atual** |
+| Supabase `zdhebeqlhynffxfmedvj` | produção até 21/12/2026; intacto, só consulta |
 
 ## Regra fundadora (não negociável)
 

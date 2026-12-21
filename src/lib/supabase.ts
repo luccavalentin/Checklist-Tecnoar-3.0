@@ -10,12 +10,23 @@ if (!url || !key) {
   )
 }
 
+/**
+ * Onde a sessão fica no aparelho. O nome mudou quando o banco foi para o nosso
+ * servidor: a sessão antiga foi assinada pelo outro e seria recusada em toda tela.
+ */
+export const CHAVE_SESSAO = 'tecnoar.sessao'
+try {
+  localStorage.removeItem('tecnoar.auth')
+} catch {
+  /* navegador sem armazenamento */
+}
+
 export const supabase = createClient<Database>(url, key, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'tecnoar.auth',
+    storageKey: CHAVE_SESSAO,
     flowType: 'pkce',
   },
 })

@@ -447,7 +447,7 @@ export async function configurar(context, persona = 'anonimo', tema = 'escuro') 
   if (persona !== 'anonimo') {
     const p = papel(persona)
     await context.addInitScript(({ p, expiresAt, tema }) => {
-      localStorage.setItem('tecnoar.auth', JSON.stringify({
+      localStorage.setItem('tecnoar.sessao', JSON.stringify({
         access_token: `qa-${p.papel}-token`,
         refresh_token: `qa-${p.papel}-refresh`,
         token_type: 'bearer',

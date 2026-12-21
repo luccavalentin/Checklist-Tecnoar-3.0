@@ -1,6 +1,8 @@
 # Banco de dados
 
-PostgreSQL no Supabase, projeto **`zdhebeqlhynffxfmedvj`** (produção).
+PostgreSQL no Supabase **da VPS** (`/opt/supabase`, contêiner `supabase-db`):
+produção desde 21/12/2026. O hospedado `zdhebeqlhynffxfmedvj` ficou intacto, só
+para consulta.
 Inventário completo de tabelas, views e domínios em `DOCUMENTACAO-TECNICA.md`
 seção 4; RLS e permissões na seção 5. **Não duplicar a lista aqui.**
 
@@ -39,8 +41,7 @@ A diferença entre 71 e 96 é o SOS, que cresceu depois da seção 4 ser escrita
 
 ## O repositório não é o retrato do banco
 
-Existem migrações no repositório que **nunca rodaram em produção**. Conferido no
-backteste de 25/10/2026:
+As duas abaixo ficaram meses sem rodar em produção; **aplicadas em 21/12/2026**:
 
 | Migração | Efeito de não estar aplicada |
 | --- | --- |
@@ -74,7 +75,8 @@ em produção dentro de transação desfeita (dívida registrada).
 
 ## Tarefas da equipe e Atendimento (21/12/2026)
 
-Duas migrações novas, **ainda não aplicadas em produção**:
+Aplicadas em produção em 21/12/2026, com `20261009`, `20261024` e `20261223`
+(que fecha a conversa do SOS para quem não entrou):
 
 - `20261221_tarefas_da_equipe.sql`: tabelas `tarefas_*`. Os setores da equipe
   (`tarefas_setores`, `tarefas_equipe`) são os mesmos que o Atendimento usa.

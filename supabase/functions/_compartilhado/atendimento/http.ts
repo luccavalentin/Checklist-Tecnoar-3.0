@@ -22,6 +22,12 @@ export const servico = (): SupabaseClient =>
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
+/**
+ * Endereço do sistema visto de fora. Com o banco no nosso servidor, SUPABASE_URL
+ * é um nome interno que o WhatsApp não alcança.
+ */
+export const enderecoPublico = () => Deno.env.get('SUPABASE_PUBLIC_URL') || Deno.env.get('SUPABASE_URL')!
+
 /** Chamada de uma função nossa para outra, com a chave de serviço. */
 export const ehInterna = (req: Request) =>
   req.headers.get('Authorization') === `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`

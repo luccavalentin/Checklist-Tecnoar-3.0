@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from '@/lib/supabase'
+import { CHAVE_SESSAO, supabase } from '@/lib/supabase'
 import { emSegundoPlano } from '@/lib/utils'
 import type { UsuarioComPerfil } from '@/tipos/db'
 
@@ -38,7 +38,7 @@ const LIMITE_SESSAO_MS = 6000
 /** Existe sessão persistida neste aparelho, mesmo que ainda não validada. */
 function existeSessaoArmazenada(): boolean {
   try {
-    const bruto = localStorage.getItem('tecnoar.auth')
+    const bruto = localStorage.getItem(CHAVE_SESSAO)
     if (!bruto) return false
     const v = JSON.parse(bruto)
     return Boolean(v?.access_token || v?.refresh_token)

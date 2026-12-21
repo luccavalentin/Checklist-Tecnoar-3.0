@@ -72,6 +72,6 @@ troca por canais específicos está na [ROADMAP.md](ROADMAP.md).
 
 ## Onde roda
 
-VPS com Docker e Traefik serve os dois builds. O Supabase hospedado **ainda é a
-produção**; a pilha autohospedada na VPS está de pé e **não virada** — ver
+VPS com Docker e Traefik serve os dois builds. O banco de produção
+fica na própria VPS desde 21/12/2026 (`/opt/supabase`), no domínio do Checklist — ver
 [CURRENT_TASK.md](CURRENT_TASK.md) e `docs/MIGRACAO-SUPABASE-VPS.md`.

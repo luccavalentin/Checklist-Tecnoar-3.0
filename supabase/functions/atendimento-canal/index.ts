@@ -1,6 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { buscarCanal, credenciaisEvolution } from '../_compartilhado/atendimento/canal.ts'
-import { atender, avisar, conferir, exigir, pode, Recusa, servico } from '../_compartilhado/atendimento/http.ts'
+import { atender, avisar, conferir, enderecoPublico, exigir, pode, Recusa, servico } from '../_compartilhado/atendimento/http.ts'
 
 /**
  * Conexão de um número (`canalId`).
@@ -89,7 +89,7 @@ atender(async (corpo, req) => {
   // As versões 1 e 2 da Evolution leem o ajuste em lugares diferentes.
   const apontarWebhook = () => {
     const ajuste = {
-      enabled: true, url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/atendimento-webhook/evolution/${canal.webhook_token}`,
+      enabled: true, url: `${enderecoPublico()}/functions/v1/atendimento-webhook/evolution/${canal.webhook_token}`,
       events: EVENTOS, byEvents: false, webhookByEvents: false, base64: false, webhookBase64: false,
       headers: { apikey: canal.segredos.webhook_segredo },
     }
