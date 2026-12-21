@@ -1,9 +1,30 @@
 # Tarefa em curso
 
 > **Este documento é o primeiro a ler e o primeiro a atualizar.**
-> Atualizado em **31/10/2026**.
+> Atualizado em **21/12/2026**.
 > A solicitação atual do usuário sempre manda. Nada aqui deve ser executado
 > automaticamente só por estar escrito.
+
+## Sessão de 21/12/2026: visual novo, Tarefas da equipe e Atendimento
+
+Pedido: refazer o visual, trazer o Kanban e o CRM de WhatsApp para **dentro**
+deste sistema, e testar de ponta a ponta. Código pronto e testado no ambiente
+local (`scripts/banco-local/LEIA-ME.md`). Commit local no ramo `visual-tarefas-atendimento`,
+**sem push e sem nada em produção.**
+
+Para entrar no ar, nesta ordem e só com pedido do usuário:
+
+1. Aplicar `20261221_tarefas_da_equipe.sql` e `20261222_atendimento_whatsapp.sql`.
+2. Publicar as funções `atendimento-canal`, `atendimento-ia` e
+   `atendimento-mensagens`, e `atendimento-webhook` **sem** verificação de JWT.
+3. Publicar os dois aplicativos.
+4. Em Atendimento › Números: ligar o servidor da Evolution e conectar cada número.
+   Só então desligar o CRM antigo: o mesmo número não atende nos dois.
+5. Liberar o módulo Atendimento aos cargos que forem usar (Recepção, Gestão e
+   Administrador já nascem com ele).
+
+O histórico do CRM antigo e as demandas do Kanban antigo **não foram copiados**:
+depende de acesso aos bancos deles.
 
 ## Frente aberta do projeto
 
@@ -16,7 +37,8 @@ o Supabase hospedado `zdhebeqlhynffxfmedvj` continua sendo a produção.
 
 Nesta ordem, conforme [ROADMAP.md](ROADMAP.md):
 
-1. **Commitar e dar push** — ~42 mil linhas existem só neste computador.
+1. **Dar push** do ramo `visual-tarefas-atendimento` — o trabalho existe só neste
+   computador.
 2. **Aplicar `20261009_conversa_completa.sql` e `20261024_chat_equipe_tecnoar.sql`**
    em produção, antes de clonar o banco (senão a cópia nasce com os mesmos dois
    defeitos).

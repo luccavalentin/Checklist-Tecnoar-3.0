@@ -104,7 +104,7 @@ export function Agendamentos({ podeEditar }: { podeEditar: boolean }) {
               )}
             >
               {f.rotulo}
-              <span className={cn('num rounded-full px-1.5 text-[11px]', filtro === f.valor ? 'bg-surface/20' : 'bg-surface-2')}>{contagem[f.valor]}</span>
+              <span className={cn('num rounded-full px-1.5 text-[12.5px]', filtro === f.valor ? 'bg-surface/20' : 'bg-surface-2')}>{contagem[f.valor]}</span>
             </button>
           ))}
         </div>
@@ -196,7 +196,7 @@ function CartaoAgendamento({
   return (
     <article
       className={cn(
-        'aresta relative flex h-full flex-col gap-3 overflow-hidden rounded-lg border bg-surface p-4 shadow-e1',
+        'aresta relative flex h-full flex-col gap-3 overflow-hidden rounded-lg border bg-surface p-4',
         a.status === 'solicitado' ? 'border-accent/40' : 'border-line',
       )}
     >
@@ -216,21 +216,21 @@ function CartaoAgendamento({
             )}
           </p>
         </div>
-        <Selo tom={STATUS[a.status].tom} ponto>
+        <Selo tom={STATUS[a.status].tom}>
           {STATUS[a.status].rotulo}
         </Selo>
       </header>
 
       <dl className="grid grid-cols-2 gap-2 rounded-lg bg-surface-2 px-3 py-2.5">
         <div className="min-w-0">
-          <dt className="text-[11px] text-ink-3">Preferência do cliente</dt>
+          <dt className="text-[12.5px] text-ink-3">Preferência do cliente</dt>
           <dd className="text-[13px] font-medium text-ink">
             {a.data_preferida ? formatarData(a.data_preferida) : 'Sem data'}
             {a.periodo ? <span className="font-normal text-ink-2"> · {PERIODO[a.periodo] ?? a.periodo}</span> : null}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] text-ink-3">Data confirmada</dt>
+          <dt className="text-[12.5px] text-ink-3">Data confirmada</dt>
           <dd className={cn('num text-[13px] font-medium', a.data_confirmada ? 'text-cyan-ink' : 'text-ink-3')}>
             {a.data_confirmada ? dataHoraCurta(a.data_confirmada) : '—'}
           </dd>
@@ -247,7 +247,7 @@ function CartaoAgendamento({
 
       <div className="mt-auto flex flex-col gap-3 border-t border-line pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11.5px] text-ink-3">Pedido {haQuanto(a.created_at)}</span>
+          <span className="text-[12.5px] text-ink-3">Pedido {haQuanto(a.created_at)}</span>
           <ContatoRapido telefone={a.cliente?.celular} mensagem={`Olá! Aqui é a Tecnoar, sobre o seu pedido de ${ROTULO_TIPO[a.tipo].toLowerCase()}.`} compacto />
         </div>
         {podeEditar && aberto && (

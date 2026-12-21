@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { CheckCircle2, ChevronDown, ChevronUp, Circle, Clock, Flag, ListChecks, Plus, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, ChevronUp, ListChecks, Plus } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { Alternador, AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
@@ -54,41 +55,6 @@ const ROTULO_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.valor, c.ro
   CategoriaStatusOS,
   string
 >
-
-/* ═══════════════════════════════════════════════════════════════
-   KPI CARD — Premium Design Compacto Clicável
-   ═══════════════════════════════════════════════════════════════ */
-function KpiCard({ valor, rotulo, subrotulo, cor, icone, indice, onClick }: {
-  valor: string | number; rotulo: string; subrotulo?: string; cor: string; icone: React.ReactNode; indice: number; onClick?: () => void
-}) {
-  return (
-    <div onClick={onClick}
-      className={cn('group relative overflow-hidden rounded-xl border border-line/50 bg-gradient-to-br from-surface to-surface-2 p-3 transition-all duration-300',
-        onClick ? 'cursor-pointer hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5' : '')}
-      style={{ animationDelay: `${indice * 80}ms` }}>
-      <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-15 blur-xl" style={{ backgroundColor: cor }} />
-      </div>
-      <div className="relative flex items-center justify-between gap-3">
-        <div className="flex flex-col min-w-0">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-3 truncate">{rotulo}</span>
-          <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 group-hover:scale-105">{valor}</span>
-          {subrotulo && <span className="text-[9px] text-ink-3 truncate">{subrotulo}</span>}
-        </div>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/50 transition-all duration-300 group-hover:scale-110"
-          style={{ backgroundColor: `${cor}10`, boxShadow: `0 0 12px ${cor}20` }}>
-          <div style={{ color: cor }} className="scale-90">{icone}</div>
-        </div>
-      </div>
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-xl transition-all duration-500 group-hover:w-full" style={{ background: `linear-gradient(90deg, ${cor}, transparent)` }} />
-      {onClick && (
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="text-[9px] font-medium text-ink-3 bg-surface/80 px-2 py-1 rounded-full backdrop-blur-sm">Ver lista →</span>
-        </div>
-      )}
-    </div>
-  )
-}
 
 interface FormStatus {
   nome: string
@@ -221,11 +187,7 @@ export function StatusOS() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Status da OS</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Status da OS</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -244,15 +206,11 @@ export function StatusOS() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-          </div>
-          <h1 className="font-display text-xl font-bold text-ink">Status da OS</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Status da OS</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {stats && (
-            <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+            <span className="num mr-1 text-sm text-ink-3">
               {stats.total} status
             </span>
           )}
@@ -266,13 +224,13 @@ export function StatusOS() {
 
       {/* Cards de Estatísticas */}
       {stats && (
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
-          <KpiCard indice={0} valor={stats.total} rotulo="Total" subrotulo="status" cor="var(--c-accent)" icone={<SlidersHorizontal className="size-4" />} />
-          <KpiCard indice={1} valor={stats.ativos} rotulo="Ativos" subrotulo="no sistema" cor="var(--c-ok)" icone={<CheckCircle2 className="size-4" />} />
-          <KpiCard indice={2} valor={stats.inativos} rotulo="Inativos" subrotulo="desativados" cor="var(--c-warn)" icone={<Clock className="size-4" />} />
-          <KpiCard indice={3} valor={stats.finais} rotulo="Finais" subrotulo="concluem a OS" cor="var(--c-cyan)" icone={<Flag className="size-4" />} />
-          <KpiCard indice={4} valor={stats.noPatio} rotulo="No Pátio" subrotulo="ocupam vaga" cor="var(--c-crit)" icone={<Circle className="size-4" />} />
-        </div>
+        <GradeMetricas colunas={5}>
+          <Metrica valor={stats.total} rotulo="Total" glosa="status" />
+          <Metrica valor={stats.ativos} rotulo="Ativos" glosa="no sistema" />
+          <Metrica valor={stats.inativos} rotulo="Inativos" glosa="desativados" />
+          <Metrica valor={stats.finais} rotulo="Finais" glosa="concluem a OS" />
+          <Metrica valor={stats.noPatio} rotulo="No Pátio" glosa="ocupam vaga" />
+        </GradeMetricas>
       )}
 
       <Aviso tom="info">
@@ -303,7 +261,7 @@ export function StatusOS() {
                     : undefined
                 }
                 className={cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-surface-2',
+                  'flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-surface-2 max-sm:flex-wrap max-sm:gap-y-1.5',
                   podeEditar && 'cursor-pointer',
                   s.situacao === 'inativo' && 'opacity-55',
                 )}
@@ -311,7 +269,7 @@ export function StatusOS() {
                 <span className="num w-8 shrink-0 text-[12px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
                 <span aria-hidden className={cn('size-2.5 shrink-0 rounded-sm', CLASSE_COR_STATUS[s.cor] ?? 'bg-ink-3')} />
 
-                <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex min-w-0 flex-1 flex-col max-sm:basis-3/5">
                   <span className="truncate text-[13.5px] font-medium text-ink">{s.nome}</span>
                   {s.descricao && <span className="truncate text-[12px] text-ink-3">{s.descricao}</span>}
                 </div>
@@ -323,7 +281,7 @@ export function StatusOS() {
                   <Selo tom="neutro" className="hidden lg:inline-flex">Fora do pátio</Selo>
                 )}
                 {s.is_final && <Selo tom="ok" className="hidden lg:inline-flex">Final</Selo>}
-                {s.is_system && <Selo tom="neutro">Sistema</Selo>}
+                {s.is_system && <Selo tom="neutro" className="max-sm:mr-auto">Sistema</Selo>}
 
                 {podeConfigurar && (
                   <div className="flex shrink-0">

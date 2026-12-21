@@ -64,15 +64,15 @@ function Moldura({
       <span
         aria-hidden
         className={cn(
-          'flex size-12 items-center justify-center rounded-lg border [&_svg]:size-5',
-          tom === 'critico' ? 'border-crit/45 text-crit' : 'border-dashed border-line-strong text-ink-3',
+          'flex items-center justify-center [&_svg]:size-6 [&_svg]:stroke-[1.5]',
+          tom === 'critico' ? 'text-crit' : 'text-ink-3',
         )}
       >
         {icone}
       </span>
       <div className="flex flex-col gap-1.5">
         <p className="font-display text-[15px] font-semibold text-ink">{titulo}</p>
-        {descricao && <p className="max-w-sm text-[13px] leading-relaxed text-ink-3">{descricao}</p>}
+        {descricao && <p className="max-w-sm text-sm leading-relaxed text-ink-3">{descricao}</p>}
       </div>
       {acao}
     </div>

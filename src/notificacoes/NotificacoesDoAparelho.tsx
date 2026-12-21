@@ -1,6 +1,7 @@
+import { Modal } from '@/componentes/ui/Sobreposicoes'
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { BellRing, X } from 'lucide-react'
+import { BellRing } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Botao } from '@/componentes/ui/Botao'
 import { useToast } from '@/componentes/ui/Toast'
@@ -165,34 +166,21 @@ export function ConviteNotificacoes({ usuarioId }: { usuarioId: string }) {
   }
 
   return (
-    <div
-      role="dialog"
-      aria-label="Ativar notificações"
-      className="fixed inset-x-3 z-[60] flex items-center gap-3 rounded-xl border border-line-strong bg-surface p-3 shadow-e3 sm:inset-x-auto sm:right-4 sm:w-[390px]"
-      /* Acima da barra de ações fixa (a OS no celular) ou do indicador de início
-         do iPhone — a barra já inclui essa faixa, então vale o maior dos dois. */
-      style={{ bottom: 'calc(max(var(--barra-acoes, 0px), env(safe-area-inset-bottom)) + 0.75rem)' }}
-    >
+    <Modal aberto aoFechar={dispensar} titulo="Receber avisos no aparelho" largura="sm">
+      <div className="flex flex-wrap items-center gap-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
         <BellRing aria-hidden className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-semibold text-ink">Receber avisos no aparelho</p>
-        <p className="text-[11.5px] leading-snug text-balance text-ink-3">
+        <p className="text-[12.5px] leading-snug text-balance text-ink-3">
           Os avisos do sistema chegam como notificação do Tecnoar, mesmo com o app fechado.
         </p>
       </div>
       <Botao tamanho="sm" carregando={ativando} onClick={() => void ativar()}>
         Ativar
       </Botao>
-      <button
-        type="button"
-        onClick={dispensar}
-        aria-label="Agora não"
-        className="flex size-9 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-surface-2 hover:text-ink"
-      >
-        <X aria-hidden className="size-4" />
-      </button>
-    </div>
+      </div>
+    </Modal>
   )
 }

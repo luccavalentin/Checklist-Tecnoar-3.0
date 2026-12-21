@@ -69,7 +69,7 @@ export function EnviosPendentes() {
         <span className="text-[13px] font-medium text-ink">
           {fila.length} foto(s) aguardando envio
         </span>
-        <span className="num text-[11.5px] text-ink-2">
+        <span className="num text-[12.5px] text-ink-2">
           A mais antiga é de {dataHora(new Date(maisAntigo.criadoEm).toISOString())}
           {maisAntigo.ultimoErro ? ` · ${maisAntigo.ultimoErro}` : ''}
         </span>

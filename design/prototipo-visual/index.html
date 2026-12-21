@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tecnoar · protótipo do visual</title>
+<script>document.documentElement.dataset.tema=(()=>{try{return localStorage.tecnoarTema}catch{}})()||new URLSearchParams(location.search).get('tema')||'claro'</script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<p class="aviso-celular">Protótipo com dados de exemplo</p>
+<div id="app">
+  <aside id="lado" aria-label="Menu"></aside>
+  <div id="veu" hidden></div>
+  <div id="conteudo">
+    <header id="topo"></header>
+    <main id="pag" tabindex="-1"></main>
+  </div>
+</div>
+<nav id="pe" aria-label="Atalhos"></nav>
+<div id="recado" role="status" aria-live="polite"></div>
+<script src="base.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

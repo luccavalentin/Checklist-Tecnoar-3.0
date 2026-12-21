@@ -246,7 +246,7 @@ export function FollowUp() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Relacionamento" titulo="Follow-up" />
+        <CabecalhoPagina titulo="Follow-up" />
         <EstadoSemPermissao />
       </div>
     )
@@ -271,7 +271,6 @@ export function FollowUp() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Relacionamento"
         titulo="Follow-up"
         acoes={
           podeCriar && (
@@ -404,7 +403,7 @@ export function FollowUp() {
               cabecalho: 'Status',
               largura: '120px',
               celula: (f) => (
-                <Selo tom={TOM_SITUACAO[f.situacao]} ponto>
+                <Selo tom={TOM_SITUACAO[f.situacao]}>
                   {ROTULO_SITUACAO[f.situacao]}
                 </Selo>
               ),

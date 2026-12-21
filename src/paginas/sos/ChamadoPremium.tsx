@@ -72,7 +72,7 @@ export function SeloContrato({ chamado: c, className }: { chamado: Chamado; clas
       <span className="truncate">{prazo ? `Contrato: chegada em até ${prazo} min` : 'Cliente com contrato'}</span>
     </span>
   )
-  if (!prazo) return <span className={cn('flex max-w-full text-[11.5px] font-semibold', className)}>{base}</span>
+  if (!prazo) return <span className={cn('flex max-w-full text-[12.5px] font-semibold', className)}>{base}</span>
 
   const limite = Date.parse(c.recebido_em) + prazo * 60_000
   let tom: 'ok' | 'atencao' | 'critico' | 'neutro' = 'neutro'
@@ -102,7 +102,7 @@ export function SeloContrato({ chamado: c, className }: { chamado: Chamado; clas
   }[tom]
   return (
     <span
-      className={cn('flex max-w-full flex-wrap items-center gap-1.5 text-[11.5px] font-semibold', className)}
+      className={cn('flex max-w-full flex-wrap items-center gap-1.5 text-[12.5px] font-semibold', className)}
       title={c.sla_avisado_em ? `O vigia avisou a central às ${horaCurta(c.sla_avisado_em)}.` : undefined}
     >
       {base}
@@ -171,13 +171,13 @@ export function BlocoOrcamento({ d, podeEditar, exigirAprovacao }: { d: DetalheC
   return (
     <Bloco
       titulo="Orçamento"
-      acao={status ? <Selo tom={SITUACAO_ORCAMENTO[status].tom} ponto>{SITUACAO_ORCAMENTO[status].rotulo}</Selo> : <Selo tom="neutro">Não enviado</Selo>}
+      acao={status ? <Selo tom={SITUACAO_ORCAMENTO[status].tom}>{SITUACAO_ORCAMENTO[status].rotulo}</Selo> : <Selo tom="neutro">Não enviado</Selo>}
     >
       {status ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
             <div>
-              <p className="text-[11.5px] text-ink-3">Valor enviado</p>
+              <p className="text-[12.5px] text-ink-3">Valor enviado</p>
               <p className="num text-[22px] leading-tight font-semibold text-ink">{moeda(c.orcamento_valor ?? 0)}</p>
             </div>
             <dl className="flex flex-wrap gap-x-5 gap-y-1 text-[12px]">
@@ -480,7 +480,7 @@ function ConteudoKit({ kit }: { kit: IaKit }) {
           <ol className="flex flex-col gap-1">
             {kit.hipoteses.map((h, i) => (
               <li key={i} className="flex gap-2 text-[13px] leading-snug text-ink-2">
-                <span className="num flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-semibold text-ink">{i + 1}</span>
+                <span className="num flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[12.5px] font-semibold text-ink">{i + 1}</span>
                 <span>{h}</span>
               </li>
             ))}
@@ -497,7 +497,7 @@ function ConteudoKit({ kit }: { kit: IaKit }) {
                 <div className="flex items-start gap-2.5 px-3.5 py-2.5">
                   <Package aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
                   <div className="min-w-0">
-                    <p className="text-[13.5px] font-semibold text-ink first-letter:uppercase">{p.termo}</p>
+                    <p className="text-[13.5px] font-medium text-ink first-letter:">{p.termo}</p>
                     {p.motivo && <p className="text-[12.5px] leading-snug text-ink-3">{p.motivo}</p>}
                   </div>
                 </div>
@@ -510,14 +510,14 @@ function ConteudoKit({ kit }: { kit: IaKit }) {
                         <li key={it.id} className="flex items-start gap-3 px-3.5 py-2">
                           <span className="min-w-0 flex-1">
                             <span className="line-clamp-2 text-[12.5px] leading-snug text-ink">{it.descricao}</span>
-                            <span className="num block truncate text-[11px] text-ink-3">{it.codigo ?? 'sem código'}</span>
+                            <span className="num block truncate text-[12.5px] text-ink-3">{it.codigo ?? 'sem código'}</span>
                           </span>
                           {/* Preço e estoque empilhados: no celular o nome da peça precisa da largura. */}
                           <span className="flex shrink-0 flex-col items-end gap-0.5">
                             <span className="num text-[12.5px] font-semibold text-ink">{it.preco != null ? moeda(it.preco) : '—'}</span>
                             <span
                               className={cn(
-                                'num rounded px-1.5 py-px text-[10.5px] font-semibold',
+                                'num rounded px-1.5 py-px text-[12px] font-semibold',
                                 saldo == null ? 'text-ink-3' : saldo > 0 ? 'bg-ok-soft text-ok-ink' : 'bg-crit-soft text-crit-ink',
                               )}
                             >
@@ -564,7 +564,7 @@ function ConteudoKit({ kit }: { kit: IaKit }) {
         </div>
       )}
 
-      <p className="text-[11px] text-ink-3">
+      <p className="text-[12.5px] text-ink-3">
         Sugestão gerada {dataHoraCurta(kit.gerado_em)} · <span className="num">{kit.modelo}</span>. Confira antes de sair — a IA pode errar.
       </p>
     </div>
@@ -642,7 +642,7 @@ export function BlocoRegistroTecnico({ chamado: c, podeEditar, iaResumo }: { cha
                   <Brain aria-hidden className="size-3.5" /> Resumo sugerido pela IA
                 </span>
                 {emUso && (
-                  <Selo tom="ok" ponto>
+                  <Selo tom="ok">
                     Em uso
                   </Selo>
                 )}

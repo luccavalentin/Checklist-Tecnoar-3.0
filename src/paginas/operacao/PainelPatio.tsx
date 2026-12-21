@@ -9,7 +9,7 @@ import { Modal } from '@/componentes/ui/Sobreposicoes'
 import { useToast } from '@/componentes/ui/Toast'
 import type { Mecanico } from '@/tipos/db'
 import { CabecalhoPagina } from '@/componentes/ui/Painel'
-import { Metrica, type TomMetrica } from '@/componentes/ui/Metrica'
+import { GradeMetricas, Metrica, type TomMetrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
 import { Campo, Selecao } from '@/componentes/ui/Campo'
 import { Selo } from '@/componentes/ui/Selo'
@@ -108,7 +108,7 @@ export function PainelPatio() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Operação" titulo="Painel do Pátio" />
+        <CabecalhoPagina titulo="Painel do Pátio" />
         <EstadoSemPermissao />
       </div>
     )
@@ -146,13 +146,12 @@ export function PainelPatio() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Operação"
         titulo="Painel do Pátio"
         meta={
           <span className="flex items-center gap-2 rounded-full border border-ok/35 bg-ok-soft px-3 py-1">
             <span aria-hidden className="pulso-ativo size-1.5 rounded-full bg-ok" />
             <span className="lbl text-ok-ink">Ao vivo</span>
-            <span className="num text-[11px] text-ink-3">
+            <span className="num text-[12.5px] text-ink-3">
               {patio.isFetching ? 'atualizando…' : `a cada ${INTERVALO_PATIO_SEGUNDOS}s`}
             </span>
           </span>
@@ -172,7 +171,7 @@ export function PainelPatio() {
       {indicadores.isError ? (
         <EstadoErro descricao={mensagemErro(indicadores.error)} aoTentarNovamente={() => void indicadores.refetch()} compacto />
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <GradeMetricas colunas={5}>
           {KPIS.map((k) => (
             <Metrica
               key={k.rotulo}
@@ -184,7 +183,7 @@ export function PainelPatio() {
               carregando={indicadores.isLoading && !k.texto}
             />
           ))}
-        </div>
+        </GradeMetricas>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -215,7 +214,7 @@ export function PainelPatio() {
           {alertas.slice(0, 8).map((a, i) => (
             <span key={a.chave} className="flex items-center gap-1.5 text-[12.5px] text-ink-2">
               <span className={cn('num font-semibold', a.critico ? 'text-crit-ink' : 'text-warn-ink')}>{a.placa}</span>
-              <span className="num text-[11px] text-ink-3">OS {String(a.os).padStart(5, '0')}</span>
+              <span className="num text-[12.5px] text-ink-3">OS {String(a.os).padStart(5, '0')}</span>
               {a.motivo}
               {i < Math.min(alertas.length, 8) - 1 && <span aria-hidden className="ml-1 text-ink-3">·</span>}
             </span>
@@ -265,7 +264,7 @@ export function PainelPatio() {
 
                   <ul className="flex flex-col gap-2.5">
                     {lista.length === 0 && (
-                      <li className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-[11.5px] text-ink-3">
+                      <li className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-[12.5px] text-ink-3">
                         Vazio
                       </li>
                     )}
@@ -331,10 +330,10 @@ export function PainelPatio() {
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[13.5px] font-medium text-ink">{m.nome_completo}</span>
-                      <span className="truncate text-[11.5px] text-ink-3">{m.funcao}</span>
+                      <span className="truncate text-[12.5px] text-ink-3">{m.funcao}</span>
                     </span>
                     {jaNaOS && (
-                      <span className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-semibold text-ok-ink">
+                      <span className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-ok-ink">
                         <Check aria-hidden className="size-3.5" />
                         Já atribuído
                       </span>
@@ -384,7 +383,7 @@ export function CartaoPatio({
         <span className="num text-[15px] font-semibold tracking-wide text-ink">{v.placa}</span>
         <span
           className={cn(
-            'num text-[11.5px]',
+            'num text-[12.5px]',
             tom === 'critico' ? 'text-crit-ink' : tom === 'atencao' ? 'text-warn-ink' : 'text-ink-3',
           )}
         >
@@ -395,7 +394,7 @@ export function CartaoPatio({
       <span className="truncate text-[12px] text-ink-2">{v.cliente_nome}</span>
 
       <div className="flex items-center gap-2">
-        <span className="num text-[11px] text-ink-3">OS {String(v.os_numero).padStart(5, '0')}</span>
+        <span className="num text-[12.5px] text-ink-3">OS {String(v.os_numero).padStart(5, '0')}</span>
         {v.prioridade > 0 && <Selo tom="destaque">Urgente</Selo>}
       </div>
       </button>
@@ -407,7 +406,7 @@ export function CartaoPatio({
               <button
                 type="button"
                 onClick={aoAtribuir}
-                className="flex items-center gap-1.5 rounded px-1 py-0.5 text-[11.5px] font-medium text-cyan-ink transition-colors hover:bg-cyan-soft"
+                className="flex items-center gap-1.5 rounded px-1 py-0.5 text-[12.5px] font-medium text-cyan-ink transition-colors hover:bg-cyan-soft"
               >
                 <UserPlus aria-hidden className="size-3 shrink-0" />
                 Atribuir mecânico
@@ -415,11 +414,11 @@ export function CartaoPatio({
             ) : (
               <>
                 <UserX aria-hidden className="size-3 shrink-0 text-ink-3" />
-                <span className="truncate text-[11.5px] text-ink-3">Não atribuído</span>
+                <span className="truncate text-[12.5px] text-ink-3">Não atribuído</span>
               </>
             )
           ) : (
-            <span className="truncate text-[11.5px] text-ink-3">
+            <span className="truncate text-[12.5px] text-ink-3">
               {v.mecanicos.map((m) => m.nome.split(' ')[0]).join(', ')}
             </span>
           )}
@@ -428,7 +427,7 @@ export function CartaoPatio({
         {alerta && (
           <span
             className={cn(
-              'flex shrink-0 items-center gap-1 text-[10.5px] font-semibold',
+              'flex shrink-0 items-center gap-1 text-[12px] font-semibold',
               alerta.critico ? 'text-crit-ink' : 'text-warn-ink',
             )}
           >

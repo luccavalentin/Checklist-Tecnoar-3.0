@@ -3,7 +3,21 @@
 Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
 `DESIGN.md`; para a infraestrutura, `docs/MIGRACAO-SUPABASE-VPS.md` seção 0.
 
-## Não commitado (árvore de trabalho, 31/10/2026)
+## Sessão de 21/12/2026 (ramo `visual-tarefas-atendimento`)
+
+- **Visual do Checklist** refeito sobre protótipo aprovado pelo cliente: tokens em
+  `theme.css`, componentes de `ui/`, menu azul-marinho, barra de atalhos no
+  celular (`BarraAtalhos.tsx`), Visão Geral, Central SOS e limpeza de ~94 telas.
+- **Tarefas da equipe** (`src/paginas/tarefas/`, `20261221`): o Kanban de demandas.
+- **Atendimento** (`src/paginas/atendimento/`, `20261222`, funções
+  `atendimento-*`): WhatsApp com vários números, por setor e particular, IA,
+  funil, plantão e resultados.
+- **Mapa do SOS claro** (`src/sos/baseMapa.ts`, `RotaMapa.tsx`) na central e no
+  app do cliente; o app do mecânico segue com mapa escuro.
+- **Ambiente local de teste** (`scripts/banco-local/`) e testes novos em
+  `scripts/testes-checklist/`.
+
+## Trabalho anterior, no mesmo commit (árvore de 31/10/2026)
 
 Cerca de **80 caminhos sujos** (a contagem exata está no checkpoint automático
 de [SESSION_HANDOFF.md](SESSION_HANDOFF.md)). Conteúdo resumido:

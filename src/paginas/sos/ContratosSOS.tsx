@@ -102,7 +102,6 @@ export function ContratosSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           valor={consulta.data ? resumo.ativos : '—'}
           glosa={consulta.data ? `${todos.length} cadastrado${todos.length === 1 ? '' : 's'} no total` : undefined}
           tom="accent"
-          icone={<Handshake />}
           carregando={consulta.isLoading}
         />
         <Metrica
@@ -119,7 +118,6 @@ export function ContratosSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           glosa={resumo.comChegada ? `${resumo.noPrazo} de ${resumo.comChegada} chegadas em 30 dias` : 'nenhuma chegada de contrato em 30 dias'}
           tom={pctPrazo == null ? 'neutro' : pctPrazo >= 90 ? 'ok' : pctPrazo >= 70 ? 'atencao' : 'critico'}
           alerta={pctPrazo != null && pctPrazo < 70}
-          icone={<Timer />}
           carregando={consulta.isLoading}
         />
       </GradeMetricas>
@@ -193,7 +191,7 @@ export function ContratosSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
               </li>
             ))}
           </ul>
-          <div className="aresta hidden max-w-full overflow-x-auto rounded-lg border border-line bg-surface shadow-e1 lg:block">
+          <div className="aresta hidden max-w-full overflow-x-auto rounded-lg border border-line bg-surface lg:block">
             {/* Larguras fixas: a tabela cabe ao lado do menu a partir de `lg` e o nome longo trunca. */}
             <table className="w-full min-w-[760px] table-fixed border-collapse text-[13px]">
               <colgroup>
@@ -245,7 +243,7 @@ export function ContratosSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
                       </td>
                       <td className="px-3.5 text-[12.5px] leading-snug text-ink-2 tabular-nums">{textoVigencia(c)}</td>
                       <td className="px-3.5">
-                        <Selo tom={s.tom} ponto>
+                        <Selo tom={s.tom}>
                           {s.rotulo}
                         </Selo>
                       </td>
@@ -289,7 +287,7 @@ function CartaoContrato({ c, hoje, aoAbrir }: { c: ContratoListado; hoje: string
     <Elemento
       {...(aoAbrir ? { type: 'button' as const, onClick: () => aoAbrir(c) } : {})}
       className={cn(
-        'aresta relative flex w-full flex-col gap-3 overflow-hidden rounded-lg border border-line bg-surface p-4 text-left shadow-e1',
+        'aresta relative flex w-full flex-col gap-3 overflow-hidden rounded-lg border border-line bg-surface p-4 text-left',
         aoAbrir && 'transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-e2 active:translate-y-px',
       )}
     >
@@ -299,27 +297,27 @@ function CartaoContrato({ c, hoje, aoAbrir }: { c: ContratoListado; hoje: string
           <p className={cn('line-clamp-2 text-[14.5px] leading-snug font-semibold', c.ativo ? 'text-ink' : 'text-ink-2')}>{c.cliente_nome}</p>
           <p className="truncate text-[12.5px] text-ink-3">{c.nome}</p>
         </div>
-        <Selo tom={s.tom} ponto className="shrink-0">
+        <Selo tom={s.tom} className="shrink-0">
           {s.rotulo}
         </Selo>
       </div>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5">
         <div className="min-w-0">
-          <dt className="text-[11.5px] text-ink-3">Prazo de chegada</dt>
+          <dt className="text-[12.5px] text-ink-3">Prazo de chegada</dt>
           <dd className="num text-[13.5px] font-semibold text-ink">{c.prazo_chegada_min ? `até ${c.prazo_chegada_min} min` : 'Sem prazo'}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11.5px] text-ink-3">Prioridade mínima</dt>
+          <dt className="text-[12.5px] text-ink-3">Prioridade mínima</dt>
           <dd className="mt-0.5">
             <Selo tom={PRIORIDADES[c.prioridade].tom}>{PRIORIDADES[c.prioridade].rotulo}</Selo>
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11.5px] text-ink-3">Deslocamento</dt>
+          <dt className="text-[12.5px] text-ink-3">Deslocamento</dt>
           <dd className="text-[12.5px] leading-snug text-ink-2 tabular-nums">{textoDeslocamento(c)}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11.5px] text-ink-3">Vigência</dt>
+          <dt className="text-[12.5px] text-ink-3">Vigência</dt>
           <dd className="text-[12.5px] leading-snug text-ink-2 tabular-nums">{textoVigencia(c)}</dd>
         </div>
       </dl>
@@ -535,7 +533,7 @@ function ModalContrato({
               className="[&>button]:min-h-11 lg:[&>button]:min-h-9"
               opcoes={(['normal', 'alta', 'emergencia'] as const).map((v) => ({ valor: v, rotulo: PRIORIDADES[v].rotulo }))}
             />
-            <p className="text-[11.5px] text-ink-3">O SOS deste cliente nasce pelo menos com esta prioridade.</p>
+            <p className="text-[12.5px] text-ink-3">O SOS deste cliente nasce pelo menos com esta prioridade.</p>
           </div>
         </div>
 
@@ -627,7 +625,7 @@ function SeletorCliente({
             Trocar
           </Botao>
         </div>
-        {erro && <p className="text-[11.5px] font-medium text-crit-ink" role="alert">{erro}</p>}
+        {erro && <p className="text-[12.5px] font-medium text-crit-ink" role="alert">{erro}</p>}
       </div>
     )
   }
@@ -656,7 +654,7 @@ function SeletorCliente({
                     <UserRound aria-hidden className="size-4 shrink-0 text-ink-3" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-ink">{c.nome}</span>
-                      <span className="num block truncate text-[11.5px] text-ink-3">
+                      <span className="num block truncate text-[12.5px] text-ink-3">
                         {[c.documento ? mascaraDocumento(c.documento) : null, c.celular ? mascaraTelefone(c.celular) : null, c.veiculos?.length ? `${c.veiculos.length} veículo${c.veiculos.length === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ') || 'Sem documento'}
                       </span>
                     </span>

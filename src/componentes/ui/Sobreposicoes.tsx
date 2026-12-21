@@ -1,8 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Botao, BotaoIcone } from './Botao'
+import './popup-sistema.css'
+
+function MarcaPopup() {
+  return <div className="tec-marca-popup"><img src="/brand/tecnoar-positivo.svg" alt="Tecnoar" className="tec-marca-clara" /><img src="/brand/tecnoar-negativo.svg" alt="Tecnoar" className="tec-marca-escura" /></div>
+}
 
 /**
  * Fecha no Esc, trava a rolagem de fundo e devolve o foco ao fechar.
@@ -31,7 +36,16 @@ function useSobreposicao(aberto: boolean, aoFechar: () => void) {
     pilha.push(eu)
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || pilha[pilha.length - 1] !== eu) return
+      if (pilha[pilha.length - 1] !== eu) return
+      if (e.key === 'Tab') {
+        const painel = document.activeElement?.closest('[role=dialog], [role=alertdialog]')
+        const alvos = painel ? [...painel.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]')].filter(el => el.getClientRects().length) : []
+        const primeiro = alvos[0], ultimo = alvos[alvos.length - 1]
+        if (primeiro && e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus() }
+        else if (ultimo && !e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus() }
+        return
+      }
+      if (e.key !== 'Escape') return
       e.stopImmediatePropagation()
       fechar.current()
     }
@@ -107,8 +121,8 @@ export function Modal({
   const larguras = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl' }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-overlay backdrop-blur-[2px]" onClick={aoFechar} aria-hidden />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+      <div className="absolute inset-0 bg-overlay" onClick={aoFechar} aria-hidden />
       <div
         ref={ref}
         role="dialog"
@@ -117,17 +131,17 @@ export function Modal({
         tabIndex={-1}
         className={cn(
           'entrada-suave relative flex max-h-[92dvh] w-full flex-col overflow-hidden bg-surface shadow-e3',
-          /* Celular: folha encostada embaixo, sem borda lateral raspando a tela. */
-          'rounded-t-2xl border-x-0 border-b-0 border-t border-line-strong',
-          'sm:rounded-xl sm:border',
+          /* Diálogo central com margem segura também no celular. */
+          'rounded-2xl border border-line-strong',
+          'sm:rounded-2xl sm:border',
           larguras[largura],
         )}
       >
-        <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
         <div className={cn('flex items-start justify-between gap-4 border-b border-line bg-surface pt-5 pb-4', MEDIANIZ)}>
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="font-display text-[15px] font-semibold text-ink">{titulo}</h2>
-            {descricao && <p className="text-[13px] leading-relaxed text-ink-2">{descricao}</p>}
+            <MarcaPopup />
+            <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+            {descricao && <p className="text-sm leading-relaxed text-ink-2">{descricao}</p>}
           </div>
           <BotaoIcone rotulo="Fechar" tamanho="sm" onClick={aoFechar} className="shrink-0 max-lg:-mt-1.5 max-lg:-mr-2 max-lg:size-11">
             <X />
@@ -175,15 +189,15 @@ export function PainelLateral({
   if (!aberto) return null
 
   const larguras = {
-    sm: 'sm:max-w-md',
-    md: 'sm:max-w-xl',
-    lg: 'sm:max-w-3xl',
-    xl: 'sm:max-w-5xl',
+    sm: 'max-w-md',
+    md: 'max-w-xl',
+    lg: 'max-w-3xl',
+    xl: 'max-w-5xl',
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center p-0 sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-overlay backdrop-blur-[2px]" onClick={aoFechar} aria-hidden />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+      <div className="absolute inset-0 bg-overlay" onClick={aoFechar} aria-hidden />
       <div
         ref={ref}
         role="dialog"
@@ -191,18 +205,18 @@ export function PainelLateral({
         aria-label={titulo}
         tabIndex={-1}
         className={cn(
-          'entrada-suave relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-surface shadow-e3',
+          'entrada-suave relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl bg-surface shadow-e3',
           /* Tela cheia no celular: o título não pode ficar sob o relógio. */
-          'topo-seguro sm:pt-0',
-          'border-line-strong sm:h-auto sm:max-h-[88dvh] sm:rounded-xl sm:border',
+          'pt-0',
+          'border border-line-strong',
           larguras[largura],
         )}
       >
-        <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
         <div className={cn('flex shrink-0 items-start justify-between gap-4 border-b border-line bg-surface pt-5 pb-4', MEDIANIZ)}>
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="font-display text-[15px] font-semibold text-ink">{titulo}</h2>
-            {descricao && <p className="text-[13px] leading-relaxed text-ink-2">{descricao}</p>}
+            <MarcaPopup />
+            <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+            {descricao && <p className="text-sm leading-relaxed text-ink-2">{descricao}</p>}
           </div>
           <BotaoIcone rotulo="Fechar" tamanho="sm" onClick={aoFechar} className="shrink-0 max-lg:-mt-1.5 max-lg:-mr-2 max-lg:size-11">
             <X />
@@ -246,8 +260,8 @@ export function Confirmacao({
   if (!aberto) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-60 flex items-end justify-center p-0 sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-overlay backdrop-blur-[2px]" onClick={aoFechar} aria-hidden />
+    <div className="fixed inset-0 z-60 flex items-center justify-center p-4 sm:p-6">
+      <div className="absolute inset-0 bg-overlay" onClick={aoFechar} aria-hidden />
       <div
         ref={ref}
         role="alertdialog"
@@ -255,27 +269,16 @@ export function Confirmacao({
         aria-label={titulo}
         tabIndex={-1}
         className={cn(
-          /* `overflow-hidden` é o que impede a faixa do topo de passar por cima
-             do canto arredondado e da borda. Sem ele, a borda some ali. */
-          'entrada-suave relative w-full max-w-md overflow-hidden bg-surface shadow-e3',
-          'rounded-t-2xl border-x-0 border-b-0 border-t border-line-strong',
-          'px-5 pb-5 pt-6 sm:rounded-xl sm:border sm:px-6 sm:pb-6',
+          'entrada-suave relative max-h-[90dvh] w-full max-w-md overflow-y-auto bg-surface shadow-e3',
+          'rounded-2xl border border-line-strong',
+          'px-5 pb-5 pt-6 sm:rounded-2xl sm:border sm:px-6 sm:pb-6',
         )}
       >
-        <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px]', destrutivo ? 'bg-crit' : 'bg-warn')} />
         <div className="flex items-start gap-3.5">
-          <span
-            aria-hidden
-            className={cn(
-              'flex size-10 shrink-0 items-center justify-center rounded-lg border [&_svg]:size-[18px]',
-              destrutivo ? 'border-crit/35 bg-crit-soft text-crit' : 'border-warn/35 bg-warn-soft text-warn',
-            )}
-          >
-            <AlertTriangle />
-          </span>
           <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[15px] font-semibold text-ink">{titulo}</h2>
-            <div className="text-[13px] leading-relaxed text-ink-2">{descricao}</div>
+            <MarcaPopup />
+            <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+            <div className="text-sm leading-relaxed text-ink-2">{descricao}</div>
           </div>
         </div>
         <div className="area-segura mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">

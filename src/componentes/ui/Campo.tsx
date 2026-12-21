@@ -58,12 +58,12 @@ export function Campo({ rotulo, obrigatorio, erro, dica, children, className }: 
       )}
       {children({ id, 'aria-invalid': Boolean(erro), 'aria-describedby': idAux })}
       {erro ? (
-        <p id={idAux} role="alert" className="flex items-center gap-1.5 text-[11.5px] font-medium text-crit-ink">
+        <p id={idAux} role="alert" className="flex items-center gap-1.5 text-[13px] font-medium text-crit-ink">
           <AlertCircle aria-hidden className="size-3.5 shrink-0" />
           {erro}
         </p>
       ) : dica ? (
-        <p id={idAux} className="text-[11.5px] text-ink-3">
+        <p id={idAux} className="text-[13px] text-ink-3">
           {dica}
         </p>
       ) : null}
@@ -82,13 +82,13 @@ export function Campo({ rotulo, obrigatorio, erro, dica, children, className }: 
  * claro que o campo não aceita edição.
  */
 const BASE_CONTROLE =
-  'w-full min-w-0 rounded-md border bg-inset text-[13.5px] text-ink transition-colors duration-150 ' +
+  'w-full min-w-0 rounded-md border bg-inset text-sm text-ink transition-colors max-lg:text-base duration-150 ' +
   'placeholder:text-ink-3 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2 ' +
   'focus:outline-none focus-visible:outline-none'
 
 const ESTADO_CONTROLE =
-  'border-line-strong focus:border-cyan focus:ring-3 focus:ring-cyan/20 ' +
-  'aria-[invalid=true]:border-crit aria-[invalid=true]:focus:ring-crit/20'
+  'border-line-strong focus:border-cyan focus:ring-1 focus:ring-cyan ' +
+  'aria-[invalid=true]:border-crit aria-[invalid=true]:focus:ring-crit'
 
 export interface EntradaProps extends InputHTMLAttributes<HTMLInputElement> {
   iconeInicio?: ReactNode
@@ -106,7 +106,7 @@ export const Entrada = forwardRef<HTMLInputElement, EntradaProps>(function Entra
       className={cn(
         BASE_CONTROLE,
         ESTADO_CONTROLE,
-        'h-10 px-3',
+        'h-10 px-3 max-lg:h-11',
         mono && 'num',
         iconeInicio && 'pl-9',
         acaoFim && 'pr-2',
@@ -158,9 +158,7 @@ export const Selecao = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSe
       className={cn(
         BASE_CONTROLE,
         ESTADO_CONTROLE,
-        'h-10 cursor-pointer appearance-none bg-no-repeat px-3 pr-9',
-        "bg-[url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2371829b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")]",
-        'bg-[position:right_0.75rem_center]',
+        'h-10 max-lg:h-11 seta-selecao cursor-pointer appearance-none px-3 pr-9',
         className,
       )}
       {...props}
@@ -201,14 +199,14 @@ export function Segmentado<T extends string>({
             aria-checked={ativo}
             onClick={() => onChange(o.valor)}
             className={cn(
-              'flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[5px] px-3 py-1.5',
-              'font-display text-[11.5px] font-semibold transition-colors duration-150 whitespace-nowrap',
+              'flex min-w-fit flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 max-sm:px-2.5',
+              'text-[13.5px] transition-colors duration-150 whitespace-nowrap',
               '[&_svg]:size-3.5',
               // No toque o alvo cresce para 44 px (WCAG 2.2 AA, 2.5.8): no
               // monitor 30 px é densidade boa, no celular é mira. Mesmo
               // recurso já usado nas Abas da central.
               'max-lg:min-h-11',
-              ativo ? 'bg-surface-2 text-ink shadow-e1' : 'text-ink-3 hover:text-ink-2',
+              ativo ? 'bg-surface-2 font-semibold text-ink' : 'text-ink-2 hover:text-ink',
             )}
           >
             {o.icone}
@@ -242,15 +240,15 @@ export function Alternador({
       disabled={disabled}
       onClick={() => onChange(!ativo)}
       className={cn(
-        'relative inline-flex h-[22px] w-[38px] shrink-0 items-center rounded-full border p-[2px] transition-colors duration-150',
+        'relative after:absolute after:-inset-2.5 inline-flex h-[22px] w-[38px] shrink-0 items-center rounded-full border p-[2px] transition-colors duration-150',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        ativo ? 'border-transparent bg-accent' : 'border-line-strong bg-surface-2',
+        ativo ? 'border-transparent bg-cyan' : 'border-line-strong bg-surface-2',
       )}
     >
       <span
         className={cn(
           'size-4 rounded-full transition-transform duration-150',
-          ativo ? 'translate-x-4 bg-on-accent' : 'translate-x-0 bg-ink-3',
+          ativo ? 'translate-x-4 bg-white' : 'translate-x-0 bg-ink-3',
         )}
       />
     </button>

@@ -518,7 +518,7 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
                     >
                       {marcado && <Check aria-hidden className="size-3.5" />}
                       {m.nome_completo}
-                      <span className="text-[10.5px] opacity-70">{m.funcao}</span>
+                      <span className="text-[12px] opacity-70">{m.funcao}</span>
                     </button>
                   )
                 })}
@@ -618,10 +618,10 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
                 <ul className="flex flex-col gap-2">
                   {assinaturas.data.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-3">
-                      <Selo tom="ok" ponto>{a.momento}</Selo>
+                      <Selo tom="ok">{a.momento}</Selo>
                       <span className="text-[13px] text-ink">{a.nome}</span>
                       {a.documento && <span className="num text-[12px] text-ink-3">{a.documento}</span>}
-                      <span className="num ml-auto text-[11.5px] text-ink-3">{dataHora(a.assinado_em)}</span>
+                      <span className="num ml-auto text-[12.5px] text-ink-3">{dataHora(a.assinado_em)}</span>
                     </li>
                   ))}
                 </ul>
@@ -647,7 +647,7 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
                     <div className="flex flex-1 flex-col gap-0.5 pb-5">
                       <span className="text-[13.5px] font-medium text-ink">{ev.titulo}</span>
                       {ev.descricao && <span className="text-[12.5px] leading-relaxed text-ink-2">{ev.descricao}</span>}
-                      <span className="num text-[11.5px] text-ink-3">
+                      <span className="num text-[12.5px] text-ink-3">
                         {dataHora(ev.ocorrido_em)}
                         {ev.usuario?.nome_completo ? ` · ${ev.usuario.nome_completo}` : ''}
                       </span>
@@ -876,7 +876,7 @@ function TabelaItens({
         ))}
       </div>
     ) : (
-      <Selo tom={TOM_APROVACAO[i.aprovacao]} ponto>{ROTULO_APROVACAO[i.aprovacao]}</Selo>
+      <Selo tom={TOM_APROVACAO[i.aprovacao]}>{ROTULO_APROVACAO[i.aprovacao]}</Selo>
     )
 
   return (
@@ -912,7 +912,7 @@ function TabelaItens({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[13.5px] leading-snug font-medium text-ink">{i.descricao}</p>
-                      <p className="num mt-0.5 text-[11.5px] text-ink-3">{i.codigo ?? 'Sem código'}</p>
+                      <p className="num mt-0.5 text-[12.5px] text-ink-3">{i.codigo ?? 'Sem código'}</p>
                     </div>
                     {podeEditar && (
                       <BotaoIcone rotulo={`Remover ${i.descricao}`} tamanho="sm" onClick={() => aoRemover(i.id)}>

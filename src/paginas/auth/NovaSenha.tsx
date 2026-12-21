@@ -122,7 +122,7 @@ export function NovaSenha() {
                   type="button"
                   onClick={() => setMostrar((v) => !v)}
                   aria-pressed={mostrar}
-                  className="flex items-center gap-1.5 rounded px-2 py-1.5 font-display text-[10px] font-semibold tracking-[0.14em] text-ink-2 uppercase transition-colors hover:text-ink"
+                  className="flex items-center gap-1.5 rounded px-2 py-1.5 font-display text-[12px] font-medium text-ink-2 transition-colors hover:text-ink"
                 >
                   {mostrar ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
                   {mostrar ? 'Ocultar' : 'Mostrar'}

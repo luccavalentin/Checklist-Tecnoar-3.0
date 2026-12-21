@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CircleMarker, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { Download, Handshake, Package, Receipt, Route, Star, Wrench } from 'lucide-react'
+import { Download, Package, Wrench } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { moeda } from '@/lib/formatos'
 import { Botao } from '@/componentes/ui/Botao'
@@ -111,7 +111,6 @@ export function RelatoriosSOS() {
               valor={r?.nota_media != null ? r.nota_media.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—'}
               glosa={r ? `${r.avaliacoes} avaliações de clientes` : undefined}
               tom="ok"
-              icone={<Star />}
               carregando={dados.isLoading}
             />
             <Metrica rotulo="Em aberto" valor={r ? r.em_aberto : '—'} glosa="ainda sem conclusão" tom="atencao" carregando={dados.isLoading} />
@@ -200,7 +199,7 @@ export function RelatoriosSOS() {
                           {m.concluidos}/{m.atendimentos} concluídos
                         </span>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-[11.5px] text-ink-3">
+                      <div className="grid grid-cols-3 gap-2 text-[12.5px] text-ink-3">
                         <span>
                           Aceite <b className="num text-ink">{formatarDuracao(m.tempo_medio_aceite_seg)}</b>
                         </span>
@@ -262,7 +261,7 @@ export function RelatoriosSOS() {
                     <li key={i} className="flex items-start justify-between gap-3 rounded-md bg-surface-2 px-3 py-2">
                       <div className="min-w-0">
                         <p className="text-[13px] text-ink">{m.motivo}</p>
-                        <p className="text-[11px] text-ink-3">por {m.papel === 'cliente' ? 'cliente' : m.papel === 'central' ? 'central' : 'sistema'}</p>
+                        <p className="text-[12.5px] text-ink-3">por {m.papel === 'cliente' ? 'cliente' : m.papel === 'central' ? 'central' : 'sistema'}</p>
                       </div>
                       <span className="num shrink-0 text-[13px] font-semibold text-ink">{m.n}</span>
                     </li>
@@ -293,7 +292,6 @@ function MetricasPremium({ r, carregando }: { r: RelatorioSOS | undefined; carre
         glosa={sla?.com_prazo ? `${sla.no_prazo} de ${sla.com_prazo} chegadas dentro do combinado` : 'nenhuma chegada de contrato no período'}
         tom={pctSla == null ? 'neutro' : pctSla >= 90 ? 'ok' : pctSla >= 70 ? 'atencao' : 'critico'}
         alerta={pctSla != null && pctSla < 70}
-        icone={<Handshake />}
         carregando={carregando}
       />
       <Metrica
@@ -301,7 +299,6 @@ function MetricasPremium({ r, carregando }: { r: RelatorioSOS | undefined; carre
         valor={pctOrc != null ? `${pctOrc}%` : '—'}
         glosa={orc?.enviados ? `${orc.aprovados} de ${orc.enviados} enviados · ${orc.recusados} recusado${orc.recusados === 1 ? '' : 's'}` : 'nenhum orçamento enviado no período'}
         tom={pctOrc == null ? 'neutro' : pctOrc >= 70 ? 'ok' : 'atencao'}
-        icone={<Receipt />}
         carregando={carregando}
       />
       <Metrica
@@ -309,7 +306,6 @@ function MetricasPremium({ r, carregando }: { r: RelatorioSOS | undefined; carre
         valor={r ? moedaCurta(desloc) : '—'}
         glosa={r?.valor_itens ? `${pct(desloc, r.valor_itens)} do valor lançado nos SOS` : 'lançada na chegada do mecânico'}
         tom="cyan"
-        icone={<Route />}
         carregando={carregando}
       />
     </GradeMetricas>
@@ -415,7 +411,7 @@ function GraficoDias({ r }: { r: RelatorioSOS | undefined }) {
             <div className="absolute inset-x-0 bottom-0 rounded-t-sm border border-accent/40" style={{ height: `${(d.total / max) * 100}%` }} />
             <div className="relative w-full rounded-t-sm bg-accent" style={{ height: `${(d.concluidos / max) * 100}%` }} />
           </div>
-          <span className={cn('num h-3 text-[9.5px] leading-3 text-ink-3', (i % passo !== 0 && i !== dias.length - 1) && 'invisible')}>
+          <span className={cn('num h-3 text-[12px] leading-3 text-ink-3', (i % passo !== 0 && i !== dias.length - 1) && 'invisible')}>
             {d.dia.slice(8, 10)}
           </span>
         </div>
@@ -437,11 +433,11 @@ function GraficoHoras({ r }: { r: RelatorioSOS | undefined }) {
               className="aspect-square w-full rounded-sm"
               style={{ background: n ? `color-mix(in srgb, var(--c-accent) ${Math.round(20 + (n / max) * 80)}%, transparent)` : 'var(--c-surface-2)' }}
             />
-            <span className="num text-[9px] text-ink-3">{h}</span>
+            <span className="num text-[12px] text-ink-3">{h}</span>
           </div>
         ))}
       </div>
-      <p className="text-[11.5px] text-ink-3">Mais forte = mais pedidos naquela hora.</p>
+      <p className="text-[12.5px] text-ink-3">Mais forte = mais pedidos naquela hora.</p>
     </div>
   )
 }
@@ -490,7 +486,7 @@ function ListaItens({ itens, carregando }: { itens: RelatorioSOS['itens']; carre
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] text-ink">{i.descricao}</p>
-            <p className="num text-[11.5px] text-ink-3">
+            <p className="num text-[12.5px] text-ink-3">
               {i.codigo ?? 'sem código'} · {Number(i.quantidade).toLocaleString('pt-BR')} un. em {i.chamados} SOS
             </p>
           </div>

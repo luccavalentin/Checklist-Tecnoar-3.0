@@ -4,7 +4,36 @@
 > **Escrito pelo Claude** ao final de uma etapa (`/memoria-salvar`); a seção
 > "Checkpoint automático" é reescrita por hook e não deve ser editada à mão.
 
-## Último handoff — 31/10/2026
+## Último handoff — 21/12/2026
+
+### Onde paramos
+
+Visual novo do Checklist, módulo **Tarefas da equipe** (o Kanban) e módulo
+**Atendimento** (WhatsApp com vários números e IA) prontos e testados no ambiente
+local. Commit no ramo `visual-tarefas-atendimento`, junto com o trabalho anterior
+que estava solto na árvore. **Sem push e nada em produção.** O caminho para entrar no ar está em
+[CURRENT_TASK.md](CURRENT_TASK.md).
+
+### O que foi efetivamente testado
+
+- Banco: Checklist 47, Tarefas 16, Atendimento 30, funções do atendimento 27 e
+  SOS 219 etapas, sem falha.
+- Navegador, contra o sistema compilado e um banco local: Atendimento 21, Tarefas
+  20, mapa da central 6 e mapa do app 2 etapas, sem falha.
+- 60 rotas fotografadas em 390 px e 1366 px, claro e escuro: sem erro de página e
+  sem rolagem lateral.
+- `tsc`, `conferir-cores` e a compilação dos dois aplicativos passam.
+
+### O que não foi testado
+
+- WhatsApp de verdade e IA de verdade: os testes usam servidores de mentira
+  (`scripts/banco-local/falsos.mjs`). Nenhum número real foi conectado.
+- As duas migrações novas sobre os dados reais de produção.
+
+Armadilha: lista carregada sem linhas é `vazio`, não `ok` (`useListagem`). Três
+cadastros e o CRM comparavam com `ok` e não mostravam aviso nenhum.
+
+## Handoff anterior — 31/10/2026
 
 ### Onde paramos
 
@@ -92,35 +121,39 @@ os únicos lugares que carregam o caminho.
 <!-- CHECKPOINT:INICIO -->
 ## Checkpoint automático
 
-Gravado em **31/10/2026 22:53** antes de compactação automática. Só estado do Git; sem transcrição.
+Gravado em **21/12/2026 16:35** antes de compactação automática. Só estado do Git; sem transcrição.
 
 - Ramo: `main`
-- Último commit: `ab41f16 docs: memoria persistente do projeto para novas sessoes`
-- Caminhos sujos: **82** (60 novos, 22 modificados)
+- Último commit: `31f15d7 docs: memoria registra o commit anterior e o disparo real dos hooks`
+- Caminhos sujos: **212** (77 novos, 135 modificados)
 
 ### Arquivos modificados (rastreados)
+- `.claude/hooks/validar-memoria.mjs`
+- `.claude/launch.json`
 - `.gitignore`
 - `DESIGN.md`
 - `app/src/cliente/dados.ts`
+- `app/src/estilo.css`
 - `app/src/main.tsx`
 - `app/src/mecanico/dados.ts`
 - `docs/memoria/CHANGELOG.md`
 - `docs/memoria/CURRENT_TASK.md`
+- `docs/memoria/DECISIONS.md`
+- `docs/memoria/DESIGN_SYSTEM.md`
 - `docs/memoria/DEVELOPMENT_STATUS.md`
+- `docs/memoria/KNOWN_ISSUES.md`
 - `docs/memoria/SESSION_HANDOFF.md`
+- `package-lock.json`
 - `package.json`
 - `scripts/testes-sos/LEIA-ME.md`
 - `scripts/testes-sos/fluxos-sos.mjs`
 - `scripts/testes-sos/teste-sos.mjs`
-- `src/componentes/ui/Sobreposicoes.tsx`
-- `src/layout/AlertaSOS.tsx`
-- `src/layout/BuscaGlobal.tsx`
-- `src/layout/ConviteInstalacao.tsx`
-- `src/main.tsx`
-- `src/notificacoes/NotificacoesDoAparelho.tsx`
-- `src/paginas/operacao/os/CabecalhoOS.tsx`
-- `src/paginas/sos/ConfiguracoesSOS.tsx`
-- `supabase/migrations/20260902_financeiro.sql`
+- `src/App.tsx`
+- `src/busca/registro.ts`
+- `src/componentes/BarreiraErro.tsx`
+- `src/componentes/padroes/CadastroSimples.tsx`
+- `src/componentes/padroes/ResumoCadastro.tsx`
+- _e mais 110._
 
 > Este bloco é reescrito por hook. O que foi decidido e por quê fica em
 > `DECISIONS.md` e `CURRENT_TASK.md`, escritos pelo Claude — o hook não

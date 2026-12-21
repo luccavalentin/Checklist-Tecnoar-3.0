@@ -1,3 +1,4 @@
+import { PopupsSistema } from '@/componentes/ui/PopupSistema'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -39,7 +40,7 @@ createRoot(raiz).render(
     <BarreiraErro>
       <ProvedorTema>
         <QueryClientProvider client={cliente}>
-          <ProvedorToast>
+          <ProvedorToast centralizado marca={<div className="tec-marca-popup"><img src="/brand/tecnoar-positivo.svg" alt="Tecnoar" className="tec-marca-clara" /><img src="/brand/tecnoar-negativo.svg" alt="Tecnoar" className="tec-marca-escura" /></div>}>
             <ProvedorAuth>
               <ProvedorPermissoes>
                 {/*
@@ -50,6 +51,7 @@ createRoot(raiz).render(
                 <ReconhecimentoPlacaProvider provedor={provedorPadrao()}>
                   <BrowserRouter>
                     <App />
+                    <PopupsSistema />
                   </BrowserRouter>
                 </ReconhecimentoPlacaProvider>
               </ProvedorPermissoes>

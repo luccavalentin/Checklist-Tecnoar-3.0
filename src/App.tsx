@@ -68,12 +68,16 @@ const FollowUp = lazy(() => import('@/paginas/relacionamento/FollowUp').then((m)
 const Estoque = lazy(() => import('@/paginas/comercial/Estoque').then((m) => ({ default: m.Estoque })))
 const Financeiro = lazy(() => import('@/paginas/financeiro/Financeiro').then((m) => ({ default: m.Financeiro })))
 const Garantias = lazy(() => import('@/paginas/operacao/Garantias').then((m) => ({ default: m.Garantias })))
+const Atendimento = lazy(() => import('@/paginas/atendimento/Atendimento').then((m) => ({ default: m.Atendimento })))
+const Tarefas = lazy(() => import('@/paginas/tarefas/Tarefas').then((m) => ({ default: m.Tarefas })))
 const CentralSOS = lazy(() => import('@/paginas/sos/CentralSOS').then((m) => ({ default: m.CentralSOS })))
 const ChatEquipeCentral = lazy(() => import('@/paginas/sos/ChatEquipeCentral').then((m) => ({ default: m.ChatEquipeCentral })))
 
 /** Telas já implantadas. O restante do menu resolve para ModuloPendente. */
 const TELAS: Record<string, ComponentType> = {
   '/visao-geral': VisaoGeral,
+  '/atendimento': Atendimento,
+  '/tarefas': Tarefas,
   // Cada área do SOS tem endereço próprio (menu e links); a mesma tela
   // escolhe o que mostrar pelo caminho.
   '/sos': CentralSOS,
@@ -133,6 +137,15 @@ const ROTAS_OCULTAS: Record<string, { Tela: ComponentType; recurso: string | nul
     recurso: 'especialidades',
     rotulo: 'Especialidades do mecânico',
   },
+  // Abas do quadro: endereço próprio, sem item no menu.
+  '/atendimento/funil': { Tela: Atendimento, recurso: 'atendimento', rotulo: 'Funil do atendimento' },
+  '/atendimento/numeros': { Tela: Atendimento, recurso: 'atendimento', rotulo: 'Números de WhatsApp' },
+  '/atendimento/assistente': { Tela: Atendimento, recurso: 'atendimento', rotulo: 'Assistente de IA' },
+  '/atendimento/resultados': { Tela: Atendimento, recurso: 'atendimento', rotulo: 'Resultados do atendimento' },
+  '/tarefas/minhas': { Tela: Tarefas, recurso: 'tarefas', rotulo: 'Minhas atividades' },
+  '/tarefas/fixas': { Tela: Tarefas, recurso: 'tarefas', rotulo: 'Atividades fixas' },
+  '/tarefas/gestao': { Tela: Tarefas, recurso: 'tarefas', rotulo: 'Painel da gestão' },
+  '/tarefas/setores': { Tela: Tarefas, recurso: 'tarefas', rotulo: 'Setores e equipe' },
 }
 
 /**
@@ -151,7 +164,7 @@ function TelaProtegida({ rota, children }: { rota: string; children: ReactNode }
   if (!pode(recurso, 'visualizar')) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Acesso" titulo={rotulo} />
+        <CabecalhoPagina titulo={rotulo} />
         <EstadoSemPermissao />
       </div>
     )

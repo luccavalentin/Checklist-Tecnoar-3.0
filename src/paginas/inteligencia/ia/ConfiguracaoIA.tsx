@@ -260,17 +260,17 @@ export function ConfiguracaoIA() {
           <span className="lbl">Estado da Tecnoar IA</span>
           <div className="flex flex-wrap items-center gap-2">
             {s?.configurada ? (
-              <Selo tom={s.status === 'conectada' ? 'ok' : s.status === 'erro' ? 'critico' : 'atencao'} ponto>
+              <Selo tom={s.status === 'conectada' ? 'ok' : s.status === 'erro' ? 'critico' : 'atencao'}>
                 {s.status === 'conectada' ? 'Conectada' : s.status === 'erro' ? 'Com erro' : 'Configurada'}
               </Selo>
             ) : (
-              <Selo tom="neutro" ponto>Não configurada</Selo>
+              <Selo tom="neutro">Não configurada</Selo>
             )}
             <span className="num text-[12.5px] text-ink-2">
               {PROVEDORES.find((p) => p.id === s?.provedor)?.nome ?? s?.provedor} · {s?.modelo || 'sem modelo'}
             </span>
             {s?.ultima_conexao_em && (
-              <span className="num text-[11.5px] text-ink-3">último contato em {dataHora(s.ultima_conexao_em)}</span>
+              <span className="num text-[12.5px] text-ink-3">último contato em {dataHora(s.ultima_conexao_em)}</span>
             )}
           </div>
           {s?.ultimo_erro && <span className="text-[12px] text-crit-ink">{s.ultimo_erro}</span>}
@@ -298,7 +298,7 @@ export function ConfiguracaoIA() {
           titulo="Provedores de modelo"
           descricao="Cadastre a chave de cada fornecedor que a oficina usa. Só um fica ativo por vez."
           acao={
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] text-ink-3">
+            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3">
               <ShieldCheck aria-hidden className="size-3.5 text-ok" />
               A chave fica no servidor
             </span>
@@ -518,7 +518,7 @@ export function ConfiguracaoIA() {
               <div key={e.id} className="rounded-lg border border-line p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[13px] font-medium text-ink">{e.nome}</span>
-                  {e.fabricante && <span className="text-[11.5px] text-ink-3">{e.fabricante}</span>}
+                  {e.fabricante && <span className="text-[12.5px] text-ink-3">{e.fabricante}</span>}
                   {!e.ativo && <Selo tom="neutro">Desligado</Selo>}
                 </div>
                 <p className="mt-0.5 text-[12px] leading-snug text-ink-2">{e.descricao}</p>
@@ -589,7 +589,7 @@ function CartaoProvedor({
         <span className="text-ink-3">{icone ?? <KeyRound aria-hidden className="size-4" />}</span>
         <span className="text-[13.5px] font-medium text-ink">{info.nome}</span>
         {configurada ? (
-          <Selo tom={estado?.status === 'erro' ? 'critico' : 'ok'} ponto>
+          <Selo tom={estado?.status === 'erro' ? 'critico' : 'ok'}>
             {estado?.status === 'erro' ? 'Com erro' : 'Chave guardada'}
           </Selo>
         ) : (

@@ -71,3 +71,16 @@ precisa entrar em produção sem CLI. Hoje contém
 local em memória a partir de `historico-producao/`. **Não tocam na produção.**
 Não existe ambiente de teste separado no Supabase: teste de banco real é feito
 em produção dentro de transação desfeita (dívida registrada).
+
+## Tarefas da equipe e Atendimento (21/12/2026)
+
+Duas migrações novas, **ainda não aplicadas em produção**:
+
+- `20261221_tarefas_da_equipe.sql`: tabelas `tarefas_*`. Os setores da equipe
+  (`tarefas_setores`, `tarefas_equipe`) são os mesmos que o Atendimento usa.
+- `20261222_atendimento_whatsapp.sql`: tabelas `atendimento_*`. Toda escrita passa
+  por função; a leitura é filtrada por RLS com `privado.atendimento_canais_de`
+  (acesso ao número) e `privado.atendimento_alcanca` (acesso a uma conversa).
+
+O segredo do servidor da Evolution e o token de cada número só são lidos pelas
+funções do servidor; nenhuma política os entrega à tela.

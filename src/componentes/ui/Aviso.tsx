@@ -34,8 +34,8 @@ export function Aviso({
         {t.icone}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {titulo && <p className="font-display text-[13px] font-semibold text-ink">{titulo}</p>}
-        {children && <div className="text-[13px] leading-relaxed text-ink-2">{children}</div>}
+        {titulo && <p className="text-sm font-semibold text-ink">{titulo}</p>}
+        {children && <div className="text-sm leading-relaxed text-ink-2">{children}</div>}
       </div>
       {acao && <div className="shrink-0">{acao}</div>}
     </div>

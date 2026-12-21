@@ -1,0 +1,22 @@
+import { chromium } from 'playwright'
+import { BASE, configurar } from './mock-sos.mjs'
+const b = await chromium.launch()
+const ctx = await b.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true, locale:'pt-BR', colorScheme:'light' })
+await configurar(ctx,'mecanico','claro')
+const p = await ctx.newPage()
+p.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text().slice(0,200)) })
+p.on('pageerror', e => console.log('PAGEERR', e.message.slice(0,200)))
+await p.goto(`${BASE}/`); await p.waitForTimeout(1500)
+const bts = await p.getByRole('button', { name: /freios/i }).all()
+console.log('botoes /freios/:', bts.length)
+for (const x of bts) console.log('  ->', JSON.stringify((await x.getAttribute('aria-label')) || (await x.innerText()).slice(0,60)))
+p.on('request', r => { if (r.url().includes('/rpc/')) console.log('RPC', r.url().split('/rpc/')[1]) })
+const box = await bts[0].boundingBox()
+const topo = await p.evaluate(({x,y}) => { const el = document.elementFromPoint(x,y); return el ? (el.closest('button')?.innerText?.slice(0,30) ?? el.tagName+'.'+el.className.toString().slice(0,80)) : null }, { x: box.x+box.width/2, y: box.y+box.height/2 })
+console.log('elemento no centro do card:', JSON.stringify(topo))
+await p.evaluate(() => { window.__cliques = 0; document.addEventListener('click', () => window.__cliques++, true) })
+await bts[0].click()
+for (const ms of [150, 600, 1500]) { await p.waitForTimeout(ms); const d = await p.locator('[role=dialog],[role=alertdialog]').count(); console.log('t+', ms, 'dialogs:', d, 'overflow:', await p.evaluate(()=>document.body.style.overflow)) }
+console.log('URL depois:', p.url(), 'cliques vistos:', await p.evaluate(()=>window.__cliques))
+await p.screenshot({ path: 'output/playwright/fluxos-sos/_dbg.png' })
+await b.close()

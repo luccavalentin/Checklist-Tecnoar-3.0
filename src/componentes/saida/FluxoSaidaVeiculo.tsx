@@ -200,14 +200,14 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
               onClick={() => i < etapa && setEtapa(i)}
               disabled={i >= etapa}
               className={cn(
-                'flex items-center gap-2 rounded-md px-3 py-1.5 text-[11px] font-medium transition-all',
-                i === etapa && 'bg-accent text-white',
+                'flex items-center gap-2 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-all',
+                i === etapa && 'bg-accent text-on-accent',
                 i < etapa && 'bg-ok/20 text-ok-ink hover:bg-ok/30',
                 i > etapa && 'text-ink-3',
               )}
             >
               <span className={cn(
-                'flex size-5 items-center justify-center rounded-full text-[10px] font-bold',
+                'flex size-5 items-center justify-center rounded-full text-[12px] font-bold',
                 i === etapa && 'bg-white/20 text-white',
                 i < etapa && 'bg-ok text-white',
                 i > etapa && 'bg-surface-2 text-ink-3',
@@ -233,19 +233,19 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
                 OS {String(os?.numero ?? '').padStart(5, '0')}
               </span>
               <span className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-medium',
+                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium',
                 os?.encerrada_em ? 'bg-ok-soft/50 text-ok-ink' : 'bg-warn-soft/50 text-warn-ink',
               )}>
                 {os?.encerrada_em ? 'Encerrada' : os?.status?.nome ?? 'Em aberto'}
               </span>
             </div>
-            <span className="text-[10px] text-ink-3">
+            <span className="text-[12px] text-ink-3">
               {os?.veiculo?.placa} - {os?.cliente?.nome_razao}
             </span>
           </div>
         </div>
         <div className="text-right">
-          <span className="text-[10px] text-ink-3">Total</span>
+          <span className="text-[12px] text-ink-3">Total</span>
           <p className="num text-[16px] font-bold text-ink">{moeda(total)}</p>
         </div>
       </div>
@@ -264,29 +264,29 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
           <div className="grid grid-cols-4 gap-2">
             <div className={cn('rounded-lg border p-2 text-center', s.checklist_entrada_ok ? 'border-ok/30 bg-ok-soft/10' : 'border-warn/30 bg-warn-soft/10')}>
               <ClipboardCheck className={cn('mx-auto mb-1', s.checklist_entrada_ok ? 'text-ok' : 'text-warn')} />
-              <p className="text-[9px] font-medium text-ink-3">Entrada</p>
-              <p className={cn('text-[10px] font-medium', s.checklist_entrada_ok ? 'text-ok-ink' : 'text-warn-ink')}>
+              <p className="text-[12px] font-medium text-ink-3">Entrada</p>
+              <p className={cn('text-[12px] font-medium', s.checklist_entrada_ok ? 'text-ok-ink' : 'text-warn-ink')}>
                 {s.checklist_entrada_ok ? 'OK' : 'Pendente'}
               </p>
             </div>
             <div className={cn('rounded-lg border p-2 text-center', s.checklist_saida_ok ? 'border-ok/30 bg-ok-soft/10' : 'border-warn/30 bg-warn-soft/10')}>
               <ClipboardCheck className={cn('mx-auto mb-1', s.checklist_saida_ok ? 'text-ok' : 'text-warn')} />
-              <p className="text-[9px] font-medium text-ink-3">Saida</p>
-              <p className={cn('text-[10px] font-medium', s.checklist_saida_ok ? 'text-ok-ink' : 'text-warn-ink')}>
+              <p className="text-[12px] font-medium text-ink-3">Saida</p>
+              <p className={cn('text-[12px] font-medium', s.checklist_saida_ok ? 'text-ok-ink' : 'text-warn-ink')}>
                 {s.checklist_saida_ok ? 'OK' : 'Pendente'}
               </p>
             </div>
             <div className={cn('rounded-lg border p-2 text-center', s.itens_pendentes === 0 ? 'border-ok/30 bg-ok-soft/10' : 'border-warn/30 bg-warn-soft/10')}>
               <Wrench className={cn('mx-auto mb-1', s.itens_pendentes === 0 ? 'text-ok' : 'text-warn')} />
-              <p className="text-[9px] font-medium text-ink-3">Itens</p>
-              <p className={cn('text-[10px] font-medium', s.itens_pendentes === 0 ? 'text-ok-ink' : 'text-warn-ink')}>
+              <p className="text-[12px] font-medium text-ink-3">Itens</p>
+              <p className={cn('text-[12px] font-medium', s.itens_pendentes === 0 ? 'text-ok-ink' : 'text-warn-ink')}>
                 {s.itens_pendentes === 0 ? 'OK' : s.itens_pendentes}
               </p>
             </div>
             <div className={cn('rounded-lg border p-2 text-center', saldo <= 0.005 || f.faturar ? 'border-ok/30 bg-ok-soft/10' : 'border-warn/30 bg-warn-soft/10')}>
               <CircleDollarSign className={cn('mx-auto mb-1', saldo <= 0.005 || f.faturar ? 'text-ok' : 'text-warn')} />
-              <p className="text-[9px] font-medium text-ink-3">Pagamento</p>
-              <p className={cn('text-[10px] font-medium', saldo <= 0.005 || f.faturar ? 'text-ok-ink' : 'text-warn-ink')}>
+              <p className="text-[12px] font-medium text-ink-3">Pagamento</p>
+              <p className={cn('text-[12px] font-medium', saldo <= 0.005 || f.faturar ? 'text-ok-ink' : 'text-warn-ink')}>
                 {saldo <= 0.005 ? 'OK' : moeda(saldo)}
               </p>
             </div>
@@ -294,10 +294,10 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
 
           {pendencias.length > 0 && (
             <div className={cn('rounded-lg border p-3', impedimentos.length > 0 ? 'border-crit/30 bg-crit-soft/20' : 'border-warn/30 bg-warn-soft/20')}>
-              <p className={cn('mb-2 text-[11px] font-medium', impedimentos.length > 0 ? 'text-crit-ink' : 'text-warn-ink')}>
+              <p className={cn('mb-2 text-[12.5px] font-medium', impedimentos.length > 0 ? 'text-crit-ink' : 'text-warn-ink')}>
                 {impedimentos.length > 0 ? 'Saida bloqueada' : 'Pendencias'}
               </p>
-              <ul className="space-y-1 text-[11px] text-ink-3">
+              <ul className="space-y-1 text-[12.5px] text-ink-3">
                 {pendencias.map((p) => <li key={p}>- {p}</li>)}
               </ul>
             </div>
@@ -310,14 +310,14 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
         <div className="space-y-3">
           {/* Forma de pagamento */}
           <div>
-            <label className="mb-2 block text-[10px] font-medium uppercase tracking-wide text-ink-3">Forma de pagamento</label>
+            <label className="mb-2 block text-[12px] font-medium text-ink-3">Forma de pagamento</label>
             <div className="grid grid-cols-3 gap-1.5">
               {FORMAS.map((forma) => (
                 <button
                   key={forma.valor}
                   onClick={() => setF({ ...f, forma: forma.valor })}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg border p-2 text-[11px] transition-all',
+                    'flex items-center gap-2 rounded-lg border p-2 text-[12.5px] transition-all',
                     f.forma === forma.valor ? 'border-accent bg-accent-soft/20 text-accent-ink' : 'border-line bg-surface text-ink-3 hover:border-ink-3',
                   )}
                 >
@@ -331,15 +331,15 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
           {/* Parcelamento */}
           {f.forma === 'credito' && (
             <div>
-              <label className="mb-2 block text-[10px] font-medium uppercase tracking-wide text-ink-3">Parcelas</label>
+              <label className="mb-2 block text-[12px] font-medium text-ink-3">Parcelas</label>
               <div className="flex gap-1">
                 {[2, 3, 4, 6, 9, 12].map((n) => (
                   <button
                     key={n}
                     onClick={() => setF({ ...f, parcelas: String(n) })}
                     className={cn(
-                      'flex-1 rounded-lg border py-1.5 text-[11px] font-medium transition-all',
-                      f.parcelas === String(n) ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-ink-3 hover:border-ink-3',
+                      'flex-1 rounded-lg border py-1.5 text-[12.5px] font-medium transition-all',
+                      f.parcelas === String(n) ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink-3 hover:border-ink-3',
                     )}
                   >
                     {n}x
@@ -351,7 +351,7 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
 
           {/* Valor */}
           <div>
-            <label className="mb-2 block text-[10px] font-medium uppercase tracking-wide text-ink-3">Valor recebido</label>
+            <label className="mb-2 block text-[12px] font-medium text-ink-3">Valor recebido</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -363,7 +363,7 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
               />
               <button
                 onClick={() => setF({ ...f, valor_pago: String(total).replace('.', ','), faturar: false })}
-                className="rounded-lg border border-line bg-surface-2 px-3 text-[11px] text-accent hover:bg-surface"
+                className="rounded-lg border border-line bg-surface-2 px-3 text-[12.5px] text-accent hover:bg-surface"
               >
                 Total
               </button>
@@ -393,8 +393,8 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
             </>
           ) : (
             <div className="rounded-lg border border-line bg-surface-2 p-3">
-              <h4 className="mb-2 text-[10px] font-medium uppercase tracking-wide text-ink-3">Resumo da liberacao</h4>
-              <dl className="space-y-1 text-[11px]">
+              <h4 className="mb-2 text-[12px] font-medium text-ink-3">Resumo da liberacao</h4>
+              <dl className="space-y-1 text-[12.5px]">
                 <div className="flex justify-between">
                   <dt className="text-ink-3">Forma</dt>
                   <dd className="font-medium text-ink">{FORMAS.find((x) => x.valor === f.forma)?.rotulo}</dd>
@@ -431,7 +431,7 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
             disabled={etapa === 0 && !podeAvancar}
             className={cn(
               'flex items-center gap-1 rounded-lg px-4 py-2 text-[12px] font-medium',
-              etapa === 0 && !podeAvancar ? 'bg-surface-2 text-ink-3' : 'bg-accent text-white hover:bg-accent/90',
+              etapa === 0 && !podeAvancar ? 'bg-surface-2 text-ink-3' : 'bg-accent text-on-accent hover:bg-accent/90',
             )}
           >
             Avancar <ChevronRight className="size-4" />

@@ -581,7 +581,7 @@ export function Cliente360({
                       <span className="num ml-auto text-[12px] text-ink-3">{dataHora(i.ocorrida_em)}</span>
                     </div>
                     {i.descricao && <p className="text-[12.5px] whitespace-pre-wrap text-ink-2">{i.descricao}</p>}
-                    <span className="text-[11.5px] text-ink-3">
+                    <span className="text-[12.5px] text-ink-3">
                       {i.responsavel?.nome_completo ?? 'Responsável não informado'}
                     </span>
                   </div>

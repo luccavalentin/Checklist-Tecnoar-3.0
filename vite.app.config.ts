@@ -52,7 +52,7 @@ export default defineConfig({
   cacheDir: fileURLToPath(new URL('./node_modules/.vite-app', import.meta.url)),
   // O mapa entra no cache já na partida: descoberto só ao abrir a tela, o
   // Vite recarregava a página no meio do uso.
-  optimizeDeps: { include: ['leaflet', 'react-leaflet'] },
+  optimizeDeps: { include: ['leaflet', 'react-leaflet', 'maplibre-gl', '@maplibre/maplibre-gl-leaflet'] },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -120,7 +120,7 @@ export default defineConfig({
         // Gerador de PDF (~1,8 MB): baixa no primeiro laudo/relatório, não na instalação.
         // Aberturas do iPhone e capturas da loja não entram no pacote de
         // instalação: o sistema lê cada uma só quando precisa.
-        globIgnores: ['**/*.map', '**/pdfmake-*.js', '**/vfs_fonts-*.js', 'splash/**', 'capturas/**'],
+        globIgnores: ['**/*.map', '**/pdfmake-*.js', '**/vfs_fonts-*.js', '**/*maplibre-gl*', 'splash/**', 'capturas/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [
@@ -129,6 +129,22 @@ export default defineConfig({
             urlPattern: ({ url }) => /\/assets\/(pdfmake|vfs_fonts)-/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'gerador-pdf', expiration: { maxEntries: 4 } },
+          },
+          {
+            // O desenho do mapa (~1 MB) baixa quando o primeiro mapa abre e fica guardado.
+            urlPattern: ({ url }) => /\/assets\/[^/]*maplibre-gl/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'motor-do-mapa', expiration: { maxEntries: 6 } },
+          },
+          {
+            // Ruas já vistas: quem conhece a região continua vendo sem sinal.
+            urlPattern: ({ url }) => url.hostname === 'tiles.openfreemap.org',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'sos-mapa',
+              expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
           },
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
@@ -141,16 +157,6 @@ export default defineConfig({
             options: {
               cacheName: 'sos-fontes',
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // Base do mapa: quem já viu a região continua vendo sem sinal.
-            urlPattern: ({ url }) => url.hostname === 'tile.openstreetmap.org',
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'sos-mapa',
-              expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

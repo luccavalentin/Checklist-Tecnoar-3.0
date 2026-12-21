@@ -120,7 +120,7 @@ export function DocumentoEbook({ ebook, aoFechar }: { ebook: Ebook; aoFechar: ()
                       <li key={c.id} className="flex items-baseline gap-3 border-b border-line pb-2 text-[13.5px]">
                         <span className="num w-6 shrink-0 text-ink-3">{i + 1}</span>
                         <span className="min-w-0 flex-1">{c.titulo}</span>
-                        <span className="num shrink-0 text-[11.5px] text-ink-3">v{c.versao}</span>
+                        <span className="num shrink-0 text-[12.5px] text-ink-3">v{c.versao}</span>
                       </li>
                     ))}
                   </ol>
@@ -134,7 +134,7 @@ export function DocumentoEbook({ ebook, aoFechar }: { ebook: Ebook; aoFechar: ()
                     <span className="lbl text-cyan">Capítulo {i + 1}</span>
                     <h2 className="font-display text-2xl leading-tight font-semibold tracking-tight">{c.titulo}</h2>
                     {c.resumo && <p className="text-[14px] leading-relaxed text-ink-2">{c.resumo}</p>}
-                    <div className="flex flex-wrap gap-x-6 text-[11.5px] text-ink-3">
+                    <div className="flex flex-wrap gap-x-6 text-[12.5px] text-ink-3">
                       <span className="num">ART-{String(c.numero).padStart(4, '0')}</span>
                       <span className="num">v{c.versao}</span>
                       {c.categoria && <span>{c.categoria}</span>}
@@ -165,7 +165,7 @@ export function DocumentoEbook({ ebook, aoFechar }: { ebook: Ebook; aoFechar: ()
                 </section>
               )}
 
-              <footer className="num border-t border-line pt-4 text-center text-[10.5px] text-ink-3">
+              <footer className="num border-t border-line pt-4 text-center text-[12px] text-ink-3">
                 {empresaNome} · {ebook.titulo} · versão {ebook.versao} · gerado pelo Sistema Operacional Tecnoar em{' '}
                 {fmtData(new Date().toISOString())}
               </footer>

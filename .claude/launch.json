@@ -11,6 +11,14 @@
       "port": 5173
     },
     {
+      "name": "checklist-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/banco-local/iniciar.mjs"
+      ],
+      "port": 5180
+    },
+    {
       "name": "sos-app-dev",
       "runtimeExecutable": "npx",
       "runtimeArgs": [
@@ -73,6 +81,12 @@
         "--strictPort"
       ],
       "port": 4190
+    },
+    {
+      "name": "prototipo-visual",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5190", "--bind", "127.0.0.1", "--directory", "design/prototipo-profissional"],
+      "port": 5190
     }
   ]
 }

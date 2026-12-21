@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Car, CheckCircle2, Clock, DollarSign } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { moeda } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
 import { Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
@@ -12,73 +12,6 @@ import { Tabela, type Coluna } from '@/componentes/ui/Tabela'
 import { Modal } from '@/componentes/ui/Sobreposicoes'
 import { FluxoSaidaVeiculo } from '@/componentes/saida/FluxoSaidaVeiculo'
 import type { OSListada } from '@/tipos/db'
-
-/* ═══════════════════════════════════════════════════════════════
-   KPI CARD ENTERPRISE — Design Compacto
-   ═══════════════════════════════════════════════════════════════ */
-function KpiSaida({ valor, rotulo, cor, icone, indice }: {
-  valor: string | number; rotulo: string; cor: string; icone: React.ReactNode; indice: number
-}) {
-  return (
-    <div
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-white/5',
-        'bg-gradient-to-br from-[var(--c-surface)] via-[var(--c-surface-2)] to-[var(--c-surface)]',
-        'p-3 transition-all duration-300 ease-out',
-        'hover:border-white/10 hover:shadow-xl hover:shadow-black/10',
-        'hover:-translate-y-0.5',
-        'before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:opacity-0 before:transition-opacity before:duration-300',
-        'hover:before:opacity-100'
-      )}
-      style={{
-        /* `both` segura o estado inicial no atraso e o final depois. Sem opacidade
-           fixa no estilo, o cartão nunca fica invisível se a animação falhar. */
-        animation: 'tec-surgir 0.4s ease-out both',
-        animationDelay: `${indice * 60}ms`,
-      }}
-    >
-      {/* Glow effect */}
-      <div
-        className="absolute -right-4 -top-4 h-16 w-16 rounded-full blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-50"
-        style={{ background: cor, opacity: 0.12 }}
-      />
-
-      {/* Content */}
-      <div className="relative flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--c-ink-3)]">{rotulo}</span>
-          <span className="truncate font-mono text-lg font-bold tracking-tight text-[var(--c-ink)] transition-transform duration-200 group-hover:scale-105 min-[400px]:text-xl">
-            {valor}
-          </span>
-        </div>
-
-        {/* Icon container */}
-        <div
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-105 min-[400px]:flex"
-          style={{
-            background: `linear-gradient(135deg, ${cor}20, ${cor}8)`,
-            boxShadow: `0 0 16px ${cor}25`,
-          }}
-        >
-          <div style={{ color: cor }} className="scale-110">
-            {icone}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom progress bar */}
-      <div className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[var(--c-line)]/20">
-        <div
-          className="h-full rounded-full transition-all duration-500 group-hover:w-full"
-          style={{
-            width: '35%',
-            background: `linear-gradient(90deg, ${cor}, ${cor}60, transparent)`,
-          }}
-        />
-      </div>
-    </div>
-  )
-}
 
 /**
  * Saída do Pátio.
@@ -133,12 +66,12 @@ export function SaidaPatio() {
       largura: '150px',
       celula: (o) =>
         o.encerrada_em ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-soft/50 px-2 py-0.5 text-[11px] font-medium text-ok-ink">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-soft/50 px-2 py-0.5 text-[12.5px] font-medium text-ok-ink">
             <span className="size-1.5 rounded-full bg-ok" />
             Encerrada
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft/50 px-2 py-0.5 text-[11px] font-medium text-warn-ink">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft/50 px-2 py-0.5 text-[12.5px] font-medium text-warn-ink">
             <span className="size-1.5 rounded-full bg-warn" />
             {o.status?.nome ?? 'Em aberto'}
           </span>
@@ -188,11 +121,7 @@ export function SaidaPatio() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Saída do Pátio</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Saída do Pátio</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -210,31 +139,23 @@ export function SaidaPatio() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-          </div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Saída do Pátio</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Saída do Pátio</h1>
           <p className="text-[13px] text-ink-2">Fechamento da OS, recibo do cliente e liberação do veículo</p>
         </div>
       </div>
 
       {/* Cards de Estatísticas Operacionais */}
       {stats && (
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <KpiSaida
-            indice={0} valor={stats.total} rotulo="Na Fila" cor="#F97316" icone={<Car className="size-4" />}
+        <GradeMetricas colunas={4}>
+          <Metrica valor={stats.total} rotulo="Na Fila"
           />
-          <KpiSaida
-            indice={1} valor={stats.encerradas} rotulo="Encerradas" cor="#22C55E" icone={<CheckCircle2 className="size-4" />}
+          <Metrica valor={stats.encerradas} rotulo="Encerradas"
           />
-          <KpiSaida
-            indice={2} valor={stats.emAberto} rotulo="Em Aberto" cor="#EAB308" icone={<Clock className="size-4" />}
+          <Metrica valor={stats.emAberto} rotulo="Em Aberto"
           />
-          <KpiSaida
-            indice={3} valor={moeda(stats.valorTotal)} rotulo="Valor Total" cor="#06B6D4" icone={<DollarSign className="size-4" />}
+          <Metrica valor={moeda(stats.valorTotal)} rotulo="Valor Total"
           />
-        </div>
+        </GradeMetricas>
       )}
 
       <Painel semPadding>

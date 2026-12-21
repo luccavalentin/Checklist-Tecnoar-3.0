@@ -400,7 +400,7 @@ export function CanalIA({ configurada }: { configurada: boolean }) {
                   className="flex min-w-0 flex-1 flex-col gap-0.5 px-3.5 py-2.5 text-left"
                 >
                   <span className="line-clamp-2 text-[12.5px] leading-snug text-ink">{c.titulo}</span>
-                  <span className="num text-[11px] text-ink-3">{dataHora(c.updated_at)}</span>
+                  <span className="num text-[12.5px] text-ink-3">{dataHora(c.updated_at)}</span>
                 </button>
                 <BotaoIcone
                   rotulo={`Excluir conversa ${c.titulo}`}
@@ -474,7 +474,7 @@ export function CanalIA({ configurada }: { configurada: boolean }) {
                     {a.tipo === 'documento' && <FileText aria-hidden className="size-3.5 text-ink-3" />}
                     <span className="max-w-[180px] truncate text-ink">{a.nome}</span>
                     {a.tipo === 'video' && a.quadros && (
-                      <span className="num text-[10.5px] text-ink-3">{a.quadros.length} quadros</span>
+                      <span className="num text-[12px] text-ink-3">{a.quadros.length} quadros</span>
                     )}
                     <BotaoIcone
                       rotulo={`Remover ${a.nome}`}
@@ -584,7 +584,7 @@ export function CanalIA({ configurada }: { configurada: boolean }) {
                 <span className="sr-only sm:not-sr-only">Enviar</span>
               </Botao>
             </div>
-            <p className="text-[11.5px] text-ink-3">
+            <p className="text-[12.5px] text-ink-3">
               Enter envia · Shift+Enter quebra linha · vídeo entra como quadros, áudio precisa de transcrição
               configurada
             </p>
@@ -640,12 +640,12 @@ function Mensagem({
           )}
           {m.conteudo && <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-ink">{m.conteudo}</p>}
           {Array.isArray(m.anexos) && m.anexos.length > 0 && (
-            <p className="mt-1 text-[11.5px] text-ink-3">
+            <p className="mt-1 text-[12.5px] text-ink-3">
               {(m.anexos as unknown as AnexoGravado[]).length} anexo(s)
             </p>
           )}
         </div>
-        <span className="num text-[11px] text-ink-3">{dataHora(m.created_at)}</span>
+        <span className="num text-[12.5px] text-ink-3">{dataHora(m.created_at)}</span>
       </div>
     )
   }
@@ -671,17 +671,17 @@ function Mensagem({
             ))}
           </div>
         ) : (
-          <p className="mt-3 flex items-start gap-1.5 border-t border-line pt-2.5 text-[11.5px] text-ink-3">
+          <p className="mt-3 flex items-start gap-1.5 border-t border-line pt-2.5 text-[12.5px] text-ink-3">
             <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0 text-warn" />
             Resposta sem respaldo em artigo publicado da base. Confirme valores críticos no manual do fabricante.
           </p>
         )}
 
-        {m.erro && <p className="mt-2 text-[11.5px] text-warn-ink">{m.erro}</p>}
+        {m.erro && <p className="mt-2 text-[12.5px] text-warn-ink">{m.erro}</p>}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="num text-[11px] text-ink-3">{dataHora(m.created_at)}</span>
+        <span className="num text-[12.5px] text-ink-3">{dataHora(m.created_at)}</span>
 
         <div className="ml-auto flex items-center gap-1">
           <BotaoIcone

@@ -225,7 +225,7 @@ export function NovoChamadoCentral({ aberto, aoFechar, aoCriado }: { aberto: boo
                 autoComplete="off"
               />
               {termoBusca.length >= 2 && (
-                <ul className="max-h-64 overflow-y-auto rounded-xl border border-line bg-surface shadow-e1">
+                <ul className="max-h-64 overflow-y-auto rounded-xl border border-line bg-surface">
                   {clientes.isFetching && !clientes.data && (
                     <li className="flex items-center gap-2 px-3.5 py-3 text-[13px] text-ink-3">
                       <Loader2 className="size-4 animate-spin" /> Buscando…
@@ -247,7 +247,7 @@ export function NovoChamadoCentral({ aberto, aoFechar, aoCriado }: { aberto: boo
                         <UserRound aria-hidden className="size-4 shrink-0 text-ink-3" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[14px] font-medium text-ink">{c.nome}</span>
-                          <span className="num block truncate text-[11.5px] text-ink-3">
+                          <span className="num block truncate text-[12.5px] text-ink-3">
                             {[c.documento, c.celular, c.veiculos?.length ? `${c.veiculos.length} veículo${c.veiculos.length > 1 ? 's' : ''}` : null]
                               .filter(Boolean)
                               .join(' · ')}
@@ -308,7 +308,7 @@ export function NovoChamadoCentral({ aberto, aoFechar, aoCriado }: { aberto: boo
                   <Icone aria-hidden className={cn('mt-0.5 size-4 shrink-0', info.cor)} />
                   <span className="min-w-0">
                     <span className="block text-[13px] leading-tight font-semibold text-ink">{info.rotulo}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-ink-3">{info.descricao}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-ink-3">{info.descricao}</span>
                   </span>
                 </button>
               )
@@ -359,12 +359,12 @@ export function NovoChamadoCentral({ aberto, aoFechar, aoCriado }: { aberto: boo
               Buscar
             </Botao>
           </div>
-          <p className="text-[11.5px] leading-relaxed text-ink-3">
+          <p className="text-[12.5px] leading-relaxed text-ink-3">
             Cole as coordenadas ou o link do Google Maps que o motorista mandou — ou toque no mapa para marcar o ponto. Links curtos (maps.app.goo.gl)
             não trazem as coordenadas: abra o link e copie os números.
           </p>
           {lugares && (
-            <ul className="overflow-hidden rounded-xl border border-line bg-surface shadow-e1">
+            <ul className="overflow-hidden rounded-xl border border-line bg-surface">
               {lugares.length === 0 && <li className="px-3.5 py-3 text-[13px] text-ink-3">Nada encontrado. Tente a cidade ou a rodovia com o km.</li>}
               {lugares.map((l) => (
                 <li key={`${l.lat},${l.lng}`} className="border-b border-line last:border-b-0">
@@ -451,7 +451,7 @@ function Etapa({ numero, titulo, erro, children }: { numero: number; titulo: str
   return (
     <section className="flex flex-col gap-3">
       <header className="flex items-center gap-2.5">
-        <span aria-hidden className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-[#081830] text-[11px] font-semibold text-white dark:bg-white dark:text-[#081830]">
+        <span aria-hidden className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-[#081830] text-[12.5px] font-semibold text-white dark:bg-white dark:text-[#081830]">
           {numero}
         </span>
         <h3 className="font-display text-[14px] font-semibold text-ink">{titulo}</h3>

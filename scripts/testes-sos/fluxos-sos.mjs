@@ -148,9 +148,9 @@ fluxo('status-mecanico', 'Mecânico desliga o recebimento de SOS pelo interrupto
 
 /* ── cliente ──────────────────────────────────────────────────────────── */
 
-fluxo('cliente-home-para-sos', 'Cliente toca em "Preciso de ajuda" e cai no pedido de socorro', async (browser) => {
+fluxo('cliente-home-para-sos', 'Cliente toca em "Pedir socorro" e cai no pedido de socorro', async (browser) => {
   const t = await abrir(browser, 'cliente', '/')
-  await t.page.getByRole('button', { name: /preciso de ajuda/i }).click()
+  await t.page.getByRole('button', { name: 'Pedir socorro', exact: true }).click()
   await t.page.waitForURL(/\/sos$/)
   return t
 })
@@ -165,9 +165,13 @@ fluxo('cliente-pede-socorro', 'Cliente pede socorro: problema, localização e s
   })
   // 1. o que aconteceu
   await t.page.getByRole('button', { name: /problema nos freios/i }).click()
+  await t.page.getByRole('button', { name: /^continuar$/i }).click()
   // 2. localização (GPS simulado em São Paulo)
   const aqui = t.page.getByRole('button', { name: /sim, estou aqui/i })
   await aqui.waitFor()
+  // A rota monta o observador depois do mapa; dispare uma leitura nova após a montagem.
+  await t.page.waitForTimeout(1000)
+  await t.context.setGeolocation({ latitude: -23.55052, longitude: -46.63331, accuracy: 4 })
   await t.page.waitForFunction(() => {
     const b = [...document.querySelectorAll('button')].find((x) => /sim, estou aqui/i.test(x.textContent || ''))
     return b && !b.disabled
@@ -191,6 +195,10 @@ fluxo('cliente-pede-socorro', 'Cliente pede socorro: problema, localização e s
 fluxo('segurar-nao-envia-toque-rapido', 'Toque rápido no "Segure para pedir SOS" não envia (evita pedido acidental)', async (browser) => {
   const t = await abrir(browser, 'cliente', '/sos', { sos_abrir_chamado: { id: IDS.chamado, protocolo: 'X' } })
   await t.page.getByRole('button', { name: /problema nos freios/i }).click()
+  await t.page.getByRole('button', { name: /^continuar$/i }).click()
+  await t.page.getByRole('button', { name: /sim, estou aqui/i }).waitFor()
+  await t.page.waitForTimeout(1000)
+  await t.context.setGeolocation({ latitude: -23.55052, longitude: -46.63331, accuracy: 4 })
   await t.page.waitForFunction(() => {
     const b = [...document.querySelectorAll('button')].find((x) => /sim, estou aqui/i.test(x.textContent || ''))
     return b && !b.disabled

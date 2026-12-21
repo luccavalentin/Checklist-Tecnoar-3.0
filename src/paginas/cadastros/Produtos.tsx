@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { AlertTriangle, Ban, Cloud, CloudOff, Package, Pencil, Plus, RotateCcw, Shield, Trash2, TriangleAlert } from 'lucide-react'
+import { Ban, Cloud, CloudOff, Package, Pencil, Plus, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { moeda, numeroBR, paraNumero } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
@@ -403,7 +404,7 @@ export function Produtos() {
       cabecalho: 'Sit.',
       largura: '76px',
       celula: (p) => (
-        <Selo tom={p.situacao === 'ativo' ? 'ok' : 'neutro'} ponto>
+        <Selo tom={p.situacao === 'ativo' ? 'ok' : 'neutro'}>
           {p.situacao === 'ativo' ? 'Ativo' : 'Inat.'}
         </Selo>
       ),
@@ -452,39 +453,31 @@ export function Produtos() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Kpi
+      <GradeMetricas colunas={4}>
+        <Metrica
           rotulo="Ativos"
           valor={stats.data?.ativos}
-          subrotulo={stats.data ? `de ${stats.data.total.toLocaleString('pt-BR')} cadastrados` : undefined}
-          cor="var(--c-ok)"
-          icone={<Shield className="size-4" />}
-          aoClicar={() => { setFSituacao('ativo'); limparTudo() }}
+          glosa={stats.data ? `de ${stats.data.total.toLocaleString('pt-BR')} cadastrados` : undefined}
+          onClick={() => { setFSituacao('ativo'); limparTudo() }}
         />
-        <Kpi
+        <Metrica
           rotulo="Sem saldo"
           valor={stats.data?.semSaldo}
-          subrotulo="disponível zerado"
-          cor="var(--c-crit)"
-          icone={<AlertTriangle className="size-4" />}
-          aoClicar={() => { setFEstoque('sem'); ctrl.reiniciar() }}
+          glosa="disponível zerado"
+          onClick={() => { setFEstoque('sem'); ctrl.reiniciar() }}
         />
-        <Kpi
+        <Metrica
           rotulo="Abaixo do mínimo"
           valor={stats.data?.criticos}
-          subrotulo="repor"
-          cor="var(--c-warn)"
-          icone={<Package className="size-4" />}
+          glosa="repor"
         />
-        <Kpi
+        <Metrica
           rotulo="Fora da Omie"
           valor={stats.data?.pendentesOmie}
-          subrotulo="ainda não enviados"
-          cor="var(--c-accent)"
-          icone={<CloudOff className="size-4" />}
-          aoClicar={() => { setFOmie('nao_enviados'); ctrl.reiniciar() }}
+          glosa="ainda não enviados"
+          onClick={() => { setFOmie('nao_enviados'); ctrl.reiniciar() }}
         />
-      </div>
+      </GradeMetricas>
 
       <div className="flex flex-col">
         <BarraFiltros
@@ -766,15 +759,11 @@ function CabecalhoProdutos({ total, acao }: { total: number | null; acao?: React
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-0.5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Produtos</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Produtos</h1>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {total !== null && (
-          <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+          <span className="num mr-1 text-sm text-ink-3">
             {total.toLocaleString('pt-BR')} registros
           </span>
         )}
@@ -784,52 +773,3 @@ function CabecalhoProdutos({ total, acao }: { total: number | null; acao?: React
   )
 }
 
-/**
- * Indicador compacto. Sem número real ainda, mostra travessão — nunca zero,
- * que seria uma afirmação falsa sobre o estoque.
- */
-function Kpi({
-  rotulo,
-  valor,
-  subrotulo,
-  cor,
-  icone,
-  aoClicar,
-}: {
-  rotulo: string
-  valor: number | undefined
-  subrotulo?: string
-  cor: string
-  icone: React.ReactNode
-  aoClicar?: () => void
-}) {
-  const conteudo = (
-    <>
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-ink-3">{rotulo}</span>
-        <span className="num text-[22px] font-bold tracking-tight text-ink">
-          {valor === undefined ? '—' : valor.toLocaleString('pt-BR')}
-        </span>
-        {subrotulo && <span className="truncate text-[9px] text-ink-3">{subrotulo}</span>}
-      </div>
-      <div
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line/60"
-        style={{ backgroundColor: `${cor}14`, color: cor }}
-      >
-        {icone}
-      </div>
-    </>
-  )
-
-  const classe =
-    'aresta flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors'
-
-  return aoClicar ? (
-    <button type="button" onClick={aoClicar} className={cn(classe, 'hover:border-line-strong hover:bg-surface-2')}>
-      {conteudo}
-    </button>
-  ) : (
-    <div className={classe}>{conteudo}</div>
-  )
-}

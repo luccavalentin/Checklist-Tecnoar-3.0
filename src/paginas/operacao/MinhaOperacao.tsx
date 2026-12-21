@@ -79,7 +79,7 @@ function ColunaQuadro({
           {coluna.icone}
         </span>
         <h3 className="lbl flex-1 text-ink-2">{coluna.rotulo}</h3>
-        <span className="num rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-ink-2">
+        <span className="num rounded-full bg-surface-2 px-2 py-0.5 text-[12.5px] font-semibold text-ink-2">
           {tarefas.length}
         </span>
       </header>
@@ -90,7 +90,7 @@ function ColunaQuadro({
           {tarefas.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-8 text-center">
               <CheckCircle2 aria-hidden className="size-5 text-ink-3" />
-              <p className="text-[11.5px] text-ink-3">Nenhuma tarefa</p>
+              <p className="text-[12.5px] text-ink-3">Nenhuma tarefa</p>
             </div>
           ) : (
             tarefas.map((t) => (
@@ -156,24 +156,24 @@ function CardTarefa({
             </span>
             <div className="min-w-0">
               <p className="num truncate text-[14px] font-semibold text-ink">{tarefa.placa}</p>
-              <p className="truncate text-[11.5px] text-ink-3">{tarefa.cliente_nome}</p>
+              <p className="truncate text-[12.5px] text-ink-3">{tarefa.cliente_nome}</p>
             </div>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1">
             {tarefa.status_nome && (
-              <Selo tom={TOM_COR_STATUS[tarefa.status_cor ?? 'neutro'] ?? 'neutro'} className="text-[10px]">
+              <Selo tom={TOM_COR_STATUS[tarefa.status_cor ?? 'neutro'] ?? 'neutro'} className="text-[12px]">
                 {tarefa.status_nome}
               </Selo>
             )}
             {executando && (
               <span className="flex items-center gap-1.5 rounded-full bg-cyan-soft px-2 py-0.5">
                 <span aria-hidden className="pulso-ativo size-1.5 rounded-full bg-cyan" />
-                <span className="num text-[11px] font-semibold text-cyan-ink">{formatarTempo(tempo)}</span>
+                <span className="num text-[12.5px] font-semibold text-cyan-ink">{formatarTempo(tempo)}</span>
               </span>
             )}
             {tarefa.prioridade > 0 && (
-              <Selo tom="destaque" className="text-[10px]">
+              <Selo tom="destaque" className="text-[12px]">
                 <AlertCircle className="size-2.5" />
                 Urgente
               </Selo>
@@ -181,7 +181,7 @@ function CardTarefa({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11.5px] text-ink-3">
+        <div className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
           <span className="num rounded bg-surface-2 px-1.5 py-0.5 font-semibold text-ink-2">
             OS {String(tarefa.os_numero).padStart(5, '0')}
           </span>
@@ -198,7 +198,7 @@ function CardTarefa({
               {tarefa.problema_alegado}
             </p>
             {tarefa.problema_alegado.length > 80 && (
-              <span className="mt-1 inline-block text-[11px] font-medium text-cyan-ink">
+              <span className="mt-1 inline-block text-[12.5px] font-medium text-cyan-ink">
                 {expandido ? 'Ver menos' : 'Ver mais'}
               </span>
             )}
@@ -208,7 +208,7 @@ function CardTarefa({
         {tarefa.checklists_abertos > 0 && (
           <div className="flex items-center gap-1.5 rounded-md border border-warn/30 bg-warn-soft px-2.5 py-1.5">
             <ClipboardCheck aria-hidden className="size-3.5 text-warn-ink" />
-            <span className="text-[11.5px] font-medium text-warn-ink">
+            <span className="text-[12.5px] font-medium text-warn-ink">
               {tarefa.checklists_abertos} checklist(s) em aberto
             </span>
           </div>
@@ -256,7 +256,7 @@ function CardTarefa({
             <ClipboardCheck className="size-3" />
             Checklist
             {tarefa.checklists_abertos > 0 && (
-              <span className="num rounded-full bg-warn-soft px-1.5 text-[10px] font-bold text-warn-ink">
+              <span className="num rounded-full bg-warn-soft px-1.5 text-[12px] font-bold text-warn-ink">
                 {tarefa.checklists_abertos}
               </span>
             )}
@@ -399,7 +399,7 @@ export function MinhaOperacao() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Operação" titulo="Minha Operação" />
+        <CabecalhoPagina titulo="Minha Operação" />
         <EstadoSemPermissao />
       </div>
     )
@@ -412,7 +412,6 @@ export function MinhaOperacao() {
   return (
     <div className="flex h-full flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Operação"
         titulo="Minha Operação"
         meta={
           <span className="flex items-center gap-2 rounded-full border border-ok/35 bg-ok-soft px-3 py-1">

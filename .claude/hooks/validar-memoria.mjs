@@ -110,13 +110,20 @@ for (const nome of presentes) {
   }
 }
 
-// Código mudou depois do documento?
-const ultimoCommit = Number(git('log', '-1', '--format=%ct')) * 1000
+// Código mudou depois do documento? O commit de referência é o último que
+// mexeu em algo FORA da camada de memória (docs/memoria/, CLAUDE.md, .claude/)
+// — senão um commit da própria memória acusaria de velhos exatamente os
+// documentos que ele acabou de levar.
+const ultimoCommit =
+  Number(
+    git('log','-1','--format=%ct','--','.',
+      ':(exclude)docs/memoria', ':(exclude)CLAUDE.md', ':(exclude).claude'),
+  ) * 1000
 if (ultimoCommit) {
   for (const nome of ['CURRENT_TASK.md', 'SESSION_HANDOFF.md', 'DEVELOPMENT_STATUS.md', 'CHANGELOG.md']) {
     const p = path.join(MEMORIA, nome)
     if (fs.existsSync(p) && fs.statSync(p).mtimeMs < ultimoCommit) {
-      add('aviso', `${nome} é mais antigo que o último commit`)
+      add('aviso', `${nome} é mais antigo que a última mudança de código commitada`)
     }
   }
 }

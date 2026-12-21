@@ -1,0 +1,30 @@
+{
+  "_leia": [
+    "Arquivos de supabase/migrations/ que NÃO devem ser aplicados por cima de",
+    "historico-producao/ ao reconstruir o banco nos testes.",
+    "",
+    "A regra NÃO é 'já está em produção'. É 'aplicar isto REVERTERIA o histórico'.",
+    "São coisas diferentes: 20260910_acao_inativar_faltante.sql está em produção e",
+    "mesmo assim precisa ser aplicado aqui, porque o historico-producao/ do",
+    "repositório não guarda o arquivo correspondente — sem ele o banco de teste fica",
+    "sem a ação `inativar` que produção tem.",
+    "",
+    "O caso que motivou a lista: 20260912_sos_tecnoar.sql é um MONOLITO que produção",
+    "divide em oito partes (sos_tecnoar_1_tabelas, _2_apoio_gatilhos, …). Nenhuma",
+    "dedução por nome casa, ele entrava como pendente e era aplicado DEPOIS do",
+    "histórico, reinstalando versões antigas de nove funções — sos_eh_mecanico,",
+    "sos_vigiar, sos_avancar, sos_cancelar e outras. O teste rodava num banco que não",
+    "era o de produção e não provava o que dizia provar.",
+    "",
+    "Conferido em 21/10/2026 contra o projeto zdhebeqlhynffxfmedvj. Para revalidar:",
+    "node scripts/banco/comparar-impressao.mjs — o md5 de cada função dos dois lados",
+    "tem de bater."
+  ],
+  "nao_aplicar": {
+    "20260912_sos_tecnoar.sql": "MONOLITO. Produção tem as oito partes mais correções posteriores; reaplicar reverte nove funções.",
+    "20260911_notificacoes_push.sql": "Cópia de historico-producao/20260911110705.",
+    "20260911_push_chaves_vapid.sql": "Cópia de historico-producao/20260911111059.",
+    "20260911_notificacoes_eventos.sql": "Cópia de historico-producao/20260911112331.",
+    "20260902_financeiro.sql": "NUNCA aplicada em produção (contas a pagar; nenhuma tela usa). Aplicar aqui faria o banco de teste divergir do real. É validada à parte por `npm run test:pendentes`."
+  }
+}

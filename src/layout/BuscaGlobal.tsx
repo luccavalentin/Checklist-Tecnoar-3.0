@@ -109,7 +109,7 @@ export function BuscaGlobal({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
   let contador = -1
 
   return createPortal(
-    <div className="fixed inset-0 z-70 flex items-start justify-center p-4 pt-[8vh] sm:pt-[12vh]">
+    <div className="fixed inset-0 z-70 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-overlay backdrop-blur-[2px]" onClick={aoFechar} aria-hidden />
       <div
         role="dialog"
@@ -118,6 +118,7 @@ export function BuscaGlobal({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
         onKeyDown={onKeyDown}
         className="entrada-suave relative flex max-h-[70dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-line-strong bg-surface shadow-e3"
       >
+        <div className="tec-marca-popup justify-center px-4 pt-4"><img src="/brand/tecnoar-positivo.svg" alt="Tecnoar" className="tec-marca-clara" /><img src="/brand/tecnoar-negativo.svg" alt="Tecnoar" className="tec-marca-escura" /></div>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search aria-hidden className="size-[18px] shrink-0 text-ink-3" />
           <input
@@ -129,7 +130,7 @@ export function BuscaGlobal({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
             className="h-14 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
           />
           {buscando && <Loader2 aria-hidden className="size-4 animate-spin text-cyan" />}
-          <kbd className="num rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-3">Esc</kbd>
+          <kbd className="num rounded border border-line px-1.5 py-0.5 text-[12.5px] text-ink-3">Esc</kbd>
         </div>
 
         <div className="flex-1 overflow-y-auto">
@@ -140,7 +141,7 @@ export function BuscaGlobal({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
                 {ENTIDADES_PREVISTAS.map((e) => (
                   <span
                     key={e}
-                    className="rounded-full border border-line px-2.5 py-1 text-[11.5px] text-ink-3"
+                    className="rounded-full border border-line px-2.5 py-1 text-[12.5px] text-ink-3"
                   >
                     {e}
                   </span>
@@ -192,7 +193,7 @@ export function BuscaGlobal({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
                         <r.icone aria-hidden className="size-4 shrink-0 text-ink-3" />
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-[13.5px] text-ink">{r.titulo}</span>
-                          {r.subtitulo && <span className="truncate text-[11.5px] text-ink-3">{r.subtitulo}</span>}
+                          {r.subtitulo && <span className="truncate text-[12.5px] text-ink-3">{r.subtitulo}</span>}
                         </span>
                         {ativo && <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-ink-3" />}
                       </button>

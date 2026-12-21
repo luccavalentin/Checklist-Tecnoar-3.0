@@ -48,7 +48,7 @@ export function Tabela<T>({
   colunas,
   linhas,
   chaveDe,
-  estado = 'ok',
+  estado: estadoPedido = 'ok',
   densidade = 'confortavel',
   aoClicarLinha,
   aoDuploClique,
@@ -58,8 +58,11 @@ export function Tabela<T>({
   mensagemErro,
   className,
 }: TabelaProps<T>) {
+  /* Lista carregada sem linha nenhuma é vazio, mesmo que a tela diga 'ok': só o
+     cabeçalho da tabela não explica nada a quem abriu. */
+  const estado = estadoPedido === 'ok' && linhas.length === 0 ? 'vazio' : estadoPedido
   const selecionavel = Boolean(selecionadas && aoSelecionar)
-  const alturaLinha = densidade === 'compacta' ? 'h-9' : 'h-12'
+  const alturaLinha = densidade === 'compacta' ? 'h-11' : 'h-[52px]'
 
   if (estado !== 'ok') {
     return (
@@ -101,7 +104,7 @@ export function Tabela<T>({
   }
 
   return (
-    <div className={cn('aresta relative max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-lg border border-line bg-surface shadow-e1', className)}>
+    <div className={cn('relative max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-lg border border-line bg-surface', className)}>
       <div className="flex flex-col divide-y divide-line lg:hidden">
         {linhas.map((linha) => {
           const chave = chaveDe(linha)
@@ -126,7 +129,7 @@ export function Tabela<T>({
               className={cn(
                 'flex flex-col gap-3 p-3.5',
                 (aoClicarLinha || aoDuploClique) && 'cursor-pointer',
-                marcada ? 'bg-accent-soft/60' : 'hover:bg-cyan-soft/30',
+                marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2/60',
               )}
             >
               <div className="flex min-w-0 items-start gap-3">
@@ -141,17 +144,16 @@ export function Tabela<T>({
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="lbl">{principal?.cabecalho}</span>
-                  <div className="mt-1 min-w-0 text-[13.5px] text-ink">{principal?.celula(linha)}</div>
+                  <div className="min-w-0 text-sm font-medium text-ink">{principal?.celula(linha)}</div>
                 </div>
               </div>
-              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 sm:grid-cols-2">
                 {demais
                   .filter((c) => c.chave !== 'acoes')
                   .map((c) => (
-                    <div key={c.chave} className="min-w-0">
-                      <dt className="lbl">{c.cabecalho}</dt>
-                      <dd className="mt-1 min-w-0 text-[13px] text-ink-2">{c.celula(linha)}</dd>
+                    <div key={c.chave} className="flex min-w-0 items-baseline justify-between gap-4">
+                      <dt className="shrink-0 text-[13px] text-ink-3">{c.cabecalho}</dt>
+                      <dd className="min-w-0 text-right text-[13.5px] text-ink-2">{c.celula(linha)}</dd>
                     </div>
                   ))}
               </dl>
@@ -169,7 +171,7 @@ export function Tabela<T>({
         <thead>
           <tr>
             {selecionavel && (
-              <th scope="col" className="sticky top-0 z-10 w-11 border-b border-line-strong bg-surface-2 px-3">
+              <th scope="col" className="sticky top-0 z-10 w-11 border-b border-line bg-surface px-3">
                 <input
                   type="checkbox"
                   aria-label="Selecionar todos os registros desta página"
@@ -185,10 +187,8 @@ export function Tabela<T>({
                 scope="col"
                 style={c.largura ? { width: c.largura } : undefined}
                 className={cn(
-                  'lbl sticky top-0 z-10 h-9 border-b border-line-strong bg-surface px-3.5 whitespace-nowrap',
+                  'lbl sticky top-0 z-10 h-10 border-b border-line bg-surface px-4 text-ink-3 whitespace-nowrap',
                   c.chave === 'acoes' ? 'overflow-visible px-2' : 'overflow-hidden text-ellipsis',
-                  // Sombra fina: ao rolar, o cabeçalho se descola das linhas.
-                  'shadow-[0_1px_0_var(--c-line-strong)]',
                   c.chave === 'acoes' && 'right-0 bg-surface shadow-[-1px_0_0_var(--c-line)]',
                   ALINHAMENTO[c.alinhamento ?? 'esquerda'],
                   c.classeResponsiva,
@@ -219,7 +219,7 @@ export function Tabela<T>({
                 className={cn(
                   'border-b border-line transition-colors last:border-b-0',
                   (aoClicarLinha || aoDuploClique) && 'cursor-pointer',
-                  marcada ? 'bg-accent-soft/60' : 'hover:bg-cyan-soft/35',
+                  marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2/60',
                 )}
               >
                 {selecionavel && (
@@ -239,8 +239,8 @@ export function Tabela<T>({
                     className={cn(
                       c.chave === 'acoes'
                         ? 'overflow-visible px-2 whitespace-nowrap'
-                        : 'overflow-hidden px-3.5 text-ellipsis',
-                      'text-[13.5px] text-ink-2',
+                        : 'overflow-hidden px-4 text-ellipsis',
+                      'text-sm text-ink-2',
                       alturaLinha,
                       c.chave === 'acoes' && 'sticky right-0 z-[1] bg-surface shadow-[-1px_0_0_var(--c-line)]',
                       ALINHAMENTO[c.alinhamento ?? 'esquerda'],
@@ -293,7 +293,7 @@ export function Paginacao({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5',
+        'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-2.5',
         className,
       )}
     >

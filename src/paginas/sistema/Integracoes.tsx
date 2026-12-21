@@ -247,7 +247,7 @@ export function Integracoes() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Sistema" titulo="Integrações" />
+        <CabecalhoPagina titulo="Integrações" />
         <EstadoSemPermissao />
       </div>
     )
@@ -295,7 +295,7 @@ export function Integracoes() {
               : s.resultado === 'concluida_com_falhas' ? 'atencao'
               : 'critico'
             }
-            ponto
+           
           >
             {s.resultado === 'concluida' ? 'Concluída'
               : s.resultado === 'em_andamento' ? 'Em andamento'
@@ -303,7 +303,7 @@ export function Integracoes() {
               : s.resultado === 'cancelada' ? 'Cancelada'
               : 'Falhou'}
           </Selo>
-          {s.mensagem && <span className="text-[11.5px] leading-snug text-ink-3">{s.mensagem}</span>}
+          {s.mensagem && <span className="text-[12.5px] leading-snug text-ink-3">{s.mensagem}</span>}
         </div>
       ),
     },
@@ -312,7 +312,6 @@ export function Integracoes() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Sistema"
         titulo="Integrações"
         acoes={
           <Botao variante="neutro" iconeInicio={<RefreshCw />} onClick={() => void estado.refetch()} carregando={estado.isFetching}>
@@ -366,7 +365,7 @@ export function Integracoes() {
             <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4">
               <div className="flex flex-col gap-1.5">
                 <span className="lbl">Status</span>
-                <Selo tom={selo.tom} ponto>{selo.rotulo}</Selo>
+                <Selo tom={selo.tom}>{selo.rotulo}</Selo>
                 <span className="text-[12px] leading-relaxed text-ink-3">{selo.descricao}</span>
               </div>
               <div className="flex flex-col gap-1.5">
@@ -383,7 +382,7 @@ export function Integracoes() {
                   {e?.ultima_conexao_em ? dataHora(e.ultima_conexao_em) : 'Nunca'}
                 </span>
                 {e?.ultima_conexao_em && (
-                  <span className="text-[11.5px] text-ink-3">{tempoRelativo(e.ultima_conexao_em)}</span>
+                  <span className="text-[12.5px] text-ink-3">{tempoRelativo(e.ultima_conexao_em)}</span>
                 )}
               </div>
             </div>
@@ -475,7 +474,7 @@ export function Integracoes() {
                     <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-[13.5px] text-ink">{c.motivo}</span>
-                      <span className="num text-[11.5px] text-ink-3">
+                      <span className="num text-[12.5px] text-ink-3">
                         {ROTULO_TIPO[c.tipo] ?? c.tipo} · Omie {c.identificador ?? '—'} · {dataHora(c.created_at)}
                       </span>
                     </div>

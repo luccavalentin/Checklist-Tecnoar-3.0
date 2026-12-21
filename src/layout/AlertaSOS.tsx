@@ -164,14 +164,15 @@ function AlertaSOSAtivo() {
         />
       )}
 
-      {/* Lembrete discreto fora da central: a fila não pode ser esquecida. Fica
+      {/* Lembrete discreto fora da central: a fila não pode ser esquecida. No celular
+          quem lembra é o contador do atalho SOS, para nada cobrir os botões. Fica
           abaixo dos modais (z-50) para nunca cobrir o botão de salvar de um formulário. */}
       {!atual && !naCentral && aguardando > 0 && (
         <button
           type="button"
           onClick={() => navegar('/sos')}
           style={{ animation: 'tec-surgir .25s ease-out both' }}
-          className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex min-h-11 items-center gap-2.5 rounded-full border border-crit/40 bg-crit py-2 pr-4 pl-3 text-white shadow-e3 transition-transform hover:-translate-y-0.5"
+          className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 hidden lg:flex min-h-11 items-center gap-2.5 rounded-full border border-crit/40 bg-crit py-2 pr-4 pl-3 text-white shadow-e3 transition-transform hover:-translate-y-0.5"
           aria-label={`${aguardando} SOS aguardando mecânico. Abrir a central.`}
         >
           <span className="relative flex size-6 items-center justify-center">
@@ -222,7 +223,7 @@ function CartaoAlerta({
       aria-modal="false"
       aria-labelledby="alerta-sos-titulo"
       aria-describedby="alerta-sos-corpo"
-      className="pointer-events-none fixed inset-x-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[75] flex justify-center px-3"
+      className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center px-3"
     >
       {/* Entrada que já começa visível: com a aba em segundo plano o navegador
           pausa animações, e um alerta preso em opacidade zero seria o pior caso. */}
@@ -238,6 +239,7 @@ function CartaoAlerta({
         {/* Brilho vermelho no canto: o cartão precisa gritar sem virar poluição. */}
         <span aria-hidden className={cn('absolute -top-16 -left-16 size-44 rounded-full blur-3xl', emergencia ? 'bg-[#f0483e]/35' : 'bg-[#ff6a00]/30')} />
 
+        <div className="relative flex justify-center pt-4"><img src="/brand/tecnoar-negativo.svg" alt="Tecnoar" className="h-10 w-auto" /></div>
         <div className="relative flex items-start gap-3 px-4 pt-4 sm:px-5">
           <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f0483e]">
             <span aria-hidden className="absolute inset-0 animate-ping rounded-xl bg-[#f0483e]/60" />

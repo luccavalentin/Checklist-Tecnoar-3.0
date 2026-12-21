@@ -23,7 +23,7 @@ export function IndicadorOffline() {
   return (
     <span
       role="status"
-      className="flex items-center gap-2 rounded-md border border-warn/40 bg-warn-soft px-2.5 py-1.5 text-[11.5px] font-medium text-warn-ink"
+      className="flex items-center gap-2 rounded-md border border-warn/40 bg-warn-soft px-2.5 py-1.5 text-[12.5px] font-medium text-warn-ink"
     >
       <WifiOff aria-hidden className="size-3.5" />
       <span className="hidden sm:inline">Sem conexão</span>

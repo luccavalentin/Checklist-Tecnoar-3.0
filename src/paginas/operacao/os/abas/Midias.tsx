@@ -115,12 +115,12 @@ export function AbaMidias({ ordem, podeEditar }: { ordem: OSCompleta; podeEditar
           descricao="Vistoria fotográfica do veículo como ele chegou. Principal funciona como capa; as demais seguem a volta técnica."
           acao={
             faltamObrigatorias === 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-ok/30 bg-ok-soft px-2.5 py-1 text-[11.5px] font-medium text-ok-ink">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-ok/30 bg-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-ok-ink">
                 <CheckCircle2 aria-hidden className="size-3.5" />
                 Obrigatórias completas
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent-soft px-2.5 py-1 text-[11.5px] font-medium text-accent-ink">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent-soft px-2.5 py-1 text-[12.5px] font-medium text-accent-ink">
                 Faltam {faltamObrigatorias} obrigatória(s)
               </span>
             )
@@ -350,7 +350,7 @@ function SlotFoto({
           ) : (
             <span className="flex h-full flex-col items-center justify-center gap-1.5 text-ink-3">
               <ImageUp aria-hidden className="size-6" />
-              <span className="text-[10.5px]">{obrigatorio ? 'Obrigatória' : 'Opcional'}</span>
+              <span className="text-[12px]">{obrigatorio ? 'Obrigatória' : 'Opcional'}</span>
             </span>
           )}
 
@@ -362,26 +362,26 @@ function SlotFoto({
         </div>
 
         <div className="flex flex-col gap-1 p-2.5">
-          <span className="truncate text-[11.5px] leading-tight font-medium text-ink">{rotulo}</span>
+          <span className="truncate text-[12.5px] leading-tight font-medium text-ink">{rotulo}</span>
 
           {foto ? (
             <>
               {foto.descricao && (
-                <span className="line-clamp-2 text-[10.5px] leading-snug text-ink-2">{foto.descricao}</span>
+                <span className="line-clamp-2 text-[12px] leading-snug text-ink-2">{foto.descricao}</span>
               )}
               {contextoFoto.checklist_item_texto && (
-                <span className="inline-flex items-center gap-1 truncate text-[10px] text-cyan-ink">
+                <span className="inline-flex items-center gap-1 truncate text-[12px] text-cyan-ink">
                   <Link2 aria-hidden className="size-3" />
                   {String(contextoFoto.checklist_item_texto)}
                 </span>
               )}
-              <span className="num text-[9.5px] text-ink-3">
+              <span className="num text-[12px] text-ink-3">
                 {dataHora(foto.created_at)}
                 {contextoFoto.registrado_por_nome ? ` · ${String(contextoFoto.registrado_por_nome)}` : ''}
               </span>
             </>
           ) : (
-            <span className="text-[10.5px] text-ink-3">Sem foto</span>
+            <span className="text-[12px] text-ink-3">Sem foto</span>
           )}
 
           {podeEditar && (

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { History, Plus, Shield, TrendingUp, Truck, User } from 'lucide-react'
+import { History, Plus, Truck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { cn, dataHora, mensagemErro } from '@/lib/utils'
+import { dataHora, mensagemErro } from '@/lib/utils'
 import { mascaraPlaca, UFS } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
@@ -260,49 +261,10 @@ export function Veiculos() {
     onError: (e) => toast.erro('Não foi possível alterar', mensagemErro(e)),
   })
 
-  /* ═══════════════════════════════════════════════════════════════
-     KPI CARD — Premium Design Compacto Clicável
-     ═══════════════════════════════════════════════════════════════ */
-  function KpiCard({ valor, rotulo, subrotulo, cor, icone, indice, onClick }: {
-    valor: string | number; rotulo: string; subrotulo?: string; cor: string; icone: React.ReactNode; indice: number; onClick?: () => void
-  }) {
-    return (
-      <div onClick={onClick}
-        className={cn('group relative overflow-hidden rounded-xl border border-line/50 bg-gradient-to-br from-surface to-surface-2 p-3 transition-all duration-300',
-          onClick ? 'cursor-pointer hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5' : '')}
-        style={{ animationDelay: `${indice * 80}ms` }}>
-        <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-15 blur-xl" style={{ backgroundColor: cor }} />
-        </div>
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-3 truncate">{rotulo}</span>
-            <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 group-hover:scale-105">{valor}</span>
-            {subrotulo && <span className="text-[9px] text-ink-3 truncate">{subrotulo}</span>}
-          </div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/50 transition-all duration-300 group-hover:scale-110"
-            style={{ backgroundColor: `${cor}10`, boxShadow: `0 0 12px ${cor}20` }}>
-            <div style={{ color: cor }} className="scale-90">{icone}</div>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-xl transition-all duration-500 group-hover:w-full" style={{ background: `linear-gradient(90deg, ${cor}, transparent)` }} />
-        {onClick && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <span className="text-[9px] font-medium text-ink-3 bg-surface/80 px-2 py-1 rounded-full backdrop-blur-sm">Ver lista →</span>
-          </div>
-        )}
-      </div>
-    )
-  }
-
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Veículos</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Veículos</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -321,10 +283,10 @@ export function Veiculos() {
     { chave: 'placa', cabecalho: 'Placa', largura: '120px', celula: (v) => <span className="num text-[15px] font-semibold tracking-wide text-ink">{v.placa}</span> },
     { chave: 'descricao', cabecalho: 'Descrição', celula: (v) => <div className="flex min-w-0 flex-col"><span className="truncate text-ink">{v.descricao}</span><span className="truncate text-[12px] text-ink-3">{[v.tipo ? ROTULO_TIPO_VEICULO[v.tipo] : null, v.marca, v.modelo, v.ano].filter(Boolean).join(' · ') || '—'}</span></div> },
     { chave: 'cliente', cabecalho: 'Cliente', largura: '220px', classeResponsiva: 'hidden lg:table-cell', celula: (v) => v.cliente ? <span className="truncate">{v.cliente.nome_razao}</span> : <span className="text-ink-3">Sem proprietário</span> },
-    { chave: 'municipio', cabecalho: 'Município', largura: '150px', classeResponsiva: 'hidden xl:table-cell', celula: (v) => v.municipio ?? <span className="text-ink-3">—</span> },
-    { chave: 'uf', cabecalho: 'UF', largura: '60px', classeResponsiva: 'hidden xl:table-cell', celula: (v) => <span className="num">{v.uf ?? '—'}</span> },
-    { chave: 'situacao', cabecalho: 'Situação', largura: '190px', celula: (v) => <div className="flex flex-wrap items-center gap-1.5"><Selo tom={v.situacao === 'ativo' ? 'ok' : 'neutro'} ponto>{v.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>{v.alerta_operador && <Selo tom="atencao">Alerta</Selo>}</div> },
-    { chave: 'acoes', cabecalho: '', largura: '280px', alinhamento: 'direita', celula: (v) => <div className="flex justify-end gap-1"><Botao tamanho="sm" variante="fantasma" iconeInicio={<History />} onClick={() => setVerHistorico(v)}>Histórico</Botao>{podeEditar && <Botao tamanho="sm" variante="fantasma" onClick={() => setEditando(v)}>Editar</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvo(v)}>{v.situacao === 'ativo' ? 'Inativar' : 'Reativar'}</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(v.id)}>Excluir</Botao>}</div> },
+    { chave: 'municipio', cabecalho: 'Município', largura: '150px', classeResponsiva: 'hidden 2xl:table-cell', celula: (v) => v.municipio ?? <span className="text-ink-3">—</span> },
+    { chave: 'uf', cabecalho: 'UF', largura: '60px', classeResponsiva: 'hidden 2xl:table-cell', celula: (v) => <span className="num">{v.uf ?? '—'}</span> },
+    { chave: 'situacao', cabecalho: 'Situação', largura: '130px', celula: (v) => <div className="flex flex-wrap items-center gap-1.5"><Selo tom={v.situacao === 'ativo' ? 'ok' : 'neutro'}>{v.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>{v.alerta_operador && <Selo tom="atencao">Alerta</Selo>}</div> },
+    { chave: 'acoes', cabecalho: '', largura: '350px', alinhamento: 'direita', celula: (v) => <div className="flex justify-end gap-1"><Botao tamanho="sm" variante="fantasma" iconeInicio={<History />} onClick={() => setVerHistorico(v)}>Histórico</Botao>{podeEditar && <Botao tamanho="sm" variante="fantasma" onClick={() => setEditando(v)}>Editar</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvo(v)}>{v.situacao === 'ativo' ? 'Inativar' : 'Reativar'}</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(v.id)}>Excluir</Botao>}</div> },
   ]
 
   return (
@@ -332,15 +294,11 @@ export function Veiculos() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-          </div>
-          <h1 className="font-display text-xl font-bold text-ink">Veículos</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Veículos</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
-            <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+            <span className="num mr-1 text-sm text-ink-3">
               {lista.total.toLocaleString('pt-BR')} registros
             </span>
           )}
@@ -353,12 +311,12 @@ export function Veiculos() {
       </div>
 
       {/* Cards de Estatísticas */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <KpiCard indice={0} valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" subrotulo="veículos" cor="var(--c-accent)" icone={<Truck className="size-4" />} onClick={() => { setFSituacao('todas'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={1} valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" subrotulo="no sistema" cor="var(--c-ok)" icone={<Shield className="size-4" />} onClick={() => { setFSituacao('ativo'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={2} valor={stats.data?.comClientes.toLocaleString('pt-BR') ?? '—'} rotulo="Com Cliente" subrotulo="vinculados" cor="var(--c-cyan)" icone={<User className="size-4" />} onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={3} valor={lista.total?.toLocaleString('pt-BR') ?? '—'} rotulo="Exibidos" subrotulo="nesta busca" cor="var(--c-warn)" icone={<TrendingUp className="size-4" />} />
-      </div>
+      <GradeMetricas colunas={4}>
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="veículos" onClick={() => { setFSituacao('todas'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFSituacao('ativo'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.comClientes.toLocaleString('pt-BR') ?? '—'} rotulo="Com Cliente" glosa="vinculados" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={lista.total?.toLocaleString('pt-BR') ?? '—'} rotulo="Exibidos" glosa="nesta busca" />
+      </GradeMetricas>
 
       {/* Tabela */}
       <div className="flex flex-col">
@@ -457,7 +415,7 @@ export function Veiculos() {
                   <Entrada
                     {...p}
                     mono
-                    className="text-[15px] font-semibold tracking-wide uppercase"
+                    className="text-[15px] font-medium"
                     value={form.watch('placa')}
                     onChange={(e) => form.setValue('placa', mascaraPlaca(e.target.value), { shouldDirty: true })}
                     placeholder="AAA-0A00"

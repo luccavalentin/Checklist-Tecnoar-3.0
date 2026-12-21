@@ -156,7 +156,7 @@ function SecaoForm({ title, children }: { title: string; children: React.ReactNo
   return (
     <div className="rounded-xl border border-line bg-surface">
       <div className="border-b border-line bg-surface-2/50 px-4 py-3">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink">{title}</h3>
+        <h3 className="text-[12.5px] font-medium text-ink">{title}</h3>
       </div>
       <div className="p-4">
         {children}
@@ -405,7 +405,7 @@ export function FormularioCliente({
               <SecaoForm title="Dados Gerais">
                 <div className="space-y-4">
                   <div className="flex items-center gap-6">
-                    <span className="text-[11px] font-medium text-ink-3 w-24">Tipo</span>
+                    <span className="text-[12.5px] font-medium text-ink-3 w-24">Tipo</span>
                     <Segmentado
                       rotuloGrupo="Tipo"
                       valor={tipo}
@@ -437,7 +437,7 @@ export function FormularioCliente({
                             <button
                               type="button"
                               onClick={() => void preencherPorCNPJ()}
-                              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[10px] font-semibold text-accent hover:bg-accent/10"
+                              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[12px] font-semibold text-accent hover:bg-accent/10"
                               disabled={buscandoDoc}
                             >
                               {buscandoDoc ? '...' : 'Consultar'}
@@ -662,7 +662,7 @@ export function FormularioCliente({
                           className={cn(
                             'rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-all',
                             marcada
-                              ? 'border-accent bg-accent text-white'
+                              ? 'border-accent bg-accent text-on-accent'
                               : 'border-line text-ink-2 hover:border-ink/20 hover:bg-surface-2'
                           )}
                         >

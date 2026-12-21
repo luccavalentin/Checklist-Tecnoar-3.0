@@ -60,7 +60,7 @@ export function Delta({ variacao }: { variacao: Variacao }) {
 
   if (anterior === 0) {
     return (
-      <span className="text-[11px] text-ink-3" title="Não houve movimento no período anterior">
+      <span className="text-[12.5px] text-ink-3" title="Não houve movimento no período anterior">
         sem base
       </span>
     )
@@ -78,7 +78,7 @@ export function Delta({ variacao }: { variacao: Variacao }) {
     <span
       title={`Período anterior: ${anterior.toLocaleString('pt-BR')}`}
       className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-semibold',
+        'inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[12.5px] font-semibold',
         bom ? 'bg-ok-soft text-ok-ink' : ruim ? 'bg-crit-soft text-crit-ink' : 'bg-surface-2 text-ink-3',
       )}
     >
@@ -157,7 +157,6 @@ export function CartaoDestaque({
   valor,
   detalhe,
   tom = 'neutro',
-  icone,
   variacao,
   serie,
   alerta,
@@ -167,7 +166,6 @@ export function CartaoDestaque({
   valor: ReactNode
   detalhe?: ReactNode
   tom?: TomMetrica
-  icone?: ReactNode
   variacao?: Variacao
   serie?: number[]
   alerta?: boolean
@@ -176,37 +174,31 @@ export function CartaoDestaque({
   return (
     <article
       className={cn(
-        'aresta relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-surface p-4',
+        'flex min-w-0 flex-col gap-2 rounded-lg border bg-surface p-4',
         alerta ? 'border-crit/35' : 'border-line',
       )}
     >
-      <span aria-hidden className={cn('absolute inset-y-0 left-0 w-[3px]', TRILHO[tom])} />
-
-      <header className="flex min-w-0 items-start justify-between gap-3 pl-1">
+      <header className="flex min-w-0 items-start justify-between gap-3 ">
         <span className="lbl min-w-0 leading-snug">{rotulo}</span>
         {alerta ? (
           <TriangleAlert aria-hidden className="size-4 shrink-0 text-crit" />
-        ) : icone ? (
-          <span aria-hidden className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg border [&_svg]:size-4', CAIXA_ICONE[tom])}>
-            {icone}
-          </span>
         ) : null}
       </header>
 
-      <div className="flex min-w-0 items-end justify-between gap-3 pl-1">
-        <span className="num min-w-0 truncate text-[26px] leading-none font-bold tracking-tight text-ink sm:text-[30px]">
+      <div className="flex min-w-0 items-end justify-between gap-3 ">
+        <span className="num min-w-0 truncate text-[26px] leading-none font-semibold text-ink sm:text-[28px]">
           {carregando ? '—' : valor}
         </span>
         {variacao && !carregando && <Delta variacao={variacao} />}
       </div>
 
       {serie && serie.length > 1 && !carregando && (
-        <div className={cn('-mb-1 pl-1', tom === 'neutro' ? 'text-ink-3' : `text-${tom}`)}>
+        <div className={cn('-mb-1 ', tom === 'neutro' ? 'text-ink-3' : `text-${tom}`)}>
           <Sparkline serie={serie} />
         </div>
       )}
 
-      {detalhe && <p className="pl-1 text-[11.5px] leading-snug text-ink-3">{detalhe}</p>}
+      {detalhe && <p className=" text-[12.5px] leading-snug text-ink-3">{detalhe}</p>}
     </article>
   )
 }
@@ -222,7 +214,6 @@ export function CartaoIndicador({
   rotulo,
   pergunta,
   valor,
-  tom = 'neutro',
   alerta,
   variacao,
 }: {
@@ -236,19 +227,17 @@ export function CartaoIndicador({
   return (
     <article
       className={cn(
-        'aresta relative flex min-h-[88px] min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-lg border bg-surface p-3.5 transition-colors',
-        alerta ? 'border-crit/30' : 'border-line hover:border-line-strong',
+        'flex min-h-[88px] min-w-0 flex-col justify-between gap-2.5 rounded-lg border bg-surface p-3.5',
+        alerta ? 'border-crit/30' : 'border-line',
       )}
     >
-      <span aria-hidden className={cn('absolute inset-y-2.5 left-0 w-[3px] rounded-r-sm', TRILHO[tom])} />
-
-      <div className="flex min-w-0 items-start justify-between gap-2 pl-1.5">
+      <div className="flex min-w-0 items-start justify-between gap-2">
         <span className="lbl min-w-0 leading-snug">{rotulo}</span>
         {alerta && <TriangleAlert aria-hidden className="size-3.5 shrink-0 text-crit" />}
       </div>
 
-      <div className="flex items-end justify-between gap-3 pl-1.5">
-        <span className="line-clamp-2 min-w-0 flex-1 text-[11.5px] leading-snug text-ink-3">{pergunta}</span>
+      <div className="flex items-end justify-between gap-3">
+        <span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-snug text-ink-3">{pergunta}</span>
         <span className="flex min-w-0 shrink flex-col items-end gap-1">
           {/* Sem dado, o cartão explica o motivo — e explicação é texto, não
             número. Na face tabular de 23px com `shrink-0`, uma frase estourava
@@ -295,11 +284,11 @@ export function BarraRanque({
         <li key={i.chave} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3">
             <span className="flex min-w-0 items-baseline gap-2">
-              <span className="num w-4 shrink-0 text-[11px] text-ink-3">{idx + 1}</span>
+              <span className="num w-4 shrink-0 text-[12.5px] text-ink-3">{idx + 1}</span>
               <span className="min-w-0 truncate text-[13px] text-ink">{i.rotulo}</span>
             </span>
             <span className="flex shrink-0 items-baseline gap-2">
-              {i.detalhe && <span className="text-[11px] text-ink-3">{i.detalhe}</span>}
+              {i.detalhe && <span className="text-[12.5px] text-ink-3">{i.detalhe}</span>}
               <span className="num text-[13px] font-semibold text-ink">{formatar(i.valor)}</span>
             </span>
           </div>

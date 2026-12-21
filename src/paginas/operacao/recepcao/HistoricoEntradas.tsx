@@ -143,7 +143,7 @@ export function HistoricoEntradas({ podeVer }: { podeVer: boolean }) {
       celula: (e) => (
         <div className="flex flex-col">
           <span className="num text-[12.5px] text-ink">{dataHora(e.entrada_em)}</span>
-          <span className="text-[11.5px] text-ink-3">{tempoRelativo(e.entrada_em)}</span>
+          <span className="text-[12.5px] text-ink-3">{tempoRelativo(e.entrada_em)}</span>
         </div>
       ),
     },
@@ -186,10 +186,10 @@ export function HistoricoEntradas({ podeVer }: { podeVer: boolean }) {
               Em vez de empurrar a linha para rolagem lateral, elas descem para
               a segunda linha desta célula — a placa continua sendo a âncora. */}
           <span className="flex items-center gap-1.5 sm:hidden">
-            <Selo tom={TOM_SITUACAO[e.situacao]} ponto>
+            <Selo tom={TOM_SITUACAO[e.situacao]}>
               {ROTULO_SITUACAO[e.situacao]}
             </Selo>
-            <span className="num text-[11px] whitespace-nowrap text-ink-3">
+            <span className="num text-[12.5px] whitespace-nowrap text-ink-3">
               {String(e.numero).padStart(5, '0')} · {tempoRelativo(e.entrada_em)}
             </span>
           </span>
@@ -236,7 +236,7 @@ export function HistoricoEntradas({ podeVer }: { podeVer: boolean }) {
       largura: '116px',
       classeResponsiva: 'hidden sm:table-cell',
       celula: (e) => (
-        <Selo tom={TOM_SITUACAO[e.situacao]} ponto>
+        <Selo tom={TOM_SITUACAO[e.situacao]}>
           {ROTULO_SITUACAO[e.situacao]}
         </Selo>
       ),

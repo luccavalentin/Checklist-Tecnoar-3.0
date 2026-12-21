@@ -5,15 +5,12 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Building2,
   Download,
   FileSpreadsheet,
   Filter,
   Plus,
   Search,
-  TrendingUp,
   User,
-  Users,
   X,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -22,6 +19,7 @@ import { mascaraDocumento } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
 import { Paginacao } from '@/componentes/ui/Tabela'
 import { Confirmacao, Modal } from '@/componentes/ui/Sobreposicoes'
@@ -42,7 +40,7 @@ function TipoBadge({ tipo }: { tipo: TipoPessoa }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider',
+        'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium',
         tipo === 'fisica'
           ? 'bg-cyan/10 text-cyan border border-cyan/20'
           : 'bg-purple/10 text-purple border border-purple/20'
@@ -61,7 +59,7 @@ function StatusBadge({ status, origem }: { status: SituacaoRegistro; origem?: st
     <div className="flex items-center gap-1.5">
       <span
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold',
+          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold',
           status === 'ativo'
             ? 'bg-ok/10 text-ok border border-ok/20'
             : 'bg-surface-2 text-ink-3 border border-line'
@@ -73,7 +71,7 @@ function StatusBadge({ status, origem }: { status: SituacaoRegistro; origem?: st
         {status === 'ativo' ? 'Ativo' : 'Inativo'}
       </span>
       {origem === 'omie' && (
-        <span className="rounded bg-blue/10 px-1.5 py-0.5 text-[8px] font-bold uppercase text-blue border border-blue/20">
+        <span className="rounded bg-blue/10 px-1.5 py-0.5 text-[12px] font-medium text-blue border border-blue/20">
           Omie
         </span>
       )}
@@ -90,7 +88,7 @@ function TagBadge({ tag }: { tag: TagTipo }) {
   const cor = tag.cor ?? 'var(--c-ink-3)'
   return (
     <span
-      className="inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-medium"
+      className="inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium"
       style={{
         backgroundColor: `color-mix(in srgb, ${cor} 12%, transparent)`,
         color: cor,
@@ -364,7 +362,7 @@ function ModalExport({
     >
       <div className="flex flex-col gap-5">
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-3">Formato</label>
+            <label className="mb-2 block text-[12.5px] font-medium text-ink-3">Formato</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setFormato('excel')}
@@ -394,7 +392,7 @@ function ModalExport({
           </div>
 
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-3">Filtros</label>
+            <label className="mb-2 block text-[12.5px] font-medium text-ink-3">Filtros</label>
             <div className="grid grid-cols-2 gap-3">
               <select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2 text-[12px] focus:border-accent focus:outline-none">
                 <option value="">Todos os tipos</option>
@@ -428,82 +426,6 @@ function ModalExport({
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   KPI CARD — Premium Design Compacto Clicável
-   ═══════════════════════════════════════════════════════════════ */
-function KpiCard({
-  valor,
-  rotulo,
-  subrotulo,
-  cor,
-  icone,
-  indice,
-  onClick,
-}: {
-  valor: string | number
-  rotulo: string
-  subrotulo?: string
-  cor: string
-  icone: React.ReactNode
-  indice: number
-  onClick?: () => void
-}) {
-  return (
-    <div
-      onClick={onClick}
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-line/50 bg-gradient-to-br from-surface to-surface-2 p-3 transition-all duration-300',
-        onClick ? 'cursor-pointer hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5' : ''
-      )}
-      style={{ animationDelay: `${indice * 80}ms` }}
-    >
-      {/* Background Glow on Hover */}
-      <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-15 blur-xl" style={{ backgroundColor: cor }} />
-      </div>
-
-      {/* Content */}
-      <div className="relative flex items-center justify-between gap-3">
-        {/* Text Side */}
-        <div className="flex flex-col min-w-0">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-3 truncate">{rotulo}</span>
-          <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 group-hover:scale-105">
-            {valor}
-          </span>
-          {subrotulo && (
-            <span className="text-[9px] text-ink-3 truncate">{subrotulo}</span>
-          )}
-        </div>
-
-        {/* Icon Side */}
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/50 transition-all duration-300 group-hover:scale-110"
-          style={{
-            backgroundColor: `${cor}10`,
-            boxShadow: `0 0 12px ${cor}20`
-          }}
-        >
-          <div style={{ color: cor }} className="scale-90">
-            {icone}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Accent */}
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-xl transition-all duration-500 group-hover:w-full" style={{ background: `linear-gradient(90deg, ${cor}, transparent)` }} />
-
-      {/* Click indicator */}
-      {onClick && (
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="text-[9px] font-medium text-ink-3 bg-surface/80 px-2 py-1 rounded-full backdrop-blur-sm">
-            Ver lista →
-          </span>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/* ═══════════════════════════════════════════════════════════════
    LINHA DA TABELA
    ═══════════════════════════════════════════════════════════════ */
 function ClienteRow({
@@ -532,48 +454,48 @@ function ClienteRow({
         hover && 'bg-accent/[0.04]'
       )}
     >
-      <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] font-medium text-ink-3">#{String(cliente.codigo).padStart(4, '0')}</span>
+      <td className="px-2.5 py-3.5 2xl:px-4">
+        <span className="num text-[12.5px] font-medium text-ink-3">#{String(cliente.codigo).padStart(4, '0')}</span>
       </td>
-      <td className="px-4 py-3.5">
+      <td className="px-2.5 py-3.5 2xl:px-4">
         <p className="text-[13px] font-semibold text-ink max-w-[200px] truncate">{cliente.nome_razao}</p>
         {cliente.nome_fantasia && cliente.nome_fantasia.trim() !== cliente.nome_razao.trim() && (
-          <p className="text-[11px] text-ink-3 max-w-[200px] truncate">{cliente.nome_fantasia}</p>
+          <p className="text-[12.5px] text-ink-3 max-w-[200px] truncate">{cliente.nome_fantasia}</p>
         )}
       </td>
-      <td className="px-4 py-3.5"><TipoBadge tipo={cliente.tipo_pessoa} /></td>
-      <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] text-ink-2">
+      <td className="px-2.5 py-3.5 2xl:px-4"><TipoBadge tipo={cliente.tipo_pessoa} /></td>
+      <td className="px-2.5 py-3.5 2xl:px-4">
+        <span className="num text-[12.5px] text-ink-2">
           {cliente.documento ? mascaraDocumento(cliente.documento) : '—'}
         </span>
       </td>
-      <td className="px-4 py-3.5">
-        {cliente.celular && <p className="font-mono text-[11px] text-ink">{cliente.celular}</p>}
-        {cliente.email && <p className="text-[10px] text-ink-3 max-w-[140px] truncate">{cliente.email}</p>}
-        {!cliente.celular && !cliente.email && <span className="text-[11px] text-ink-3">—</span>}
+      <td className="px-2.5 py-3.5 2xl:px-4">
+        {cliente.celular && <p className="num text-[12.5px] text-ink">{cliente.celular}</p>}
+        {cliente.email && <p className="text-[12px] text-ink-3 max-w-[140px] truncate">{cliente.email}</p>}
+        {!cliente.celular && !cliente.email && <span className="text-[12.5px] text-ink-3">—</span>}
       </td>
-      <td className="px-4 py-3.5">
+      <td className="px-2.5 py-3.5 2xl:px-4">
         {cliente.uf ? (
-          <span className="inline-flex items-center rounded bg-surface-2 px-2 py-0.5 text-[11px] font-bold text-ink border border-line">
+          <span className="inline-flex items-center rounded bg-surface-2 px-2 py-0.5 text-[12.5px] font-bold text-ink border border-line">
             {cliente.uf}
           </span>
         ) : (
-          <span className="text-[11px] text-ink-3">—</span>
+          <span className="text-[12.5px] text-ink-3">—</span>
         )}
       </td>
-      <td className="px-4 py-3.5">
+      <td className="px-2.5 py-3.5 2xl:px-4">
         <div className="flex flex-wrap gap-1">
           {tags.slice(0, 2).map((tag) => <TagBadge key={tag.id} tag={tag} />)}
           {tags.length > 2 && (
-            <span className="inline-flex items-center rounded bg-surface-2 px-1.5 py-0.5 text-[9px] font-medium text-ink-3 border border-line">
+            <span className="inline-flex items-center rounded bg-surface-2 px-1.5 py-0.5 text-[12px] font-medium text-ink-3 border border-line">
               +{tags.length - 2}
             </span>
           )}
-          {tags.length === 0 && <span className="text-[11px] text-ink-3">—</span>}
+          {tags.length === 0 && <span className="text-[12.5px] text-ink-3">—</span>}
         </div>
       </td>
-      <td className="px-4 py-3.5"><StatusBadge status={cliente.situacao} origem={cliente.origem} /></td>
-      <td className="px-4 py-3.5 text-right">
+      <td className="px-2.5 py-3.5 2xl:px-4"><StatusBadge status={cliente.situacao} origem={cliente.origem} /></td>
+      <td className="px-2.5 py-3.5 2xl:px-4 text-right">
         <div className="flex justify-end gap-1">
           {onSituacao && (
             <Botao
@@ -635,11 +557,11 @@ function ClienteCartao({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
-        <span className="font-mono text-[11px] text-ink-3">#{String(cliente.codigo).padStart(4, '0')}</span>
+        <span className="num text-[12.5px] text-ink-3">#{String(cliente.codigo).padStart(4, '0')}</span>
         <TipoBadge tipo={cliente.tipo_pessoa} />
-        {cliente.documento && <span className="font-mono text-[11.5px]">{mascaraDocumento(cliente.documento)}</span>}
+        {cliente.documento && <span className="num text-[12.5px]">{mascaraDocumento(cliente.documento)}</span>}
         {cliente.uf && (
-          <span className="inline-flex items-center rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-ink">
+          <span className="inline-flex items-center rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[12px] font-bold text-ink">
             {cliente.uf}
           </span>
         )}
@@ -647,7 +569,7 @@ function ClienteCartao({
 
       {(cliente.celular || cliente.email) && (
         <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-[12px]">
-          {cliente.celular && <span className="font-mono text-ink">{cliente.celular}</span>}
+          {cliente.celular && <span className="num text-ink">{cliente.celular}</span>}
           {cliente.email && <span className="min-w-0 truncate text-ink-3">{cliente.email}</span>}
         </div>
       )}
@@ -657,7 +579,7 @@ function ClienteCartao({
           <div className="flex min-w-0 flex-wrap gap-1">
             {tags.slice(0, 3).map((tag) => <TagBadge key={tag.id} tag={tag} />)}
             {tags.length > 3 && (
-              <span className="inline-flex items-center rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[9px] font-medium text-ink-3">
+              <span className="inline-flex items-center rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[12px] font-medium text-ink-3">
                 +{tags.length - 3}
               </span>
             )}
@@ -805,11 +727,7 @@ export function Clientes() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Clientes</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Clientes</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -820,23 +738,19 @@ export function Clientes() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-          </div>
-          <h1 className="font-display text-xl font-bold text-ink">Clientes</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Clientes</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
-            <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+            <span className="num mr-1 text-sm text-ink-3">
               {lista.total.toLocaleString('pt-BR')} registros
             </span>
           )}
 
           <button
             onClick={() => setMostrarExport(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[11px] font-semibold text-ink-2 transition-all hover:border-accent/30 hover:text-accent"
+            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[12.5px] font-semibold text-ink-2 transition-all hover:border-accent/30 hover:text-accent"
           >
             <Download className="size-4" />
             Exportar
@@ -851,44 +765,32 @@ export function Clientes() {
       </div>
 
       {/* Cards de Estatísticas */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <KpiCard
-          indice={0}
+      <GradeMetricas colunas={4}>
+        <Metrica
           valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'}
           rotulo="Total"
-          subrotulo="clientes"
-          cor="var(--c-accent)"
-          icone={<Users className="size-4" />}
+          glosa="clientes"
           onClick={() => { setFTipo(''); setFSituacao(''); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
-        <KpiCard
-          indice={1}
+        <Metrica
           valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'}
           rotulo="Jurídica"
-          subrotulo="empresas"
-          cor="var(--c-accent)"
-          icone={<Building2 className="size-4" />}
+          glosa="empresas"
           onClick={() => { setFTipo('juridica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
-        <KpiCard
-          indice={2}
+        <Metrica
           valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'}
           rotulo="Física"
-          subrotulo="clientes"
-          cor="var(--c-cyan)"
-          icone={<User className="size-4" />}
+          glosa="clientes"
           onClick={() => { setFTipo('fisica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
-        <KpiCard
-          indice={3}
+        <Metrica
           valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'}
           rotulo="Ativos"
-          subrotulo="no sistema"
-          cor="var(--c-ok)"
-          icone={<TrendingUp className="size-4" />}
+          glosa="no sistema"
           onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
-      </div>
+      </GradeMetricas>
 
       {/* Busca */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -920,7 +822,7 @@ export function Clientes() {
           <Filter className="size-4" />
           Filtros
           {temFiltros && (
-            <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+            <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[12px] font-bold text-white">
               {[fTipo, fUF, fSituacao !== 'ativo', fTag].filter(Boolean).length}
             </span>
           )}
@@ -931,38 +833,38 @@ export function Clientes() {
       {mostrarFiltros && (
         <div className="rounded-xl border border-line bg-surface p-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-ink">Filtros</span>
-            <button onClick={limparFiltros} className="text-[10px] text-ink-3 underline hover:text-ink">
+            <span className="text-[12.5px] font-semibold text-ink">Filtros</span>
+            <button onClick={limparFiltros} className="text-[12px] text-ink-3 underline hover:text-ink">
               Limpar
             </button>
           </div>
           <div className="flex flex-wrap gap-3">
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-ink-3">Tipo:</label>
-              <select value={fTipo} onChange={(e) => { setFTipo(e.target.value); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] focus:border-accent focus:outline-none">
+              <label className="text-[12px] text-ink-3">Tipo:</label>
+              <select value={fTipo} onChange={(e) => { setFTipo(e.target.value); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] focus:border-accent focus:outline-none">
                 <option value="">Todos</option>
                 <option value="juridica">Jurídica</option>
                 <option value="fisica">Física</option>
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-ink-3">Status:</label>
-              <select value={fSituacao} onChange={(e) => { setFSituacao(e.target.value as '' | SituacaoRegistro); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] focus:border-accent focus:outline-none">
+              <label className="text-[12px] text-ink-3">Status:</label>
+              <select value={fSituacao} onChange={(e) => { setFSituacao(e.target.value as '' | SituacaoRegistro); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] focus:border-accent focus:outline-none">
                 <option value="ativo">Ativos</option>
                 <option value="inativo">Inativos</option>
                 <option value="">Todos</option>
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-ink-3">UF:</label>
-              <select value={fUF} onChange={(e) => { setFUF(e.target.value); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] focus:border-accent focus:outline-none">
+              <label className="text-[12px] text-ink-3">UF:</label>
+              <select value={fUF} onChange={(e) => { setFUF(e.target.value); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] focus:border-accent focus:outline-none">
                 <option value="">Todas</option>
                 {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-ink-3">Tag:</label>
-              <select value={fTag} onChange={(e) => { setFTag(e.target.value); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] focus:border-accent focus:outline-none">
+              <label className="text-[12px] text-ink-3">Tag:</label>
+              <select value={fTag} onChange={(e) => { setFTag(e.target.value); ctrl.reiniciar() }} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] focus:border-accent focus:outline-none">
                 <option value="">Todas</option>
                 {tags.data?.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
               </select>
@@ -974,10 +876,10 @@ export function Clientes() {
       {/* Chips de Filtros */}
       {temFiltros && (
         <div className="flex flex-wrap gap-2">
-          {fTipo && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[10px]">{fTipo === 'fisica' ? 'PF' : 'PJ'}<button onClick={() => { setFTipo(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
-          {fUF && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[10px]">UF: {fUF}<button onClick={() => { setFUF(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
-          {fSituacao !== 'ativo' && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[10px]">{fSituacao === 'inativo' ? 'Inativos' : 'Todos'}<button onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
-          {fTag && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[10px]">{tags.data?.find((t) => t.id === fTag)?.nome}<button onClick={() => { setFTag(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fTipo && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{fTipo === 'fisica' ? 'PF' : 'PJ'}<button onClick={() => { setFTipo(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fUF && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">UF: {fUF}<button onClick={() => { setFUF(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fSituacao !== 'ativo' && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{fSituacao === 'inativo' ? 'Inativos' : 'Todos'}<button onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fTag && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{tags.data?.find((t) => t.id === fTag)?.nome}<button onClick={() => { setFTag(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
         </div>
       )}
 
@@ -996,18 +898,18 @@ export function Clientes() {
           ))}
         </div>
         <div className="hidden overflow-x-auto lg:block">
-          <table className="w-full min-w-[1100px]">
+          <table className="w-full">
             <thead>
               <tr className="border-b border-line bg-surface-2/60">
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">ID</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Cliente</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Tipo</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Documento</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Contato</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">UF</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Tags</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Status</th>
-                <th className="px-4 py-3 text-right text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3" />
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">ID</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">Cliente</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">Tipo</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">Documento</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">Contato</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">UF</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">Tags</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-left text-[12px] font-medium text-ink-3">Status</th>
+                <th className="px-2.5 py-3 2xl:px-4 text-right text-[12px] font-medium text-ink-3" />
               </tr>
             </thead>
             <tbody>
@@ -1030,7 +932,7 @@ export function Clientes() {
           </div>
         )}
 
-        {lista.estado === 'ok' && lista.linhas.length === 0 && (
+        {lista.estado === 'vazio' && (
           <div className="py-20 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface-2">
               <User className="size-6 text-ink-3" />

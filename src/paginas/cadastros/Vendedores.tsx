@@ -10,9 +10,6 @@ import {
   Plus,
   Search,
   Store,
-  TrendingUp,
-  UserCheck,
-  Users,
   X,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -21,6 +18,7 @@ import { mascaraCEP, mascaraDocumento, paraNumero, validarDocumento } from '@/li
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
 import { Alternador, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { CampoCEP } from '@/componentes/ui/CampoCEP'
@@ -80,65 +78,6 @@ const VAZIO: FormVendedor = {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   KPI CARD — Premium Design Compacto Clicável
-   ═══════════════════════════════════════════════════════════════ */
-function KpiCard({
-  valor,
-  rotulo,
-  subrotulo,
-  cor,
-  icone,
-  indice,
-  onClick,
-}: {
-  valor: string | number
-  rotulo: string
-  subrotulo?: string
-  cor: string
-  icone: React.ReactNode
-  indice: number
-  onClick?: () => void
-}) {
-  return (
-    <div
-      onClick={onClick}
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-line/50 bg-gradient-to-br from-surface to-surface-2 p-3 transition-all duration-300',
-        onClick ? 'cursor-pointer hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5' : ''
-      )}
-      style={{ animationDelay: `${indice * 80}ms` }}
-    >
-      <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-15 blur-xl" style={{ backgroundColor: cor }} />
-      </div>
-      <div className="relative flex items-center justify-between gap-3">
-        <div className="flex flex-col min-w-0">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-3 truncate">{rotulo}</span>
-          <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 group-hover:scale-105">
-            {valor}
-          </span>
-          {subrotulo && <span className="text-[9px] text-ink-3 truncate">{subrotulo}</span>}
-        </div>
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/50 transition-all duration-300 group-hover:scale-110"
-          style={{ backgroundColor: `${cor}10`, boxShadow: `0 0 12px ${cor}20` }}
-        >
-          <div style={{ color: cor }} className="scale-90">{icone}</div>
-        </div>
-      </div>
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-xl transition-all duration-500 group-hover:w-full" style={{ background: `linear-gradient(90deg, ${cor}, transparent)` }} />
-      {onClick && (
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="text-[9px] font-medium text-ink-3 bg-surface/80 px-2 py-1 rounded-full backdrop-blur-sm">
-            Ver lista →
-          </span>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/* ═══════════════════════════════════════════════════════════════
    LINHA DA TABELA
    ═══════════════════════════════════════════════════════════════ */
 function VendedorRow({
@@ -167,22 +106,22 @@ function VendedorRow({
       )}
     >
       <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] font-medium text-ink-3">#{String(vendedor.codigo).padStart(6, '0')}</span>
+        <span className="num text-[12.5px] font-medium text-ink-3">#{String(vendedor.codigo).padStart(6, '0')}</span>
       </td>
       <td className="px-4 py-3.5">
         <p className="text-[13px] font-semibold text-ink max-w-[200px] truncate">{vendedor.descricao}</p>
-        {vendedor.email && <p className="text-[11px] text-ink-3 max-w-[200px] truncate">{vendedor.email}</p>}
+        {vendedor.email && <p className="text-[12.5px] text-ink-3 max-w-[200px] truncate">{vendedor.email}</p>}
       </td>
       <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] text-ink-2">
+        <span className="num text-[12.5px] text-ink-2">
           {vendedor.documento ? mascaraDocumento(vendedor.documento) : '—'}
         </span>
       </td>
       <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] text-ink">{vendedor.telefone || '—'}</span>
+        <span className="num text-[12.5px] text-ink">{vendedor.telefone || '—'}</span>
       </td>
       <td className="px-4 py-3.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold"
+        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
           style={{
             backgroundColor: vendedor.situacao === 'ativo' ? 'var(--c-ok-soft)' : 'var(--c-surface-2)',
             color: vendedor.situacao === 'ativo' ? 'var(--c-ok)' : 'var(--c-ink-3)',
@@ -245,7 +184,7 @@ function VendedorCartao({
           {vendedor.email && <p className="truncate text-[12px] text-ink-3">{vendedor.email}</p>}
         </div>
         <span
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
           style={{
             backgroundColor: ativo ? 'var(--c-ok-soft)' : 'var(--c-surface-2)',
             color: ativo ? 'var(--c-ok)' : 'var(--c-ink-3)',
@@ -257,9 +196,9 @@ function VendedorCartao({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-2">
-        <span className="font-mono text-[11px] text-ink-3">#{String(vendedor.codigo).padStart(6, '0')}</span>
-        {vendedor.documento && <span className="font-mono text-[11.5px]">{mascaraDocumento(vendedor.documento)}</span>}
-        {vendedor.telefone && <span className="font-mono text-ink">{vendedor.telefone}</span>}
+        <span className="num text-[12.5px] text-ink-3">#{String(vendedor.codigo).padStart(6, '0')}</span>
+        {vendedor.documento && <span className="num text-[12.5px]">{mascaraDocumento(vendedor.documento)}</span>}
+        {vendedor.telefone && <span className="num text-ink">{vendedor.telefone}</span>}
       </div>
 
       {(onSituacao || onExcluir) && (
@@ -460,11 +399,7 @@ export function Vendedores() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Vendedores</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Vendedores</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -475,15 +410,11 @@ export function Vendedores() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-          </div>
-          <h1 className="font-display text-xl font-bold text-ink">Vendedores</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Vendedores</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
-            <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+            <span className="num mr-1 text-sm text-ink-3">
               {lista.total.toLocaleString('pt-BR')} registros
             </span>
           )}
@@ -496,12 +427,12 @@ export function Vendedores() {
       </div>
 
       {/* Cards de Estatísticas */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <KpiCard indice={0} valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" subrotulo="vendedores" cor="var(--c-accent)" icone={<Users className="size-4" />} onClick={() => { setFTipo(''); setFSituacao('todas'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={1} valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'} rotulo="Jurídica" subrotulo="empresas" cor="var(--c-accent)" icone={<Store className="size-4" />} onClick={() => { setFTipo('juridica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={2} valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'} rotulo="Física" subrotulo="vendedores" cor="var(--c-cyan)" icone={<UserCheck className="size-4" />} onClick={() => { setFTipo('fisica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={3} valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" subrotulo="no sistema" cor="var(--c-ok)" icone={<TrendingUp className="size-4" />} onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-      </div>
+      <GradeMetricas colunas={4}>
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="vendedores" onClick={() => { setFTipo(''); setFSituacao('todas'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'} rotulo="Jurídica" glosa="empresas" onClick={() => { setFTipo('juridica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'} rotulo="Física" glosa="vendedores" onClick={() => { setFTipo('fisica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+      </GradeMetricas>
 
       {/* Busca */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -528,23 +459,23 @@ export function Vendedores() {
       {mostrarFiltros && (
         <div className="rounded-xl border border-line bg-surface p-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-ink">Filtros</span>
-            <button onClick={limparFiltros} className="text-[10px] text-ink-3 underline hover:text-ink">Limpar</button>
+            <span className="text-[12.5px] font-semibold text-ink">Filtros</span>
+            <button onClick={limparFiltros} className="text-[12px] text-ink-3 underline hover:text-ink">Limpar</button>
           </div>
           <div className="flex flex-wrap gap-3">
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-ink-3">Tipo:</label>
+              <label className="text-[12px] text-ink-3">Tipo:</label>
               <select value={fTipo} onChange={(e) => { setFTipo(e.target.value as '' | TipoPessoa); ctrl.reiniciar() }}
-                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] focus:border-accent focus:outline-none">
+                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] focus:border-accent focus:outline-none">
                 <option value="">Todos</option>
                 <option value="juridica">Jurídica</option>
                 <option value="fisica">Física</option>
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-ink-3">Status:</label>
+              <label className="text-[12px] text-ink-3">Status:</label>
               <select value={fSituacao} onChange={(e) => { setFSituacao(e.target.value as typeof fSituacao); ctrl.reiniciar() }}
-                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] focus:border-accent focus:outline-none">
+                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] focus:border-accent focus:outline-none">
                 <option value="ativo">Ativos</option>
                 <option value="inativo">Inativos</option>
                 <option value="todas">Todos</option>
@@ -557,8 +488,8 @@ export function Vendedores() {
       {/* Chips */}
       {temFiltros && (
         <div className="flex flex-wrap gap-2">
-          {fTipo && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[10px]">{fTipo === 'fisica' ? 'PF' : 'PJ'}<button onClick={() => { setFTipo(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
-          {fSituacao !== 'ativo' && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[10px]">{fSituacao === 'inativo' ? 'Inativos' : 'Todos'}<button onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fTipo && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{fTipo === 'fisica' ? 'PF' : 'PJ'}<button onClick={() => { setFTipo(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fSituacao !== 'ativo' && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{fSituacao === 'inativo' ? 'Inativos' : 'Todos'}<button onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
         </div>
       )}
 
@@ -580,12 +511,12 @@ export function Vendedores() {
           <table className="w-full min-w-[800px]">
             <thead>
               <tr className="border-b border-line bg-surface-2/60">
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">ID</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Vendedor</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Documento</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Telefone</th>
-                <th className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">Status</th>
-                <th className="px-4 py-3 text-right text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3" />
+                <th className="px-4 py-3 text-left text-[12px] font-medium text-ink-3">ID</th>
+                <th className="px-4 py-3 text-left text-[12px] font-medium text-ink-3">Vendedor</th>
+                <th className="px-4 py-3 text-left text-[12px] font-medium text-ink-3">Documento</th>
+                <th className="px-4 py-3 text-left text-[12px] font-medium text-ink-3">Telefone</th>
+                <th className="px-4 py-3 text-left text-[12px] font-medium text-ink-3">Status</th>
+                <th className="px-4 py-3 text-right text-[12px] font-medium text-ink-3" />
               </tr>
             </thead>
             <tbody>
@@ -608,7 +539,7 @@ export function Vendedores() {
           </div>
         )}
 
-        {lista.estado === 'ok' && lista.linhas.length === 0 && (
+        {lista.estado === 'vazio' && (
           <div className="py-20 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface-2">
               <Store className="size-6 text-ink-3" />

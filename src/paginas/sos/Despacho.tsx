@@ -110,9 +110,9 @@ export function Despacho({
       )}
 
       {recomendado && (
-        <div className="relative overflow-hidden rounded-xl border border-accent/45 bg-gradient-to-br from-accent-soft via-surface to-surface p-4 shadow-e1">
+        <div className="relative overflow-hidden rounded-xl border border-accent/45 bg-surface p-4">
           <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-accent" />
-          <p className="flex items-center gap-1.5 font-display text-[10.5px] font-semibold tracking-[0.14em] text-accent-ink uppercase">
+          <p className="flex items-center gap-1.5 font-display text-[12px] font-medium text-accent-ink">
             <Sparkles aria-hidden className="size-3.5" /> Mecânico recomendado
           </p>
           <div className="mt-2.5 flex min-w-0 items-start gap-3">
@@ -250,7 +250,7 @@ function Etiquetas({ s, discreto }: { s: SugestaoMecanico; discreto?: boolean })
   return (
     <div className="mt-1 flex flex-wrap gap-1">
       {itens.map((i) => (
-        <Selo key={i.rotulo} tom={i.tom} className="gap-1 px-2 py-0 text-[10.5px]">
+        <Selo key={i.rotulo} tom={i.tom} className="gap-1 px-2 py-0 text-[12px]">
           {i.icone === 'selo' && <BadgeCheck aria-hidden className="size-3" />}
           {i.icone === 'estrela' && <Star aria-hidden className="size-3 fill-[#f5a524] text-[#f5a524]" />}
           {i.rotulo}

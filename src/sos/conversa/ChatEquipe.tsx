@@ -16,5 +16,5 @@ export function ChatEquipe({ id, usuarioId, titulo, aoVoltar }: { id: string; us
   return <TelaConversa chamadoId={id} mensagens={mensagens.data ?? []} meuId={usuarioId} tituloOutro={titulo}
     carregarAnteriores={mensagens.temAnteriores ? mensagens.carregarMais : undefined}
     aoVoltar={aoVoltar} transporte={transporte} rapidas={['Olá, preciso de ajuda.', 'Pode me passar mais informações?']}
-    marca={<span className="text-[11px] font-semibold text-ink-3">Atendimento humano</span>} />
+    marca={<span className="text-[12.5px] font-semibold text-ink-3">Atendimento humano</span>} />
 }

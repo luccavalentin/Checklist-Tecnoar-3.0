@@ -8,6 +8,8 @@ Mapa para achar a tela certa rápido. A **fonte única** do menu é
 | Grupo | Telas | Recurso (permissão) |
 | --- | --- | --- |
 | Início | Visão Geral (`/visao-geral`) | — |
+| Início | Atendimento (`/atendimento`: Conversas, Funil, Números, Assistente de IA, Resultados) | `atendimento` |
+| Início | Tarefas da equipe (`/tarefas`: Quadro, Minhas, Fixas, Painel da gestão, Setores e equipe) | `tarefas` |
 | SOS Tecnoar | Central ao vivo, Chamados, Chat Tecnoar, Mecânicos em campo, Clientes do app, Contratos e SLA, Agendamentos, Peças e serviços, Cobertura e despacho, Relatórios SOS, Configurações SOS | `sos` |
 | Cadastros | Clientes, Fornecedores, Vendedores, Usuários (Funções e Cargos), Veículos, Produtos, Serviços, Status da OS, Tags | um por tela |
 | Operação | 01 Recepção, 02 Ordem de Serviço, 03 Checklist Entrada, 04 Checklist Saída, 05 Saída do Pátio, Garantias e Retornos, Peças em Teste, Painel do Pátio (+ Modo TV), Minha Operação | `recepcao`, `ordens_servico`, `checklists`, `garantias`, `pecas_em_teste`, `patio`, `minha_operacao` |
@@ -21,7 +23,7 @@ Os números (01 a 05) marcam a ordem do caminho do veículo e **não são
 decorativos**: a operação depende dessa sequência (ver
 [BUSINESS_RULES.md](BUSINESS_RULES.md)).
 
-### Duas coisas que o menu não mostra `[ok]`
+### Três coisas que o menu não mostra `[ok]`
 
 1. **Rota oculta.** `ROTAS_OCULTAS`, em `src/App.tsx`, tem
    `/cadastros/especialidades` ("Especialidades do mecânico", recurso
@@ -32,6 +34,10 @@ decorativos**: a operação depende dessa sequência (ver
    `pathname`. A única com componente próprio é `/sos/chat`
    (`ChatEquipeCentral`). Para "criar a tela" de uma área do SOS, mexe-se em
    `CentralSOS`, não se cria arquivo novo.
+3. **Atendimento e Tarefas também são uma tela só cada.** As cinco rotas de
+   `/atendimento/...` abrem `atendimento/Atendimento.tsx` e as cinco de
+   `/tarefas/...` abrem o quadro; a aba sai do `pathname`. A conversa aberta
+   fica no endereço (`/atendimento?conversa=<id>`).
 
 ## App SOS (`app/src/`)
 

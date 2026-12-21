@@ -106,15 +106,28 @@ end $$;
 
 -- ---------------------------------------------------------------- permissões
 -- Sem registrar o recurso, o menu não aparece para ninguém.
-insert into public.recursos (chave, nome, descricao)
-values ('financeiro', 'Financeiro', 'Contas a receber e a pagar, faturamento e relatórios.')
+--
+-- CORRIGIDO: esta migração nunca foi aplicada e, do jeito que estava, não
+-- aplicaria — inseria em `recursos (chave, nome, descricao)` e a tabela real
+-- tem `(chave, nome, grupo, acoes, ordem)`. O insert falhava e, por tabela,
+-- derrubava também a concessão de permissão abaixo (chave estrangeira para
+-- `recursos.chave`). O cadastro do recurso foi feito em
+-- 20261003_financeiro_recurso_de_permissao.sql, porque a permissão estava
+-- quebrada em produção independentemente deste módulo de contas a pagar; aqui
+-- o insert fica consistente para o arquivo poder ser aplicado sozinho.
+insert into public.recursos (chave, nome, grupo, acoes, ordem) values
+  ('financeiro', 'Financeiro', 'Administrativo',
+   '{visualizar,editar,exportar}'::public.acao_permissao[], 550)
 on conflict (chave) do nothing;
 
 -- Concede ao(s) perfil(is) de sistema com poder administrativo.
+-- `criar` não está entre as ações do recurso (ver o insert acima): conceder
+-- uma ação que o recurso não declara deixa a tela de Perfis e Permissões
+-- mostrando uma permissão que ela não sabe exibir.
 insert into public.perfil_permissoes (perfil_id, recurso, acao)
 select p.id, 'financeiro', a
 from public.perfis_acesso p
-cross join unnest(array['visualizar', 'criar', 'editar', 'exportar']::acao_permissao[]) a
+cross join unnest(array['visualizar', 'editar', 'exportar']::public.acao_permissao[]) a
 where p.is_system
 on conflict do nothing;
 

@@ -1,18 +1,12 @@
 import { useMemo, useState } from 'react'
 import {
-  ArrowDownRight,
-  ArrowUpRight,
-  CalendarClock,
-  CircleDollarSign,
-  FileText,
   RotateCcw,
-  TriangleAlert,
-  Wallet,
 } from 'lucide-react'
 import { cn, mensagemErro } from '@/lib/utils'
 import { data as fmtData, moeda } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { Abas } from '@/componentes/ui/Abas'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
@@ -83,7 +77,7 @@ export function Financeiro() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Gestão" titulo="Financeiro" />
+        <CabecalhoPagina titulo="Financeiro" />
         <EstadoSemPermissao />
       </div>
     )
@@ -91,7 +85,7 @@ export function Financeiro() {
 
   return (
     <div className="flex flex-col gap-5">
-      <CabecalhoPagina sobretitulo="Gestão" titulo="Financeiro" />
+      <CabecalhoPagina titulo="Financeiro" />
       <Abas
         ativa={aba}
         aoMudar={setAba}
@@ -179,40 +173,33 @@ function VisaoGeralFinanceira() {
         </Aviso>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <GradeMetricas>
         <CartaoValor
           rotulo="A receber"
           valor={totalAberto}
           detalhe={`${abertas.length} parcela(s) em aberto`}
-          tom="accent"
-          icone={<Wallet className="size-4" />}
           carregando={carregando}
         />
         <CartaoValor
           rotulo="Vencido"
           valor={totalVencido}
           detalhe={vencidas.length ? `${vencidas.length} parcela(s) atrasada(s)` : 'nada em atraso'}
-          tom={totalVencido > 0 ? 'critico' : 'ok'}
-          icone={<TriangleAlert className="size-4" />}
+          tom={totalVencido > 0 ? 'critico' : 'neutro'}
           carregando={carregando}
         />
         <CartaoValor
           rotulo="Recebido no mês"
           valor={totalRecebido}
           detalhe="parcelas baixadas e pagamentos na OS"
-          tom="ok"
-          icone={<ArrowDownRight className="size-4" />}
           carregando={carregando}
         />
         <CartaoValor
           rotulo="Faturado no mês"
           valor={totalFaturado}
           detalhe={`${(faturado.data ?? []).length} fatura(s) emitida(s)`}
-          tom="cyan"
-          icone={<FileText className="size-4" />}
           carregando={carregando}
         />
-      </div>
+      </GradeMetricas>
 
       <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
         <Painel semPadding>
@@ -231,8 +218,8 @@ function VisaoGeralFinanceira() {
                   <li key={l.faixa} className="flex flex-col gap-1.5">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="flex min-w-0 items-center gap-2">
-                        <Selo tom={TOM_FAIXA[l.faixa]} ponto>{ROTULO_FAIXA[l.faixa]}</Selo>
-                        <span className="num shrink-0 text-[11.5px] text-ink-3">{l.qtd}×</span>
+                        <Selo tom={TOM_FAIXA[l.faixa]}>{ROTULO_FAIXA[l.faixa]}</Selo>
+                        <span className="num shrink-0 text-[12.5px] text-ink-3">{l.qtd}×</span>
                       </span>
                       <span className="num shrink-0 text-[13px] font-semibold text-ink">{moeda(l.valor)}</span>
                     </div>
@@ -310,7 +297,7 @@ function AReceber({ podeBaixar }: { podeBaixar: boolean }) {
         return (
           <div className="flex min-w-0 flex-col">
             <span className="num text-ink">{fmtData(p.vencimento)}</span>
-            <span className={cn('text-[11px]', d > 0 ? 'text-crit-ink' : 'text-ink-3')}>
+            <span className={cn('text-[12.5px]', d > 0 ? 'text-crit-ink' : 'text-ink-3')}>
               {d > 0 ? `${d} dia(s) em atraso` : d === 0 ? 'vence hoje' : `em ${-d} dia(s)`}
             </span>
           </div>
@@ -333,7 +320,7 @@ function AReceber({ podeBaixar }: { podeBaixar: boolean }) {
             Fatura {String(p.fatura?.numero ?? 0).padStart(5, '0')}
           </span>
           {p.fatura?.os && (
-            <span className="num text-[11px] text-ink-3">OS {String(p.fatura.os.numero).padStart(5, '0')}</span>
+            <span className="num text-[12.5px] text-ink-3">OS {String(p.fatura.os.numero).padStart(5, '0')}</span>
           )}
         </div>
       ),
@@ -351,7 +338,7 @@ function AReceber({ podeBaixar }: { podeBaixar: boolean }) {
       largura: '150px',
       celula: (p) => {
         const f = faixaDeAtraso(p.vencimento)
-        return <Selo tom={TOM_FAIXA[f]} ponto>{ROTULO_FAIXA[f]}</Selo>
+        return <Selo tom={TOM_FAIXA[f]}>{ROTULO_FAIXA[f]}</Selo>
       },
     },
     {
@@ -571,11 +558,11 @@ function Recebido() {
     <div className="flex flex-col gap-5">
       <FiltroPeriodo de={de} ate={ate} aoMudarDe={setDe} aoMudarAte={setAte} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <CartaoValor rotulo="Total recebido" valor={totalParcelas + totalOS} detalhe="no período" tom="ok" icone={<ArrowDownRight className="size-4" />} carregando={carregando} />
-        <CartaoValor rotulo="Em parcelas" valor={totalParcelas} detalhe={`${(parcelas.data ?? []).length} baixa(s)`} tom="cyan" icone={<CalendarClock className="size-4" />} carregando={carregando} />
-        <CartaoValor rotulo="À vista na OS" valor={totalOS} detalhe={`${(naOS.data ?? []).length} OS`} tom="accent" icone={<CircleDollarSign className="size-4" />} carregando={carregando} />
-      </div>
+      <GradeMetricas colunas={3}>
+        <CartaoValor rotulo="Total recebido" valor={totalParcelas + totalOS} detalhe="no período" carregando={carregando} />
+        <CartaoValor rotulo="Em parcelas" valor={totalParcelas} detalhe={`${(parcelas.data ?? []).length} baixa(s)`} carregando={carregando} />
+        <CartaoValor rotulo="À vista na OS" valor={totalOS} detalhe={`${(naOS.data ?? []).length} OS`} carregando={carregando} />
+      </GradeMetricas>
 
       <Painel semPadding>
         <CabecalhoPainel titulo="Por forma de pagamento" descricao="Soma do período, parcelas e pagamentos na OS." />
@@ -686,11 +673,11 @@ function Faturamento() {
     <div className="flex flex-col gap-5">
       <FiltroPeriodo de={de} ate={ate} aoMudarDe={setDe} aoMudarAte={setAte} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <CartaoValor rotulo="Faturado" valor={total} detalhe="no período" tom="cyan" icone={<FileText className="size-4" />} carregando={consulta.isLoading} />
-        <CartaoValor rotulo="Ticket médio" valor={ticket} detalhe={`${qtd} fatura(s)`} tom="accent" icone={<ArrowUpRight className="size-4" />} carregando={consulta.isLoading} />
-        <CartaoValor rotulo="Faturas" valor={qtd} detalhe="emitidas" tom="neutro" icone={<CalendarClock className="size-4" />} carregando={consulta.isLoading} formato="numero" />
-      </div>
+      <GradeMetricas colunas={3}>
+        <CartaoValor rotulo="Faturado" valor={total} detalhe="no período" carregando={consulta.isLoading} />
+        <CartaoValor rotulo="Ticket médio" valor={ticket} detalhe={`${qtd} fatura(s)`} carregando={consulta.isLoading} />
+        <CartaoValor rotulo="Faturas" valor={qtd} detalhe="emitidas" carregando={consulta.isLoading} formato="numero" />
+      </GradeMetricas>
 
       {porMes.length > 1 && (
         <Painel semPadding>
@@ -754,46 +741,30 @@ function FiltroPeriodo({
   )
 }
 
-const TOM_CARTAO = {
-  accent: { faixa: 'bg-accent', icone: 'bg-accent-soft text-accent-ink' },
-  ok: { faixa: 'bg-ok', icone: 'bg-ok-soft text-ok-ink' },
-  cyan: { faixa: 'bg-cyan', icone: 'bg-cyan-soft text-cyan-ink' },
-  critico: { faixa: 'bg-crit', icone: 'bg-crit-soft text-crit-ink' },
-  neutro: { faixa: 'bg-ink-3', icone: 'bg-surface-2 text-ink-3' },
-} as const
-
-/** Cartão de valor. Dinheiro em destaque, contexto embaixo, sem enfeite. */
+/** Valor de topo. Dinheiro em destaque, contexto embaixo, sem enfeite. */
 function CartaoValor({
   rotulo,
   valor,
   detalhe,
-  tom,
-  icone,
+  tom = 'neutro',
   carregando,
   formato = 'moeda',
 }: {
   rotulo: string
   valor: number
   detalhe: string
-  tom: keyof typeof TOM_CARTAO
-  icone: React.ReactNode
+  tom?: 'critico' | 'neutro'
   carregando?: boolean
   formato?: 'moeda' | 'numero'
 }) {
-  const t = TOM_CARTAO[tom]
   return (
-    <div className="aresta relative flex items-start justify-between gap-3 overflow-hidden rounded-xl border border-line bg-surface p-4">
-      <span aria-hidden className={cn('absolute inset-y-0 left-0 w-[3px]', t.faixa)} />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="lbl text-[9px]">{rotulo}</span>
-        <span className="num text-[20px] leading-tight font-bold tracking-tight text-ink sm:text-[24px]">
-          {carregando ? '—' : formato === 'moeda' ? moeda(valor) : valor.toLocaleString('pt-BR')}
-        </span>
-        <span className="truncate text-[11.5px] text-ink-3">{detalhe}</span>
-      </div>
-      <span aria-hidden className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', t.icone)}>
-        {icone}
-      </span>
-    </div>
+    <Metrica
+      rotulo={rotulo}
+      valor={formato === 'moeda' ? moeda(valor) : valor.toLocaleString('pt-BR')}
+      glosa={detalhe}
+      tom={tom}
+      alerta={tom === 'critico'}
+      carregando={carregando}
+    />
   )
 }

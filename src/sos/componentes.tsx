@@ -43,7 +43,7 @@ import type { AnexoSOS, ChamadoSOS, EtapaAnexo, EventoSOS, ItemCatalogo, ItemSOS
 export function SeloStatus({ status, className }: { status: StatusSOS; className?: string }) {
   const s = STATUS_SOS[status]
   return (
-    <Selo tom={s.tom} ponto className={cn(status === 'procurando_mecanico' || status === 'recebido' ? 'sos-piscar' : '', className)}>
+    <Selo tom={s.tom} className={cn(status === 'procurando_mecanico' || status === 'recebido' ? 'sos-piscar' : '', className)}>
       {s.curto}
     </Selo>
   )
@@ -120,13 +120,13 @@ export function ProgressoChamado({
                 <span
                   className={cn(
                     // Abaixo de 400px seis rótulos não cabem: some e fica a legenda única.
-                    'mt-1.5 hidden truncate px-0.5 text-[10.5px] leading-tight font-semibold min-[400px]:block',
+                    'mt-1.5 hidden truncate px-0.5 text-[12px] leading-tight font-semibold min-[400px]:block',
                     feito ? (escuro ? 'text-white' : 'text-ink') : escuro ? 'text-white/45' : 'text-ink-3',
                   )}
                 >
                   {rotulos[etapa]}
                 </span>
-                <span className={cn('num hidden text-[10px] min-[400px]:block', escuro ? 'text-white/50' : 'text-ink-3')}>{feito ? horaCurta(horas[etapa]) : ''}</span>
+                <span className={cn('num hidden text-[12px] min-[400px]:block', escuro ? 'text-white/50' : 'text-ink-3')}>{feito ? horaCurta(horas[etapa]) : ''}</span>
               </>
             )}
           </li>
@@ -171,11 +171,11 @@ export function LinhaDoTempo({ eventos, className }: { eventos: EventoSOS[]; cla
           />
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
             <p className={cn('text-[13px] font-semibold', e.tipo === 'alerta' ? 'text-warn-ink' : 'text-ink')}>{e.titulo}</p>
-            <time className="num text-[11px] text-ink-3" dateTime={e.ocorrido_em}>
+            <time className="num text-[12.5px] text-ink-3" dateTime={e.ocorrido_em}>
               {new Date(e.ocorrido_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
             </time>
           </div>
-          <p className="text-[11.5px] text-ink-3">
+          <p className="text-[12.5px] text-ink-3">
             {ROTULO_PAPEL[e.autor_papel]}
             {e.autor_nome && e.autor_papel !== 'sistema' ? ` · ${e.autor_nome}` : ''}
           </p>
@@ -253,13 +253,13 @@ export function Conversa({
                 )}
               >
                 {!minha && (
-                  <p className="mb-0.5 text-[11px] font-semibold opacity-75">
+                  <p className="mb-0.5 text-[12.5px] font-semibold opacity-75">
                     {m.autor_nome?.split(' ')[0] ?? ROTULO_PAPEL[m.autor_papel]} · {ROTULO_PAPEL[m.autor_papel]}
                   </p>
                 )}
                 {m.texto}
               </div>
-              <span className="mt-0.5 flex items-center gap-1 px-1 text-[10.5px] text-ink-3">
+              <span className="mt-0.5 flex items-center gap-1 px-1 text-[12px] text-ink-3">
                 {horaCurta(m.created_at)}
                 {minha && (m.lida_em ? <CheckCheck className="size-3 text-cyan" aria-label="Lida" /> : <Check className="size-3" aria-label="Enviada" />)}
               </span>
@@ -391,7 +391,7 @@ export function GaleriaAnexos({
                 ) : (
                   <Film className="size-7 text-accent" />
                 )}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-left text-[10px] font-semibold text-white">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-left text-[12px] font-semibold text-white">
                   {ROTULO_ETAPA[a.etapa]}
                 </span>
               </button>
@@ -714,7 +714,7 @@ export function ItensAtendimento({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-ink">{i.descricao}</span>
-                      <span className="num block text-[11.5px] text-ink-3">
+                      <span className="num block text-[12.5px] text-ink-3">
                         {i.codigo ?? 'sem código'}
                         {i.tipo === 'produto' && textoDisponivel(i.disponivel, i.unidade) && (
                           <span
@@ -757,10 +757,10 @@ export function ItensAtendimento({
                   <span className="truncate text-[14px] font-medium text-ink">{i.descricao}</span>
                   {/* Lançado sozinho na chegada (km × valor) — não foi alguém que digitou. */}
                   {i.origem === 'deslocamento' && (
-                    <span className="shrink-0 rounded bg-cyan-soft px-1.5 py-px text-[10.5px] font-semibold text-cyan-ink ring-1 ring-cyan/25 ring-inset">Deslocamento</span>
+                    <span className="shrink-0 rounded bg-cyan-soft px-1.5 py-px text-[12px] font-semibold text-cyan-ink ring-1 ring-cyan/25 ring-inset">Deslocamento</span>
                   )}
                 </p>
-                <p className="num text-[11.5px] text-ink-3">
+                <p className="num text-[12.5px] text-ink-3">
                   {i.codigo ?? 'sem código'}
                   {mostrarValores ? ` · ${moeda(i.valor_unitario)} ${i.unidade ? '/' + i.unidade : ''}` : ''}
                   {i.os_item_id ? ' · na OS' : ''}
@@ -857,7 +857,7 @@ export function Bloco({ titulo, acao, children, className }: { titulo: string; a
   return (
     <section className={cn('sos-card sos-lift flex flex-col gap-3 rounded-[1.35rem] p-4', className)}>
       <header className="flex items-center justify-between gap-3">
-        <h3 className="font-display text-[12px] font-extrabold tracking-[0.14em] text-ink-3 uppercase">{titulo}</h3>
+        <h3 className="font-display text-[12px] font-extrabold text-ink-3">{titulo}</h3>
         {acao}
       </header>
       {children}

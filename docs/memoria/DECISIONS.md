@@ -5,6 +5,13 @@ decisões registradas; nada aqui é suposição. Mais recente no topo.
 
 | Data | Decisão | Por quê |
 | --- | --- | --- |
+| 21/12/2026 | Kanban e CRM entram **dentro** do Checklist, no mesmo banco e login | pedido do cliente: não quer sistemas à parte |
+| 21/12/2026 | "Isolamento" do atendimento = **cada número é um compartimento** na RLS, não multiempresa | a Tecnoar é a única cliente; o que precisa ficar separado são os números (setor × setor × particular) |
+| 21/12/2026 | Número particular: só o dono lê, nem administrador; a IA nunca responde nele | é a conversa pessoal de alguém; a gestão pode desligar o número, não ler |
+| 21/12/2026 | Cada número novo cria a **própria** instância na Evolution | não mexer nas instâncias do CRM em uso antes da virada |
+| 21/12/2026 | Transferir uma conversa dá acesso **àquela conversa**, não ao número | quem recebe precisa responder sem passar a ver o resto do setor |
+| 21/12/2026 | Visual sóbrio: menu marinho, laranja só na ação principal, sem faixa colorida em cartão, sem caixa-alta espaçada | o cliente rejeitou dois protótipos por parecerem artificiais e aprovou este |
+| 21/12/2026 | `atendimento-webhook` roda sem JWT | quem chama é a Evolution ou a Meta; a prova é o token do endereço e o segredo do número |
 | 31/10/2026 | `.claude/` sai do `.git/info/exclude`: hooks, comandos, `settings.json` e `launch.json` passam a ser versionados | automação fora do Git se perde ao trocar de máquina, e o objetivo da memória é justamente sobreviver a isso. O estado local continua ignorado, mas pelo `.gitignore`, que viaja com o repositório |
 | 31/10/2026 | Comando de hook com **caminho relativo**, não absoluto | caminho absoluto funcionava nesta máquina e quebraria em qualquer outra; agora que o arquivo é versionado, portabilidade vale mais que a garantia local |
 | 31/10/2026 | Pasta da memória chamada `docs/memoria/` | nenhum arquivo do projeto cita ferramenta de assistência |

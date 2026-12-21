@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref, type RefObject } from 'react'
+import { useEffect, useRef, useState, type Ref, type RefObject, useMemo } from 'react'
 import { useMap } from 'react-leaflet'
 import { ArrowUpToLine, MapPin, MapPinOff, Phone, Send, SquareArrowOutUpRight, UserRoundX, Wrench, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -8,8 +8,9 @@ import { Selo } from '@/componentes/ui/Selo'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { SeloStatus } from '@/sos/componentes'
 import { enquadrarMapa, type MarcadorMapa } from '@/sos/Mapa'
-import { distanciaKm, pontoDe, type Ponto } from '@/sos/geo'
+import { distanciaKm, pontoDe, type Ponto, type Rota } from '@/sos/geo'
 import { PRIORIDADES, SITUACOES_MECANICO, formatarDistancia, haQuanto, linkTelefone } from '@/sos/rotulos'
+import { useRotas } from '@/sos/RotaMapa'
 import type { ChamadoListado, MecanicoMapa } from '@/sos/tipos'
 import { AvisosVigia, RelogioChamado } from './CartaoChamado'
 import { Despacho } from './Despacho'
@@ -77,6 +78,29 @@ export function mecanicoEmDeslocamento(c: ChamadoListado, mecanicos: MecanicoMap
   if (!c.mecanico_id || (c.status !== 'aceito' && c.status !== 'a_caminho')) return null
   const m = mecanicos.find((x) => x.usuario_id === c.mecanico_id)
   return m && posicaoRecente(m) ? m : null
+}
+
+export type RotaDoChamado = ReturnType<typeof useRotas>[number]
+
+/** O caminho pelas ruas de cada mecânico que está indo, até o cliente dele. */
+export function useRotasDosChamados(chamados: ChamadoListado[] | undefined, mecanicos: MecanicoMapa[] | undefined): RotaDoChamado[] {
+  return useRotas(
+    useMemo(
+      () =>
+        (chamados ?? []).flatMap((c) => {
+          const para = pontoDe(c)
+          const m = para && mecanicoEmDeslocamento(c, mecanicos ?? [])
+          return m ? [{ id: c.id, de: { lat: m.latitude!, lng: m.longitude! }, para }] : []
+        }),
+      [chamados, mecanicos],
+    ),
+  )
+}
+
+/** A previsão pelas ruas no lugar da de linha reta: um número só em toda a central. */
+export function comPrevisaoDaRota<T extends ChamadoListado>(c: T, rotas: RotaDoChamado[]): T {
+  const rota = rotas.find((r) => r.id === c.id)?.rota
+  return rota?.real ? { ...c, eta_min: rota.duracaoMin } : c
 }
 
 /** O que enquadrar ao focar o chamado: o cliente e, se está a caminho, o mecânico. */
@@ -162,7 +186,8 @@ function faixa(c: ChamadoListado): string {
  * detalhe completo fica a um toque, em "Abrir chamado".
  */
 export function CartaoFocoChamado({
-  chamado: c,
+  chamado,
+  rota,
   mecanicos,
   tempoAceiteSeg,
   aoAbrir,
@@ -172,6 +197,8 @@ export function CartaoFocoChamado({
   className,
 }: {
   chamado: ChamadoListado
+  /** Caminho pelas ruas, quando o mecânico está indo: vale mais que a linha reta. */
+  rota?: Rota
   mecanicos: MecanicoMapa[]
   tempoAceiteSeg: number
   aoAbrir: () => void
@@ -181,11 +208,12 @@ export function CartaoFocoChamado({
   className?: string
 }) {
   const { pode } = usePermissoes()
+  const c = rota?.real ? { ...chamado, eta_min: rota.duracaoMin } : chamado
   const podeDespachar = pode('sos', 'editar') && !!aoDespachar && aguardando(c.status)
   const cliente = pontoDe(c)
   const mecanico = c.mecanico_id ? mecanicos.find((m) => m.usuario_id === c.mecanico_id) : undefined
   const emRota = mecanicoEmDeslocamento(c, mecanicos)
-  const distancia = emRota && cliente ? distanciaKm({ lat: emRota.latitude!, lng: emRota.longitude! }, cliente) : c.distancia_km
+  const distancia = rota?.real ? rota.distanciaKm : emRota && cliente ? distanciaKm({ lat: emRota.latitude!, lng: emRota.longitude! }, cliente) : c.distancia_km
   const tel = linkTelefone(c.telefone_contato)
   const encerrado = c.status === 'concluido' || c.status === 'cancelado'
 
@@ -202,16 +230,16 @@ export function CartaoFocoChamado({
           <IconeOcorrencia tipo={c.tipo_ocorrencia} className="max-sm:hidden" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span className="num truncate text-[11.5px] font-semibold text-ink-3">{c.protocolo}</span>
+              <span className="num truncate text-[12.5px] font-semibold text-ink-3">{c.protocolo}</span>
               {c.prioridade !== 'normal' && !encerrado && (
-                <Selo tom={PRIORIDADES[c.prioridade].tom} className="px-2 py-0 text-[10.5px]">
+                <Selo tom={PRIORIDADES[c.prioridade].tom} className="px-2 py-0 text-[12px]">
                   {PRIORIDADES[c.prioridade].rotulo}
                 </Selo>
               )}
             </p>
             <p className="truncate text-[15px] leading-snug font-semibold text-ink">{c.cliente_nome}</p>
             <p className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-2">
-              <Placa placa={c.placa} className="text-[10.5px] leading-[16px]" />
+              <Placa placa={c.placa} className="text-[12px] leading-[16px]" />
               <span className="truncate">{[c.veiculo, c.ocorrencia_rotulo].filter(Boolean).join(' · ')}</span>
             </p>
           </div>
@@ -317,7 +345,7 @@ export function BotaoVerNaLista({ rotulo, onClick, className }: { rotulo: string
       type="button"
       onClick={onClick}
       className={cn(
-        'entrada-suave flex h-11 items-center gap-1.5 rounded-full border border-black/10 bg-white pr-4 pl-3 font-display text-[11px] font-bold tracking-[0.06em] text-[#081830] uppercase shadow-[0_6px_20px_rgb(8_24_48_/_0.22)] transition-transform active:scale-95 xl:hidden',
+        'entrada-suave flex h-11 items-center gap-1.5 rounded-full border border-black/10 bg-white pr-4 pl-3 font-display text-[12.5px] font-medium text-[#081830] shadow-[0_6px_20px_rgb(8_24_48_/_0.22)] transition-transform active:scale-95 xl:hidden',
         className,
       )}
     >

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { ArrowDown, Check, ChevronRight, Compass, Copy, Download, Share, SquarePlus, X } from 'lucide-react'
+import { Check, ChevronRight, Compass, Copy, Download, Share, SquarePlus } from 'lucide-react'
 import { Botao } from '@/componentes/ui/Botao'
 import { Modal } from '@/componentes/ui/Sobreposicoes'
 
@@ -324,11 +324,6 @@ function IconeDoApp({ className = 'size-14' }: { className?: string }) {
   )
 }
 
-/** Fio da marca no topo do convite: laranja e ciano da Tecnoar. */
-function FioDaMarca() {
-  return <span aria-hidden className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-[linear-gradient(90deg,#FF6A00,#FF8A1F_45%,#00AFEF)]" />
-}
-
 /* ── Convite ───────────────────────────────────────────────────────────── */
 
 export function ConviteInstalacao() {
@@ -379,28 +374,10 @@ export function ConviteInstalacao() {
   )
 }
 
-/** Cartão flutuante: acima da barra de ações da OS e do indicador de início. */
-const CARTAO =
-  'entrada-suave fixed inset-x-3 z-[60] mx-auto max-w-md overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-e3 lg:hidden'
-const POSICAO = { bottom: 'calc(max(var(--barra-acoes, 0px), env(safe-area-inset-bottom)) + 0.75rem)' }
-
-function BotaoFechar({ aoClicar }: { aoClicar: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={aoClicar}
-      aria-label="Agora não"
-      className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-surface-2 hover:text-ink"
-    >
-      <X aria-hidden className="size-4" />
-    </button>
-  )
-}
-
 function ConviteAndroid({ aoInstalar, aoDispensar }: { aoInstalar: () => void; aoDispensar: () => void }) {
   return (
-    <div role="dialog" aria-label="Instalar aplicativo" className={`${CARTAO} flex items-center gap-3 p-3.5`} style={POSICAO}>
-      <FioDaMarca />
+    <Modal aberto aoFechar={aoDispensar} titulo="Instalar aplicativo" largura="sm">
+      <div className="flex flex-wrap items-center gap-3">
       <IconeDoApp />
       <div className="min-w-0 flex-1">
         <p className="font-display text-[15px] leading-tight font-bold text-ink">{marca.nome}</p>
@@ -409,21 +386,17 @@ function ConviteAndroid({ aoInstalar, aoDispensar }: { aoInstalar: () => void; a
       <Botao tamanho="sm" variante="primario" iconeInicio={<Download aria-hidden />} onClick={aoInstalar}>
         Instalar
       </Botao>
-      <BotaoFechar aoClicar={aoDispensar} />
-    </div>
+      </div>
+    </Modal>
   )
 }
 
 function ConviteIPhone({ aoDispensar }: { aoDispensar: () => void }) {
   const cenario = cenarioAtual()
   const passos = PASSOS[cenario].slice(0, 3)
-  /* Só onde a barra do Safari fica embaixo dá para apontar o botão certo. */
-  const noIPhone = /iPhone|iPod/.test(navigator.userAgent)
-  const seta = !noIPhone ? null : cenario === 'safari-novo' ? 'direita' : cenario === 'safari' ? 'centro' : null
 
   return (
-    <div role="dialog" aria-label="Como instalar o aplicativo" className={`${CARTAO} p-4`} style={POSICAO}>
-      <FioDaMarca />
+    <Modal aberto aoFechar={aoDispensar} titulo="Como instalar o aplicativo" largura="sm">
       <div className="flex items-start gap-3">
         <IconeDoApp />
         <div className="min-w-0 flex-1">
@@ -436,7 +409,7 @@ function ConviteIPhone({ aoDispensar }: { aoDispensar: () => void }) {
               : 'Ícone na tela de início e abre em tela cheia.'}
           </p>
         </div>
-        <BotaoFechar aoClicar={aoDispensar} />
+
       </div>
 
       <ol className="mt-3.5 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-x-1">
@@ -446,11 +419,11 @@ function ConviteIPhone({ aoDispensar }: { aoDispensar: () => void }) {
             <li className="flex min-w-0 flex-col items-center gap-1.5 text-center">
               <span className="relative">
                 <BotaoDoIPhone glifo={p.glifo} />
-                <span className="absolute -top-1.5 -left-1.5 flex size-[18px] items-center justify-center rounded-full bg-accent font-display text-[10px] font-bold text-on-accent ring-2 ring-surface">
+                <span className="absolute -top-1.5 -left-1.5 flex size-[18px] items-center justify-center rounded-full bg-accent font-display text-[12px] font-bold text-on-accent ring-2 ring-surface">
                   {i + 1}
                 </span>
               </span>
-              <span className="text-[11.5px] leading-tight font-medium text-balance text-ink-2">{p.curto}</span>
+              <span className="text-[12.5px] leading-tight font-medium text-balance text-ink-2">{p.curto}</span>
             </li>
           </Fragment>
         ))}
@@ -464,19 +437,7 @@ function ConviteIPhone({ aoDispensar }: { aoDispensar: () => void }) {
         Não encontrou? Ver passo a passo com detalhes
       </button>
 
-      {/* Aponta para o botão do Safari, que fica logo abaixo da tela. */}
-      {seta && (
-        <span
-          aria-hidden
-          className={
-            'absolute top-full flex size-5 items-center justify-center text-accent ' +
-            (seta === 'direita' ? 'right-[2.1rem]' : 'left-1/2 -ml-2.5')
-          }
-        >
-          <ArrowDown className="size-5 animate-bounce stroke-[2.5] motion-reduce:animate-none" />
-        </span>
-      )}
-    </div>
+    </Modal>
   )
 }
 
@@ -541,7 +502,7 @@ function GuiaInstalacaoIOS({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
               )}
             </p>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[12px] text-ink">
+              <code className="min-w-0 flex-1 truncate rounded-md border border-line bg-surface px-2.5 py-2 num text-[12px] text-ink">
                 {endereco}
               </code>
               <Botao tamanho="sm" iconeInicio={<Copy aria-hidden />} onClick={() => void copiarEndereco()}>
@@ -562,7 +523,7 @@ function GuiaInstalacaoIOS({ aberto, aoFechar }: { aberto: boolean; aoFechar: ()
                 )}
                 <span className="relative">
                   <BotaoDoIPhone glifo={p.glifo} />
-                  <span className="absolute -top-1.5 -left-1.5 flex size-[18px] items-center justify-center rounded-full bg-accent font-display text-[10px] font-bold text-on-accent ring-2 ring-surface">
+                  <span className="absolute -top-1.5 -left-1.5 flex size-[18px] items-center justify-center rounded-full bg-accent font-display text-[12px] font-bold text-on-accent ring-2 ring-surface">
                     {i + 1}
                   </span>
                 </span>

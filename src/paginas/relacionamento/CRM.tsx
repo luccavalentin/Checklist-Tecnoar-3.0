@@ -49,10 +49,10 @@ function ClienteRow({
     ? 'neutro'
     : d >= f3 ? 'critico' : d >= f2 ? 'atencao' : d >= f1 ? 'destaque' : 'ok'
 
-  const badgeClasse = tomInat === 'critico' ? 'bg-red-500'
-    : tomInat === 'atencao' ? 'bg-amber-500'
+  const badgeClasse = tomInat === 'critico' ? 'bg-crit'
+    : tomInat === 'atencao' ? 'bg-warn'
     : tomInat === 'destaque' ? 'bg-accent'
-    : tomInat === 'ok' ? 'bg-emerald-500'
+    : tomInat === 'ok' ? 'bg-ok'
     : 'bg-ink-3'
 
   return (
@@ -64,16 +64,12 @@ function ClienteRow({
       <div className={cn(
         'h-2.5 w-2.5 shrink-0 rounded-full',
         badgeClasse,
-        tomInat !== 'neutro' && tomInat !== 'ok' && 'shadow-lg',
-        tomInat === 'critico' && 'shadow-red-500/30',
-        tomInat === 'atencao' && 'shadow-amber-500/30',
-        tomInat === 'destaque' && 'shadow-accent/30',
       )} />
 
       {/* Cliente */}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-[14px] font-medium text-ink sm:text-[13.5px]">{cliente.nome_razao}</p>
-        <p className="truncate text-[12px] text-ink-3 sm:text-[11.5px]">
+        <p className="truncate text-[12px] text-ink-3 sm:text-[12.5px]">
           {[cliente.documento ? mascaraDocumento(cliente.documento) : null, [cliente.municipio, cliente.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ') || '—'}
         </p>
       </div>
@@ -81,13 +77,13 @@ function ClienteRow({
       {/* Mobile: Informações compactas */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:hidden">
         <span className="num text-[12px] text-ink-2">{cliente.celular || cliente.telefone || '—'}</span>
-        <span className="text-[11px] text-ink-3">{numeroBR(cliente.total_os, 0)} OS · {moeda(Number(cliente.valor_os) + Number(cliente.valor_vendas))}</span>
+        <span className="text-[12.5px] text-ink-3">{numeroBR(cliente.total_os, 0)} OS · {moeda(Number(cliente.valor_os) + Number(cliente.valor_vendas))}</span>
         {cliente.ultimo_atendimento === null ? (
           <Selo tom="neutro">Nunca</Selo>
         ) : (
           <div className="flex items-center gap-1.5">
             <span className="text-[12px] text-ink">{fmtData(cliente.ultimo_atendimento)}</span>
-            <Selo tom={tomInat} ponto>{d}d</Selo>
+            <Selo tom={tomInat}>{d}d</Selo>
           </div>
         )}
       </div>
@@ -95,13 +91,13 @@ function ClienteRow({
       {/* Contato - Tablet+ */}
       <div className="hidden w-32 flex-shrink-0 flex-col gap-0.5 lg:flex xl:w-36">
         <span className="num truncate text-[12.5px] text-ink-2">{cliente.celular || cliente.telefone || '—'}</span>
-        <span className="truncate text-[11px] text-ink-3">{cliente.email || ''}</span>
+        <span className="truncate text-[12.5px] text-ink-3">{cliente.email || ''}</span>
       </div>
 
       {/* Histórico - Tablet+ */}
       <div className="hidden w-24 flex-shrink-0 flex-col gap-0.5 md:flex lg:w-28">
         <span className="num text-[12px] text-ink-2 lg:text-[12.5px]">{numeroBR(cliente.total_os, 0)} OS · {numeroBR(cliente.total_vendas, 0)} vendas</span>
-        <span className="text-[11px] text-ink-3">{moeda(Number(cliente.valor_os) + Number(cliente.valor_vendas))}</span>
+        <span className="text-[12.5px] text-ink-3">{moeda(Number(cliente.valor_os) + Number(cliente.valor_vendas))}</span>
       </div>
 
       {/* Atendimento - Tablet+ */}
@@ -111,16 +107,16 @@ function ClienteRow({
         ) : (
           <div className="flex flex-col gap-1">
             <span className="text-[12.5px] text-ink">{fmtData(cliente.ultimo_atendimento)}</span>
-            <Selo tom={tomInat} ponto>{d}d</Selo>
+            <Selo tom={tomInat}>{d}d</Selo>
           </div>
         )}
       </div>
 
       {/* Follow-ups */}
       {cliente.follow_ups_abertos > 0 && (
-        <div className="flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5">
-          <Bell className="size-3 text-amber-500" />
-          <span className="text-[10px] font-medium text-amber-500">{cliente.follow_ups_abertos}</span>
+        <div className="flex items-center gap-1 px-1">
+          <Bell aria-hidden className="size-3.5 text-warn-ink" />
+          <span className="text-[12px] font-medium text-warn-ink">{cliente.follow_ups_abertos}</span>
         </div>
       )}
 
@@ -219,11 +215,7 @@ export function CRM() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Relacionamento</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">CRM</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">CRM</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -240,15 +232,7 @@ export function CRM() {
     <div className="flex flex-col gap-4 sm:gap-5">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 sm:h-11 sm:w-11">
-            <Users className="size-5 text-accent" />
-          </div>
-          <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Relacionamento</p>
-            <h1 className="font-display text-lg font-bold text-ink sm:text-xl">CRM</h1>
-          </div>
-        </div>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">CRM</h1>
         {podeConfigurar && (
           <Botao variante="neutro" tamanho="sm" className="gap-1.5 self-start sm:self-auto" onClick={() => setConfigurando(true)}>
             <Settings2 className="size-3.5" />
@@ -298,13 +282,11 @@ export function CRM() {
 
       {/* Follow-ups warning */}
       {ind && (ind.follow_ups_atrasados > 0 || ind.follow_ups_abertos > 0) && (
-        <div className="flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10">
-            <Bell className="size-4 text-amber-500" />
-          </div>
+        <div className="flex items-center gap-3 rounded-lg border border-warn/35 bg-warn-soft px-4 py-3">
+          <Bell aria-hidden className="size-4 shrink-0 text-warn-ink" />
           <div className="flex-1">
-            <p className="text-[13px] font-medium text-amber-400">{ind.follow_ups_abertos} follow-up(s) em aberto</p>
-            {ind.follow_ups_atrasados > 0 && <p className="text-[11px] text-amber-500/80">{ind.follow_ups_atrasados} vencido(s)</p>}
+            <p className="text-[13px] font-medium text-ink">{ind.follow_ups_abertos} follow-up(s) em aberto</p>
+            {ind.follow_ups_atrasados > 0 && <p className="text-[12.5px] text-warn-ink">{ind.follow_ups_atrasados} vencido(s)</p>}
           </div>
         </div>
       )}
@@ -356,16 +338,16 @@ export function CRM() {
         <div className="hidden items-center gap-4 border-b border-line bg-surface-2 px-4 py-3 sm:flex">
           <div className="h-2.5 w-2.5" /> {/* Espaçador do indicador */}
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Cliente</span>
+            <span className="text-[12px] font-medium text-ink-3">Cliente</span>
           </div>
           <div className="hidden w-32 lg:block xl:w-36">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Contato</span>
+            <span className="text-[12px] font-medium text-ink-3">Contato</span>
           </div>
           <div className="hidden w-24 lg:w-28 md:block">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Histórico</span>
+            <span className="text-[12px] font-medium text-ink-3">Histórico</span>
           </div>
           <div className="hidden w-36 md:block">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Último atendimento</span>
+            <span className="text-[12px] font-medium text-ink-3">Último atendimento</span>
           </div>
         </div>
 
@@ -377,7 +359,7 @@ export function CRM() {
         )}
 
         {/* Vazia */}
-        {lista.estado === 'ok' && lista.linhas.length === 0 && (
+        {lista.estado === 'vazio' && (
           <div className="flex flex-col items-center gap-3 py-16">
             <Users className="size-10 text-ink-3" />
             <p className="text-[13px] text-ink-3">{ctrl.busca ? 'Nenhum resultado encontrado' : 'Nenhum cliente'}</p>

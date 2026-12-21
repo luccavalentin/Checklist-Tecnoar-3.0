@@ -203,7 +203,7 @@ function ListaOrdensServico({
       largura: '160px',
       celula: (o) =>
         o.status ? (
-          <Selo tom={TOM_COR_STATUS[o.status.cor ?? 'neutro'] ?? 'neutro'} ponto>
+          <Selo tom={TOM_COR_STATUS[o.status.cor ?? 'neutro'] ?? 'neutro'}>
             {o.status.nome}
           </Selo>
         ) : (
@@ -350,15 +350,11 @@ function Cabecalho({ total, acao }: { total: number | null; acao?: React.ReactNo
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-0.5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Ordens de Serviço</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Ordens de Serviço</h1>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {total !== null && (
-          <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+          <span className="num mr-1 text-sm text-ink-3">
             {total.toLocaleString('pt-BR')} registros
           </span>
         )}

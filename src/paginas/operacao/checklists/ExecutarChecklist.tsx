@@ -386,9 +386,9 @@ export function ExecutarChecklist({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {concluido ? (
-              <Selo tom="ok" ponto>Concluído em {dataHora(c.concluido_em)}</Selo>
+              <Selo tom="ok">Concluído em {dataHora(c.concluido_em)}</Selo>
             ) : (
-              <Selo tom="info" ponto>Em andamento</Selo>
+              <Selo tom="info">Em andamento</Selo>
             )}
             <Botao
               tamanho="sm"
@@ -430,7 +430,7 @@ export function ExecutarChecklist({
           <CabecalhoPainel
             titulo={secao}
             acao={
-              <span className="num text-[11.5px] text-ink-3">
+              <span className="num text-[12.5px] text-ink-3">
                 {itens.filter((i) => i.resposta !== null).length}/{itens.length}
               </span>
             }
@@ -445,7 +445,7 @@ export function ExecutarChecklist({
                 <li key={item.id} className="flex flex-col gap-3 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-1 items-start gap-2">
-                      <span className="num mt-0.5 w-6 shrink-0 text-[11px] text-ink-3">
+                      <span className="num mt-0.5 w-6 shrink-0 text-[12.5px] text-ink-3">
                         {String(item.ordem).padStart(2, '0')}
                       </span>
                       <div className="flex min-w-0 flex-col gap-0.5">
@@ -549,7 +549,7 @@ export function ExecutarChecklist({
       ))}
 
       {!bloqueado && (
-        <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4 shadow-e2">
+        <div className="sticky bottom-14 lg:bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4 shadow-e2">
           <span className="text-[13px] text-ink-2">
             {pendentesObrigatorios > 0
               ? `${pendentesObrigatorios} item(ns) obrigatório(s) ainda sem resposta.`

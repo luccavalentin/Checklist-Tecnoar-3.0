@@ -88,7 +88,7 @@ export function ExcecoesUsuario({ usuarioId, perfilNome }: { usuarioId: string; 
                 definir.mutate({ recurso: recurso.chave, acao, valor: e.target.value as Excecao })
               }
               className={
-                'w-full cursor-pointer rounded border bg-inset px-1 py-1 text-[11px] ' +
+                'w-full cursor-pointer rounded border bg-inset px-1 py-1 text-[12.5px] ' +
                 (atual === 'permitir'
                   ? 'border-ok/50 text-ok-ink'
                   : atual === 'bloquear'

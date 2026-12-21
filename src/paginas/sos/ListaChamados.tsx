@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Polyline } from 'react-leaflet'
-import { Download, Filter, LayoutGrid, List, Map as IconeMapa, MapPinOff, Maximize, RotateCw, Search, SearchX, X } from 'lucide-react'
+import { Download, Filter, LayoutGrid, List, Map as IconeMapa, MapPinOff, RotateCw, Search, SearchX, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
@@ -9,7 +8,8 @@ import { Esqueleto, EstadoVazio } from '@/componentes/ui/Estados'
 import { Tabela, type Coluna } from '@/componentes/ui/Tabela'
 import { useToast } from '@/componentes/ui/Toast'
 import { sosListarChamados } from '@/sos/api'
-import { BotaoMapa, CapturaMapa, MapaSOS, enquadrarMapa, focarMapa, type MapaLeaflet, type MarcadorMapa } from '@/sos/Mapa'
+import { CapturaMapa, ControlesMapa, MapaSOS, enquadrarMapa, focarMapa, type MapaLeaflet, type MarcadorMapa } from '@/sos/Mapa'
+import { RotaCalculada } from '@/sos/RotaMapa'
 import { SeloStatus } from '@/sos/componentes'
 import { CHAVES_SOS } from '@/sos/tempoReal'
 import { OCORRENCIAS, ORDEM_OCORRENCIAS, STATUS_SOS, dataHoraCurta, formatarDuracao } from '@/sos/rotulos'
@@ -24,6 +24,8 @@ import {
   mecanicoEmDeslocamento,
   pontosDoFoco,
   rolarAteVisivel,
+  comPrevisaoDaRota,
+  useRotasDosChamados,
   rolarDentroDaLista,
   telaEmpilhada,
   useAltura,
@@ -205,7 +207,7 @@ export function ListaChamados({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="aresta flex flex-col rounded-lg border border-line bg-surface shadow-e1">
+      <div className="aresta flex flex-col rounded-lg border border-line bg-surface">
         <div className="flex flex-wrap items-center gap-2 p-2.5">
           <div className="min-w-0 flex-[1_1_16rem]">
             <Entrada
@@ -253,7 +255,7 @@ export function ListaChamados({
                   title={r}
                   onClick={() => setVisao(v)}
                   className={cn(
-                    'flex h-[38px] min-w-11 items-center justify-center gap-1.5 rounded-[5px] px-2.5 font-display lg:h-[32px] lg:min-w-0 text-[11.5px] font-semibold transition-colors [&_svg]:size-4',
+                    'flex h-[38px] min-w-11 items-center justify-center gap-1.5 rounded-[5px] px-2.5 font-display lg:h-[32px] lg:min-w-0 text-[12.5px] font-semibold transition-colors [&_svg]:size-4',
                     visao === v ? 'bg-surface-2 text-ink shadow-e1' : 'text-ink-3 hover:text-ink-2',
                   )}
                 >
@@ -420,7 +422,7 @@ function TabelaChamados({ lista, tempoAceiteSeg, aoAbrirChamado }: { lista: Cham
       celula: (c) => (
         <span className="flex flex-col">
           <span className="num text-[12.5px] font-semibold text-ink">{c.protocolo}</span>
-          <span className="num text-[11px] text-ink-3">{dataHoraCurta(c.recebido_em)}</span>
+          <span className="num text-[12.5px] text-ink-3">{dataHoraCurta(c.recebido_em)}</span>
         </span>
       ),
     },
@@ -433,7 +435,7 @@ function TabelaChamados({ lista, tempoAceiteSeg, aoAbrirChamado }: { lista: Cham
           <IconeOcorrencia tipo={c.tipo_ocorrencia} tamanho="sm" />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-ink">{c.cliente_nome}</span>
-            <span className="truncate text-[11.5px] text-ink-3">{c.ocorrencia_rotulo}</span>
+            <span className="truncate text-[12.5px] text-ink-3">{c.ocorrencia_rotulo}</span>
           </span>
         </span>
       ),
@@ -478,7 +480,7 @@ function TabelaChamados({ lista, tempoAceiteSeg, aoAbrirChamado }: { lista: Cham
     <>
       {/* Abaixo do desktop a tabela viraria uma ficha longa por chamado; aqui
           cada chamado é uma linha densa, que se lê de relance e cabe no dedo. */}
-      <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-e1 lg:hidden">
+      <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface lg:hidden">
         {lista.map((c) => (
           <li key={c.id}>
             <button
@@ -493,8 +495,8 @@ function TabelaChamados({ lista, tempoAceiteSeg, aoAbrirChamado }: { lista: Cham
                   <RelogioChamado chamado={c} tempoAceiteSeg={tempoAceiteSeg} className="shrink-0" />
                 </span>
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="num min-w-0 truncate text-[11px] text-ink-3">{c.protocolo}</span>
-                  {c.placa && <Placa placa={c.placa} className="text-[10.5px] leading-[16px]" />}
+                  <span className="num min-w-0 truncate text-[12.5px] text-ink-3">{c.protocolo}</span>
+                  {c.placa && <Placa placa={c.placa} className="text-[12px] leading-[16px]" />}
                   <span className="ml-auto shrink-0">
                     <SeloStatus status={c.status} />
                   </span>
@@ -571,6 +573,10 @@ function MapaChamados({
     return mk ? [...marcadores, mk] : marcadores
   }, [marcadores, emRota])
 
+  // Todas dão a previsão da lista ao lado; só a do chamado em foco é desenhada.
+  const rotas = useRotasDosChamados(lista, mecs)
+  const rotaEmFoco = rotas.find((r) => r.id === idSel)
+
   function selecionarNaLista(id: string) {
     if (selecao?.id === id) {
       aoAbrirChamado(id)
@@ -591,7 +597,7 @@ function MapaChamados({
     const quadro = requestAnimationFrame(() =>
       focarMapa(mapa.current, alvo, {
         zoom: 15,
-        margemTopo: (topo.current?.offsetHeight ?? 0) + 12,
+        margemTopo: (topo.current?.offsetHeight ?? 0) + 44,
         margemInferior: (cartao.current?.offsetHeight ?? 0) + 12,
       }),
     )
@@ -615,27 +621,19 @@ function MapaChamados({
       <div
         ref={areaMapa}
         className={cn(
-          'relative isolate h-[clamp(360px,64dvh,640px)] min-w-0 overflow-hidden rounded-lg border border-line bg-[#0b1526] shadow-e2 xl:h-[calc(100dvh-19rem)] xl:min-h-[480px]',
+          'relative isolate h-[clamp(360px,64dvh,640px)] min-w-0 overflow-hidden rounded-lg border border-line bg-[#f5f4f1] xl:h-[calc(100dvh-19rem)] xl:min-h-[480px]',
           MARGEM_ROLAGEM,
         )}
       >
-        <MapaSOS marcadores={noMapa} enquadrar={false} tema="escuro" className="size-full [&_.leaflet-container]:!bg-[#0b1526]">
+        <MapaSOS marcadores={noMapa} enquadrar={false} className="size-full">
           <CapturaMapa destino={mapa} />
           <EnquadramentoAutomatico marcadores={marcadores} pausado={!!idSel} />
-          {emRota && selecionado && (
-            <Polyline
-              positions={[
-                [emRota.latitude!, emRota.longitude!],
-                [selecionado.latitude!, selecionado.longitude!],
-              ]}
-              pathOptions={{ color: '#00a8e8', weight: 3.5, opacity: 1, dashArray: '6 9', lineCap: 'round' }}
-            />
-          )}
+          {rotaEmFoco && <RotaCalculada key={rotaEmFoco.id} rota={rotaEmFoco.rota} />}
         </MapaSOS>
 
         <div ref={topo} className="pointer-events-none absolute inset-x-3 top-3 z-[600] flex flex-col items-start gap-2">
           {semLocal > 0 && (
-            <span className="rounded-full border border-white/10 bg-[#081830]/85 px-3 py-1.5 text-[11.5px] text-white/85 backdrop-blur-md">
+            <span className="mapa-cartao rounded-[10px] px-3 py-2 text-[12.5px] text-[#3c4654]">
               {semLocal} chamado{semLocal > 1 ? 's' : ''} sem localização — {semLocal > 1 ? 'estão' : 'está'} só na lista
             </span>
           )}
@@ -646,9 +644,7 @@ function MapaChamados({
           className="absolute right-3 bottom-8 z-[600] transition-[bottom] duration-200 max-sm:bottom-[calc(var(--sobe,0px)+0.75rem)]"
           style={{ '--sobe': alturaCartao ? `${alturaCartao + 12}px` : '1.25rem' } as CSSProperties}
         >
-          <BotaoMapa rotulo="Enquadrar todos" onClick={() => enquadrarMapa(mapa.current, marcadores.map((m) => m.ponto))}>
-            <Maximize />
-          </BotaoMapa>
+          <ControlesMapa mapa={mapa} aoEnquadrar={() => enquadrarMapa(mapa.current, marcadores.map((m) => m.ponto))} />
         </div>
 
         {selecionado && (
@@ -656,6 +652,7 @@ function MapaChamados({
             <CartaoFocoChamado
               key={selecionado.id}
               chamado={selecionado}
+              rota={rotaEmFoco?.rota}
               mecanicos={mecs}
               tempoAceiteSeg={tempoAceiteSeg}
               aoAbrir={() => aoAbrirChamado(selecionado.id)}
@@ -669,11 +666,11 @@ function MapaChamados({
       <div
         ref={areaLista}
         className={cn(
-          'flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-e1 xl:h-[calc(100dvh-19rem)] xl:min-h-[480px]',
+          'flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface xl:h-[calc(100dvh-19rem)] xl:min-h-[480px]',
           MARGEM_ROLAGEM,
         )}
       >
-        <p className="shrink-0 border-b border-line bg-surface-2/50 px-3.5 py-2 text-[11.5px] text-ink-3">
+        <p className="shrink-0 border-b border-line bg-surface-2/50 px-3.5 py-2 text-[12.5px] text-ink-3">
           Toque para ver no mapa · toque de novo para abrir o chamado
         </p>
         <ul ref={rolagemLista} className="min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain">
@@ -695,12 +692,12 @@ function MapaChamados({
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex min-w-0 items-center justify-between gap-2">
                       <span className="truncate text-[13.5px] font-semibold text-ink">{c.cliente_nome}</span>
-                      <RelogioChamado chamado={c} tempoAceiteSeg={tempoAceiteSeg} className="shrink-0" />
+                      <RelogioChamado chamado={comPrevisaoDaRota(c, rotas)} tempoAceiteSeg={tempoAceiteSeg} className="shrink-0" />
                     </span>
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className={cn('num min-w-0 truncate text-[11px]', sel ? 'text-cyan-ink' : 'text-ink-3')}>{c.protocolo}</span>
+                      <span className={cn('num min-w-0 truncate text-[12.5px]', sel ? 'text-cyan-ink' : 'text-ink-3')}>{c.protocolo}</span>
                       {c.latitude == null && (
-                        <span className="flex shrink-0 items-center gap-1 text-[11px] text-warn-ink">
+                        <span className="flex shrink-0 items-center gap-1 text-[12.5px] text-warn-ink">
                           <MapPinOff aria-hidden className="size-3" /> sem localização
                         </span>
                       )}

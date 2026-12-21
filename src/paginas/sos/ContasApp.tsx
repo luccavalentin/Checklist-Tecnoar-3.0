@@ -49,7 +49,7 @@ export function ContasApp({ podeEditar }: { podeEditar: boolean }) {
       celula: (a) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-ink">{a.nome}</span>
-          <span className="num truncate text-[11.5px] text-ink-3">{[a.telefone ? mascaraTelefone(a.telefone) : null, a.email].filter(Boolean).join(' · ') || 'Sem contato'}</span>
+          <span className="num truncate text-[12.5px] text-ink-3">{[a.telefone ? mascaraTelefone(a.telefone) : null, a.email].filter(Boolean).join(' · ') || 'Sem contato'}</span>
         </span>
       ),
     },
@@ -61,7 +61,7 @@ export function ContasApp({ podeEditar }: { podeEditar: boolean }) {
         a.cliente_nome ? (
           <span className="block truncate text-[13px] text-ink-2">{a.cliente_nome}</span>
         ) : (
-          <Selo tom="atencao" ponto>
+          <Selo tom="atencao">
             Sem vínculo
           </Selo>
         ),
@@ -223,7 +223,7 @@ function ModalVincular({ conta, aoFechar }: { conta: ContaApp | null; aoFechar: 
                     <UserRound aria-hidden className="size-4 shrink-0 text-ink-3" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-ink">{c.nome}</span>
-                      <span className="num block truncate text-[11.5px] text-ink-3">{[c.documento, c.celular].filter(Boolean).join(' · ')}</span>
+                      <span className="num block truncate text-[12.5px] text-ink-3">{[c.documento, c.celular].filter(Boolean).join(' · ')}</span>
                     </span>
                     {c.cliente_id === conta?.cliente_id && <Selo tom="info">Atual</Selo>}
                   </button>

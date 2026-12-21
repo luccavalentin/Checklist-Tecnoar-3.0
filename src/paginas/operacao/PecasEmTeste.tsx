@@ -17,6 +17,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
@@ -48,43 +49,6 @@ const STATUS_PECA = [
 ] as const
 
 const MAPA_STATUS = Object.fromEntries(STATUS_PECA.map((s) => [s.valor, s]))
-
-/**
- * Indicador do topo. Mesmo formato usado em Produtos: número grande, rótulo
- * pequeno e um ícone tonal. Sem número ainda mostra travessão, nunca zero.
- */
-function Kpi({
-  rotulo,
-  valor,
-  subrotulo,
-  cor,
-  icone,
-}: {
-  rotulo: string
-  valor: number | undefined
-  subrotulo?: string
-  cor: string
-  icone: React.ReactNode
-}) {
-  return (
-    <div className="aresta flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-ink-3">{rotulo}</span>
-        <span className="num text-[22px] font-bold tracking-tight text-ink">
-          {valor === undefined ? '—' : valor.toLocaleString('pt-BR')}
-        </span>
-        {subrotulo && <span className="truncate text-[9px] text-ink-3">{subrotulo}</span>}
-      </div>
-      <div
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line/60"
-        style={{ backgroundColor: `${cor}14`, color: cor }}
-      >
-        {icone}
-      </div>
-    </div>
-  )
-}
 
 /**
  * Situação do prazo de uma peça.
@@ -258,11 +222,7 @@ export function PecasEmTeste() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Peças em Teste</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Peças em Teste</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -331,7 +291,7 @@ export function PecasEmTeste() {
       celula: (p) => (
         <div className="flex min-w-0 flex-col">
           <span className="num font-semibold text-ink">{p.protocolo}</span>
-          <span className="num text-[11px] text-ink-3">{fmtData(p.entrada_em)}</span>
+          <span className="num text-[12.5px] text-ink-3">{fmtData(p.entrada_em)}</span>
         </div>
       ),
     },
@@ -388,7 +348,7 @@ export function PecasEmTeste() {
             ))}
           </Selecao>
         ) : (
-          <Selo tom={info.tom} ponto>{info.rotulo}</Selo>
+          <Selo tom={info.tom}>{info.rotulo}</Selo>
         )
       },
     },
@@ -398,7 +358,7 @@ export function PecasEmTeste() {
       largura: '110px',
       celula: (p) => {
         const s = situacaoSla(p)
-        return <Selo tom={s.tom} ponto={s.tom !== 'neutro'}>{s.rotulo}</Selo>
+        return <Selo tom={s.tom}>{s.rotulo}</Selo>
       },
     },
     {
@@ -429,15 +389,11 @@ export function PecasEmTeste() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-          </div>
-          <h1 className="font-display text-xl font-bold text-ink">Peças em Teste</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Peças em Teste</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
-            <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+            <span className="num mr-1 text-sm text-ink-3">
               {lista.total.toLocaleString('pt-BR')} registros
             </span>
           )}
@@ -449,12 +405,12 @@ export function PecasEmTeste() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Kpi rotulo="Em teste" valor={stats?.emTeste} subrotulo="no laboratório" cor="var(--c-cyan)" icone={<FlaskConical className="size-4" />} />
-        <Kpi rotulo="Aguardando" valor={stats?.aguardando} subrotulo="peça ou cliente" cor="var(--c-warn)" icone={<Clock className="size-4" />} />
-        <Kpi rotulo="Concluídas" valor={stats?.concluidas} subrotulo="reparadas ou entregues" cor="var(--c-ok)" icone={<CheckCircle2 className="size-4" />} />
-        <Kpi rotulo="Prazo vencido" valor={stats?.vencidas} subrotulo="fora do SLA" cor="var(--c-crit)" icone={<Timer className="size-4" />} />
-      </div>
+      <GradeMetricas colunas={4}>
+        <Metrica rotulo="Em teste" valor={stats?.emTeste} glosa="no laboratório" />
+        <Metrica rotulo="Aguardando" valor={stats?.aguardando} glosa="peça ou cliente" />
+        <Metrica rotulo="Concluídas" valor={stats?.concluidas} glosa="reparadas ou entregues" />
+        <Metrica rotulo="Prazo vencido" valor={stats?.vencidas} glosa="fora do SLA" />
+      </GradeMetricas>
 
       {sla.data && (sla.data.atencao > 0 || sla.data.vencido > 0) && (
         <Aviso tom={sla.data.vencido > 0 ? 'critico' : 'atencao'} titulo="Prazos do laboratório">

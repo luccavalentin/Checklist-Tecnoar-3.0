@@ -174,7 +174,7 @@ export function CatalogoSOS() {
                         style={{ width: `${Math.min(100, Math.max(4, (Number(i.valor_total) / max) * 100))}%` }}
                       />
                     </div>
-                    <span className="num text-[11px] text-ink-3">
+                    <span className="num text-[12.5px] text-ink-3">
                       {Number(i.quantidade).toLocaleString('pt-BR')} un. · {i.chamados} {i.chamados === 1 ? 'chamado' : 'chamados'}
                     </span>
                   </li>
@@ -206,7 +206,7 @@ function LinhaCatalogo({ item, uso }: { item: ItemCatalogo; uso?: { quantidade: 
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] text-ink">{item.descricao}</p>
-        <p className="num flex flex-wrap gap-x-2 text-[11.5px] text-ink-3">
+        <p className="num flex flex-wrap gap-x-2 text-[12.5px] text-ink-3">
           <span>{item.codigo ?? 'sem código'}</span>
           {estoque && (
             <span

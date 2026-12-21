@@ -153,7 +153,7 @@ export function FormularioVeiculoRapido({
                 {...p}
                 mono
                 autoFocus
-                className="text-[15px] font-semibold tracking-wide uppercase"
+                className="text-[15px] font-medium"
                 value={form.watch('placa')}
                 onChange={(e) => form.setValue('placa', mascaraPlaca(e.target.value), { shouldDirty: true })}
                 placeholder="AAA-0A00"

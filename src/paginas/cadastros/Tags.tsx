@@ -249,7 +249,7 @@ export function Tags() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Cadastros" titulo="Tags" />
+        <CabecalhoPagina titulo="Tags" />
         <EstadoSemPermissao />
       </div>
     )
@@ -258,7 +258,6 @@ export function Tags() {
   return (
     <div className="flex flex-col gap-4">
       <CabecalhoPagina
-        sobretitulo="Cadastros"
         titulo="Tags"
         meta={
           <span className="text-[12px] text-ink-3">
@@ -296,7 +295,8 @@ export function Tags() {
           {busca && (
             <button
               onClick={() => setBusca('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink"
+              aria-label="Limpar busca"
+              className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center text-ink-3 hover:text-ink"
             >
               <X className="size-4" />
             </button>
@@ -308,9 +308,9 @@ export function Tags() {
           <button
             onClick={() => setFiltroEntidade('todas')}
             className={cn(
-              'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors',
+              'flex items-center gap-1.5 min-h-8 rounded-md px-3 py-1.5 text-[12.5px] max-lg:min-h-10 font-medium transition-colors',
               filtroEntidade === 'todas'
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-on-accent'
                 : 'text-ink-3 hover:bg-surface',
             )}
           >
@@ -321,9 +321,9 @@ export function Tags() {
               key={entidade}
               onClick={() => setFiltroEntidade(entidade)}
               className={cn(
-                'flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors',
+                'flex items-center gap-1 min-h-8 rounded-md px-2 py-1.5 text-[12.5px] max-lg:min-h-10 font-medium transition-colors',
                 filtroEntidade === entidade
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-on-accent'
                   : 'text-ink-3 hover:bg-surface',
               )}
               title={ICONES_ENTIDADE[entidade].label}
@@ -344,8 +344,8 @@ export function Tags() {
           ] as const).map(({ key, label, count }) => (
             <div key={key} className="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1">
               {ICONES_ENTIDADE[key]?.icon}
-              <span className="text-[11px] text-ink-3">{label}:</span>
-              <span className="num text-[11px] font-semibold text-ink">{count}</span>
+              <span className="text-[12.5px] text-ink-3">{label}:</span>
+              <span className="num text-[12.5px] font-semibold text-ink">{count}</span>
             </div>
           ))}
         </div>
@@ -378,7 +378,7 @@ export function Tags() {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium text-ink">{tag.nome}</p>
-                  <p className="truncate text-[11px] text-ink-3">
+                  <p className="truncate text-[12.5px] text-ink-3">
                     {tag.descricao ? `${tag.descricao} · ` : ''}
                     {total === 0 ? 'sem uso' : total === 1 ? '1 registro' : `${total} registros`}
                   </p>
@@ -464,7 +464,7 @@ export function Tags() {
             )}
           </Campo>
           <div className="rounded-lg border border-line bg-surface-2 p-3">
-            <p className="mb-2 text-[11px] font-medium text-ink-3">Preview</p>
+            <p className="mb-2 text-[12.5px] font-medium text-ink-3">Preview</p>
             <div className="flex items-center gap-2">
               <div
                 className="size-3 rounded-full"

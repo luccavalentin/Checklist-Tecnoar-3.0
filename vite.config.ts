@@ -11,7 +11,7 @@ export default defineConfig({
   // O mapa do SOS (tela carregada sob demanda) entra no cache de dependências
   // já na partida: descoberto só ao abrir a central, o Vite recarregava a
   // página. O app SOS usa outro cache (ver `cacheDir` em vite.app.config.ts).
-  optimizeDeps: { include: ['leaflet', 'react-leaflet'] },
+  optimizeDeps: { include: ['leaflet', 'react-leaflet', 'maplibre-gl', '@maplibre/maplibre-gl-leaflet'] },
   plugins: [
     react(),
     tailwindcss(),
@@ -48,7 +48,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Gerador de PDF (~1,8 MB): baixa no primeiro laudo/relatório, não na instalação.
-        globIgnores: ['**/*.map', '**/pdfmake-*.js', '**/vfs_fonts-*.js'],
+        globIgnores: ['**/*.map', '**/pdfmake-*.js', '**/vfs_fonts-*.js', '**/*maplibre-gl*'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         // Nunca servir resposta de API a partir de cache: dado operacional
@@ -70,6 +70,22 @@ export default defineConfig({
             urlPattern: ({ url }) => /\/assets\/(pdfmake|vfs_fonts)-/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'gerador-pdf', expiration: { maxEntries: 4 } },
+          },
+          {
+            // O desenho do mapa (~1 MB) baixa quando o primeiro mapa abre e fica guardado.
+            urlPattern: ({ url }) => /\/assets\/[^/]*maplibre-gl/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'motor-do-mapa', expiration: { maxEntries: 6 } },
+          },
+          {
+            // Ruas já vistas: quem conhece a região continua vendo sem sinal.
+            urlPattern: ({ url }) => url.hostname === 'tiles.openfreemap.org',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'sos-mapa',
+              expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
           },
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',

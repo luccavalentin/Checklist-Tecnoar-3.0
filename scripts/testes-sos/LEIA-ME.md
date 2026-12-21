@@ -21,6 +21,34 @@ Rode sempre que mudar uma migração do SOS. Pega o que a leitura não pega: tip
 de coluna errado, enum sem conversão, função que quebra só em tempo de
 execução.
 
+## Critérios da especificação cobertos
+
+`docs/produtos-sos/SOS-CLIENTE.md`, seção 12. Cada um tem etapa com o nome do
+critério na saída:
+
+| ID | O que o teste prova |
+| --- | --- |
+| A01 | 79,9 km dentro · 80,0 km dentro · 80,1 km fora, e o candidato exatamente no limite não é perdido pela caixa de pré-filtro |
+| A02 | Chamado em andamento mantém a versão da política; chamado novo nasce na versão nova |
+| A05 | Todos recusam → a central assume, sem repetir a busca nem ampliar área sozinha |
+| A07 | Dois chamados disputam a última peça: um reserva, o outro vê pendência |
+| A08 | Remover item e cancelar chamado liberam o compromisso na hora |
+| A09 | A reserva que vira item de OS continua a mesma, mesmo se o estoque mudou; gerar a OS duas vezes não duplica |
+| A11 | Aprovação da versão 1 deixa de autorizar quando o escopo muda; só a nova aprovação libera |
+| A13 | Push fora do ar não desfaz a mudança de status |
+
+### O que estes testes NÃO provam
+
+**Concorrência de verdade.** O PGlite tem uma conexão só: não dá para rodar
+duas transações ao mesmo tempo e ver uma esperar a outra. O teste de A07
+confere o resultado em série e verifica, por leitura do corpo das funções, que
+a trava `for update` na linha do produto existe no caminho de decisão. A
+disputa real continua pendente de ensaio no banco de verdade.
+
+**Aparelho físico.** GPS em segundo plano, tela bloqueada, economia de bateria
+e entrega de push só se verificam em celular (critério A13 na parte do
+aparelho).
+
 `COLUNAS_TEXTO=referencia_id,entidade_id node scripts/testes-sos/teste-sos.mjs`
 repete tudo com essas colunas como `text` (como estão no banco real).
 

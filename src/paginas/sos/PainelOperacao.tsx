@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Polyline } from 'react-leaflet'
-import { Clock3, Maximize, Phone, Plus, Radar, Siren, Star, X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Circle } from 'react-leaflet'
+import { Clock3, MapPinOff, Phone, Plus, Siren, Star, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Botao } from '@/componentes/ui/Botao'
 import { Esqueleto } from '@/componentes/ui/Estados'
-import { BotaoMapa, CapturaMapa, MapaSOS, enquadrarMapa, focarMapa, type MapaLeaflet, type MarcadorMapa } from '@/sos/Mapa'
+import { sosListarBases } from '@/sos/api'
+import { CapturaMapa, ControlesMapa, MapaSOS, enquadrarMapa, focarMapa, type MapaLeaflet, type MarcadorMapa } from '@/sos/Mapa'
+import { PinoBase, RotaCalculada } from '@/sos/RotaMapa'
 import { SITUACOES_MECANICO, STATUS_AGUARDANDO, STATUS_EM_CAMPO, formatarDuracao, haQuanto, linkTelefone } from '@/sos/rotulos'
 import type { ChamadoListado, IndicadoresSOS, MecanicoMapa, SituacaoMecanico, StatusSOS } from '@/sos/tipos'
 import { CartaoChamado } from './CartaoChamado'
@@ -15,6 +18,9 @@ import {
   ModalDespacho,
   pontosDoFoco,
   rolarAteVisivel,
+  comPrevisaoDaRota,
+  useRotasDosChamados,
+  type RotaDoChamado,
   rolarDentroDaLista,
   telaEmpilhada,
   useAltura,
@@ -46,7 +52,7 @@ interface Selecao {
 const MARGEM_ROLAGEM = 'scroll-mt-[calc(4.75rem+env(safe-area-inset-top))]'
 
 /**
- * Torre de controle da central: números do momento no topo, mapa escuro com
+ * Torre de controle da central: números do momento no topo, mapa claro com
  * tudo o que está acontecendo e a fila ao lado, com quem espera sempre em
  * cima. Tocar num chamado da fila leva o mapa até ele; tocar de novo (ou em
  * "Abrir") abre o painel completo.
@@ -80,7 +86,10 @@ export function PainelOperacao({
   const areaMapa = useRef<HTMLDivElement>(null)
   const areaFila = useRef<HTMLDivElement>(null)
 
-  const lista = useMemo(() => chamados.data ?? [], [chamados.data])
+  const rotas = useRotasDosChamados(chamados.data, mecanicos.data)
+  // A previsão da fila é a mesma da etiqueta no mapa: a da rota pelas ruas,
+  // não a de linha reta que o banco estima.
+  const lista = useMemo(() => (chamados.data ?? []).map((c) => comPrevisaoDaRota(c, rotas)), [chamados.data, rotas])
   const selecionado = selecao ? (lista.find((c) => c.id === selecao.id) ?? null) : null
 
   // Chamado que saiu da fila (concluído, cancelado) fecha o cartão sozinho.
@@ -133,6 +142,7 @@ export function PainelOperacao({
           <MapaOperacao
             chamados={lista}
             mecanicos={mecanicos.data ?? []}
+            rotas={rotas}
             realce={realce}
             selecao={selecao}
             selecionado={selecionado}
@@ -148,6 +158,7 @@ export function PainelOperacao({
         <div ref={areaFila} className={cn('order-1 min-w-0 xl:order-none', MARGEM_ROLAGEM)}>
           <FilaChamados
             consulta={chamados}
+            lista={lista}
             tempoAceiteSeg={tempoAceiteSeg}
             selecao={selecao}
             aoPassar={setRealce}
@@ -166,87 +177,53 @@ export function PainelOperacao({
 
 /* ── indicadores ────────────────────────────────────────────────────────── */
 
-type TomKpi = 'crit' | 'warn' | 'accent' | 'cyan' | 'ok' | 'neutro'
+type TomKpi = 'crit' | 'warn' | 'neutro'
 
-const FAIXA_KPI: Record<TomKpi, string> = {
-  crit: 'bg-crit',
-  warn: 'bg-warn',
-  accent: 'bg-accent',
-  cyan: 'bg-cyan',
-  ok: 'bg-ok',
-  neutro: 'bg-ink-3',
-}
-const NUMERO_KPI: Record<TomKpi, string> = {
-  crit: 'text-crit-ink',
-  warn: 'text-warn-ink',
-  accent: 'text-accent-ink',
-  cyan: 'text-cyan-ink',
-  ok: 'text-ok-ink',
-  neutro: 'text-ink',
-}
+const NUMERO_KPI: Record<TomKpi, string> = { crit: 'text-crit-ink', warn: 'text-warn-ink', neutro: 'text-ink' }
 
 /**
- * Indicador compacto. No celular vira uma pastilha de número (quatro por
- * linha, número em cima e nome embaixo, sem a glosa): os oito números cabem
- * em duas linhas e a fila aparece já na primeira tela, sem rolar.
+ * Uma célula da faixa de indicadores. No celular cabem quatro por linha, sem a
+ * glosa: os oito números ocupam duas linhas e a fila já aparece na primeira tela.
  */
 function Kpi({
   rotulo,
   valor,
   glosa,
-  tom,
+  tom = 'neutro',
   alerta,
   carregando,
   onClick,
-  pastilha,
+  compacto,
 }: {
   rotulo: string
   valor: ReactNode
   glosa?: ReactNode
-  tom: TomKpi
+  tom?: TomKpi
   alerta?: boolean
   carregando?: boolean
   onClick?: () => void
-  /** Vira pastilha (número + nome) abaixo de `sm`. */
-  pastilha?: boolean
+  /** Sem a glosa e com corpo menor abaixo de `sm`. */
+  compacto?: boolean
 }) {
   const Elemento = onClick ? 'button' : 'div'
   return (
     <Elemento
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={cn(
-        'aresta relative flex min-h-[78px] min-w-0 flex-col justify-between gap-1 overflow-hidden rounded-lg border bg-surface px-3 pt-3 pb-2.5 text-left shadow-e1',
-        pastilha && 'max-sm:min-h-[62px] max-sm:justify-start max-sm:gap-1 max-sm:px-2 max-sm:pt-2.5 max-sm:pb-2',
-        alerta ? 'border-crit/45' : 'border-line',
-        onClick && 'cursor-pointer transition-[border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong',
+        'flex min-w-0 flex-col gap-0.5 px-4 py-3 text-left shadow-[1px_0_0_var(--c-line),0_1px_0_var(--c-line)]',
+        compacto && 'max-sm:px-2.5 max-sm:py-2',
+        onClick && 'cursor-pointer transition-colors hover:bg-surface-2',
       )}
     >
-      <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px]', FAIXA_KPI[tom], alerta && 'sos-piscar')} />
-      <span
-        className={cn(
-          'lbl truncate',
-          pastilha &&
-            'max-sm:order-2 max-sm:line-clamp-2 max-sm:text-[10.5px] max-sm:leading-tight max-sm:font-medium max-sm:tracking-normal max-sm:break-words max-sm:whitespace-normal max-sm:normal-case max-sm:hyphens-auto max-sm:text-ink-2',
-        )}
-      >
-        {rotulo}
-      </span>
+      <span className={cn('truncate text-[13px] text-ink-2', compacto && 'max-sm:text-[12px]')}>{rotulo}</span>
       {carregando ? (
-        <Esqueleto className={cn('h-7', pastilha && 'max-sm:order-1 max-sm:h-5')} largura="2.5rem" />
+        <Esqueleto className="my-1 h-6" largura="2.5rem" />
       ) : (
-        <span
-          className={cn(
-            'num truncate text-[24px] leading-none font-semibold sm:text-[26px]',
-            pastilha && 'max-sm:order-1 max-sm:text-[21px]',
-            alerta ? NUMERO_KPI[tom] : 'text-ink',
-          )}
-        >
+        <span className={cn('num truncate font-display text-[23px] leading-tight font-semibold', compacto && 'max-sm:text-[20px]', alerta ? NUMERO_KPI[tom] : 'text-ink')}>
           {valor}
         </span>
       )}
-      {/* `sm:line-clamp-2` e não `line-clamp-2`: há uma regra `.line-clamp-2` fora
-          de camada no CSS global que venceria o `max-sm:hidden`. */}
-      {glosa && <span className={cn('text-[11px] leading-snug text-ink-3', pastilha ? 'max-sm:hidden sm:line-clamp-2' : 'line-clamp-2')}>{glosa}</span>}
+      {glosa && <span className={cn('truncate text-[12.5px] text-ink-3', compacto && 'max-sm:hidden')}>{glosa}</span>}
     </Elemento>
   )
 }
@@ -269,8 +246,8 @@ function KpisAgora({
 
   return (
     <section aria-label="Chamados agora">
-      <div className="grid grid-cols-4 gap-1.5 sm:gap-2 xl:grid-cols-8">
-        <Kpi pastilha
+      <div className="grid grid-cols-4 overflow-hidden rounded-lg border border-line bg-surface xl:grid-cols-8">
+        <Kpi compacto
           rotulo="Aguardando"
           tom="crit"
           valor={ind?.aguardando ?? 0}
@@ -279,7 +256,7 @@ function KpisAgora({
           carregando={carregando}
           onClick={() => aoVerChamados(STATUS_AGUARDANDO)}
         />
-        <Kpi pastilha
+        <Kpi compacto
           rotulo="Sem mecânico"
           tom="warn"
           valor={ind?.aguardando_mecanico ?? 0}
@@ -288,35 +265,31 @@ function KpisAgora({
           carregando={carregando}
           onClick={() => aoVerChamados(STATUS_AGUARDANDO)}
         />
-        <Kpi pastilha
+        <Kpi compacto
           rotulo="A caminho"
-          tom="accent"
           valor={(ind?.a_caminho ?? 0) + (ind?.aceitos ?? 0)}
           glosa="deslocando"
           carregando={carregando}
           onClick={() => aoVerChamados(['aceito', 'a_caminho'])}
         />
-        <Kpi pastilha rotulo="No local" tom="cyan" valor={ind?.no_local ?? 0} glosa="mecânico chegou" carregando={carregando} onClick={() => aoVerChamados(['no_local'])} />
-        <Kpi pastilha
+        <Kpi compacto rotulo="No local" valor={ind?.no_local ?? 0} glosa="mecânico chegou" carregando={carregando} onClick={() => aoVerChamados(['no_local'])} />
+        <Kpi compacto
           rotulo="Em serviço"
-          tom="cyan"
           valor={ind?.em_servico ?? 0}
           glosa="serviços iniciados"
           carregando={carregando}
           onClick={() => aoVerChamados(['servico_iniciado'])}
         />
-        <Kpi pastilha
+        <Kpi compacto
           rotulo="Finalizados"
-          tom="ok"
           valor={ind?.finalizados_periodo ?? 0}
           glosa="encerrados hoje"
           carregando={carregando}
           onClick={() => aoVerChamados(['servico_finalizado', 'concluido'])}
         />
-        <Kpi pastilha rotulo="Abertos" tom="neutro" valor={ind?.abertos_periodo ?? 0} glosa="pedidos hoje" carregando={carregando} onClick={() => aoVerChamados([])} />
-        <Kpi pastilha
+        <Kpi compacto rotulo="Abertos" valor={ind?.abertos_periodo ?? 0} glosa="pedidos hoje" carregando={carregando} onClick={() => aoVerChamados([])} />
+        <Kpi compacto
           rotulo="Cancelados"
-          tom="neutro"
           valor={ind?.cancelados_periodo ?? 0}
           glosa="hoje"
           carregando={carregando}
@@ -333,13 +306,12 @@ function KpisTempos({ ind, carregando }: { ind: IndicadoresSOS | undefined; carr
       {/* Lado a lado só no monitor largo: em 1024 px os quatro tempos ficavam
           com 40 px cada e o rótulo virava "AC…". */}
       <div className="grid min-w-0 grid-cols-1 gap-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Kpi rotulo="Aceite" tom="neutro" valor={duracaoOuTraco(ind?.tempo_medio_aceite_seg)} glosa="tempo médio hoje" carregando={carregando} />
-          <Kpi rotulo="Chegada" tom="neutro" valor={duracaoOuTraco(ind?.tempo_medio_deslocamento_seg)} glosa="deslocamento médio" carregando={carregando} />
-          <Kpi rotulo="Serviço" tom="neutro" valor={duracaoOuTraco(ind?.tempo_medio_servico_seg)} glosa="atendimento médio" carregando={carregando} />
+        <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-4">
+          <Kpi rotulo="Aceite" valor={duracaoOuTraco(ind?.tempo_medio_aceite_seg)} glosa="tempo médio hoje" carregando={carregando} />
+          <Kpi rotulo="Chegada" valor={duracaoOuTraco(ind?.tempo_medio_deslocamento_seg)} glosa="deslocamento médio" carregando={carregando} />
+          <Kpi rotulo="Serviço" valor={duracaoOuTraco(ind?.tempo_medio_servico_seg)} glosa="atendimento médio" carregando={carregando} />
           <Kpi
             rotulo="Avaliação"
-            tom="ok"
             valor={
               ind?.nota_media != null ? (
                 <span className="inline-flex items-center gap-1">
@@ -368,10 +340,10 @@ function MecanicosPorSituacao({ ind, carregando }: { ind: IndicadoresSOS | undef
   const total = ORDEM_SITUACOES.reduce((s, k) => s + (Number(contagem[k]) || 0), 0)
 
   return (
-    <div className="aresta flex min-w-0 flex-col justify-between gap-2.5 rounded-lg border border-line bg-surface px-3.5 pt-3 pb-3 shadow-e1">
+    <div className="aresta flex min-w-0 flex-col justify-between gap-2.5 rounded-lg border border-line bg-surface px-3.5 pt-3 pb-3">
       <div className="flex items-baseline justify-between gap-2">
         <span className="lbl">Mecânicos</span>
-        <span className="num text-[11.5px] text-ink-3">{carregando ? '…' : `${total} no SOS`}</span>
+        <span className="num text-[12.5px] text-ink-3">{carregando ? '…' : `${total} no SOS`}</span>
       </div>
       <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden>
         {total > 0 &&
@@ -385,7 +357,7 @@ function MecanicosPorSituacao({ ind, carregando }: { ind: IndicadoresSOS | undef
         {ORDEM_SITUACOES.map((k) => (
           <li key={k} className="flex min-w-0 items-center gap-1.5">
             <span aria-hidden className={cn('size-2 shrink-0 rounded-full', SITUACOES_MECANICO[k].ponto)} />
-            <span className="truncate text-[11.5px] text-ink-2">{SITUACOES_MECANICO[k].rotulo}</span>
+            <span className="truncate text-[12.5px] text-ink-2">{SITUACOES_MECANICO[k].rotulo}</span>
             <span className="num ml-auto text-[12px] font-semibold text-ink">{carregando ? '·' : contagem[k] ?? 0}</span>
           </li>
         ))}
@@ -399,6 +371,7 @@ function MecanicosPorSituacao({ ind, carregando }: { ind: IndicadoresSOS | undef
 function MapaOperacao({
   chamados,
   mecanicos,
+  rotas,
   realce,
   selecao,
   selecionado,
@@ -411,6 +384,7 @@ function MapaOperacao({
 }: {
   chamados: ChamadoListado[]
   mecanicos: MecanicoMapa[]
+  rotas: RotaDoChamado[]
   realce: string | null
   selecao: Selecao | null
   selecionado: ChamadoListado | null
@@ -467,16 +441,30 @@ function MapaOperacao({
 
   const pontos = useMemo(() => marcadores.map((m) => m.ponto), [marcadores])
 
-  // Linha tracejada do mecânico até o cliente enquanto ele se desloca.
-  const trajetos = useMemo(() => {
-    const porId = new Map(mecsVisiveis.map((m) => [m.usuario_id, m]))
-    return emMapa.flatMap((c) => {
-      if (!c.mecanico_id || (c.status !== 'aceito' && c.status !== 'a_caminho')) return []
-      const m = porId.get(c.mecanico_id)
-      if (!m || m.latitude == null || m.longitude == null) return []
-      return [{ id: c.id, de: [m.latitude, m.longitude] as [number, number], para: [c.latitude!, c.longitude!] as [number, number] }]
-    })
-  }, [emMapa, mecsVisiveis])
+  // A em foco por último: fica por cima das outras.
+  const rotasEmOrdem = [...rotas].sort((a, b) => Number(a.id === idSel) - Number(b.id === idSel))
+
+  // Sem nada acontecendo, o mapa mostra a região que a oficina cobre.
+  const bases = useQuery({ queryKey: ['sos', 'bases'], staleTime: 5 * 60_000, queryFn: sosListarBases })
+  const daCasa = useMemo(
+    () => (bases.data ?? []).filter((b) => b.ativo && b.prestador_tipo === 'proprio' && b.latitude != null && b.longitude != null),
+    [bases.data],
+  )
+  const verRegiao = useCallback(() => {
+    const b = daCasa.find((x) => x.principal) ?? daCasa[0]
+    if (!b) return
+    // Um grau de latitude tem ~111 km: a caixa do raio cabe inteira na tela.
+    const dLat = Number(b.raio_cobertura_km) / 111
+    const dLng = dLat / Math.cos((b.latitude! * Math.PI) / 180)
+    enquadrarMapa(mapa.current, [
+      { lat: b.latitude! - dLat, lng: b.longitude! - dLng },
+      { lat: b.latitude! + dLat, lng: b.longitude! + dLng },
+    ])
+  }, [daCasa])
+  const vazio = marcadores.length === 0
+  useEffect(() => {
+    if (vazio) verRegiao()
+  }, [vazio, verRegiao])
 
   const mecanicoSel = mecSel ? (mecanicos.find((m) => m.usuario_id === mecSel) ?? null) : null
   const chamadoDoMecanico = mecanicoSel?.chamado_atual_id ? chamados.find((c) => c.id === mecanicoSel.chamado_atual_id) : undefined
@@ -493,7 +481,7 @@ function MapaOperacao({
       focarMapa(mapa.current, alvo, {
         zoom: 15,
         // Legenda + o "Ver na fila" logo abaixo dela (0 quando escondido no monitor).
-        margemTopo: (legenda.current?.offsetHeight ?? 0) + 12 + (voltarFila.current?.offsetHeight ? voltarFila.current.offsetHeight + 8 : 0),
+        margemTopo: (legenda.current?.offsetHeight ?? 0) + 44 + (voltarFila.current?.offsetHeight ? voltarFila.current.offsetHeight + 8 : 0),
         margemInferior: (sobreposicao.current?.offsetHeight ?? 0) + 12,
       }),
     )
@@ -523,39 +511,34 @@ function MapaOperacao({
   return (
     <section
       aria-label="Mapa operacional"
-      className="relative isolate h-[clamp(360px,64dvh,640px)] overflow-hidden rounded-lg border border-line bg-[#0b1526] shadow-e2 xl:h-[calc(100dvh-23.5rem)] xl:min-h-[400px]"
+      className="relative isolate h-[clamp(360px,64dvh,640px)] overflow-hidden rounded-lg border border-line bg-[#f5f4f1] xl:h-[calc(100dvh-23.5rem)] xl:min-h-[400px]"
     >
-      <MapaSOS marcadores={marcadores} enquadrar={false} tema="escuro" className="size-full [&_.leaflet-container]:!bg-[#0b1526]">
+      <MapaSOS marcadores={marcadores} enquadrar={false} className="size-full">
         <CapturaMapa destino={mapa} />
         <EnquadramentoAutomatico marcadores={marcadores} pausado={!!idSel} />
-        {trajetos.map((t) => {
-          const foco = idSel === t.id
-          return (
-            <Polyline
-              key={t.id}
-              positions={[t.de, t.para]}
-              pathOptions={{
-                color: '#00a8e8',
-                weight: foco ? 3.5 : 2.5,
-                opacity: idSel && !foco ? 0.35 : foco ? 1 : 0.85,
-                dashArray: '6 9',
-                lineCap: 'round',
-              }}
-            />
-          )
-        })}
+        {daCasa.map((b) => (
+          <Circle
+            key={b.id}
+            center={[b.latitude!, b.longitude!]}
+            radius={Number(b.raio_cobertura_km) * 1000}
+            interactive={false}
+            pathOptions={{ color: '#0d1c33', weight: 1.25, opacity: 0.35, dashArray: '4 6', fillColor: '#0d1c33', fillOpacity: 0.03 }}
+          />
+        ))}
+        {daCasa.map((b) => (
+          <PinoBase key={b.id} ponto={{ lat: b.latitude!, lng: b.longitude! }} nome={b.nome} />
+        ))}
+        {rotasEmOrdem.map((r) => (
+          <RotaCalculada key={r.id} rota={r.rota} apagada={!!idSel && idSel !== r.id} />
+        ))}
       </MapaSOS>
 
       {/* Legenda com contagem: o mapa diz quantos antes de o olho procurar. */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-[600] flex items-start justify-between gap-2">
         <div
           ref={legenda}
-          className="pointer-events-auto flex max-w-full items-center gap-3 overflow-x-auto rounded-lg border border-white/10 bg-[#081830]/85 px-3 py-2 text-white shadow-e2 backdrop-blur-md [scrollbar-width:none]"
+          className="mapa-cartao pointer-events-auto flex max-w-full items-center gap-4 overflow-x-auto rounded-[10px] px-3.5 py-2.5 [scrollbar-width:none]"
         >
-          <span className="flex shrink-0 items-center gap-1.5">
-            <Radar aria-hidden className="size-3.5 text-[#ff6a00]" />
-            <span className="font-display text-[10px] font-semibold tracking-[0.16em] uppercase">Ao vivo</span>
-          </span>
           <Legenda cor="bg-[#e5383b]" rotulo="Aguardando" n={contagem.aguardando} piscar={contagem.aguardando > 0} />
           <Legenda cor="bg-[#ff6a00]" rotulo="Em campo" n={contagem.campo} />
           <Legenda cor="bg-[#16a34a]" rotulo="Livres" n={contagem.livres} redondo />
@@ -564,22 +547,21 @@ function MapaOperacao({
         </div>
       </div>
 
-      {/* No celular o cartão ocupa a largura do mapa: o botão sobe junto para
-          não ficar escondido atrás dele. */}
+      {/* No celular o cartão ocupa a largura do mapa: os controles sobem junto
+          para não ficar escondidos atrás dele. */}
       <div
-        className="absolute right-3 bottom-8 z-[600] flex flex-col gap-2 transition-[bottom] duration-200 max-sm:bottom-[calc(var(--sobe,0px)+0.75rem)]"
+        className="absolute right-3 bottom-8 z-[600] transition-[bottom] duration-200 max-sm:bottom-[calc(var(--sobe,0px)+0.75rem)]"
         style={{ '--sobe': alturaSobreposicao ? `${alturaSobreposicao + 12}px` : '1.25rem' } as CSSProperties}
       >
-        <BotaoMapa rotulo="Enquadrar tudo" onClick={() => enquadrarMapa(mapa.current, pontos)}>
-          <Maximize />
-        </BotaoMapa>
+        <ControlesMapa mapa={mapa} aoEnquadrar={() => (vazio ? verRegiao() : enquadrarMapa(mapa.current, pontos))} />
       </div>
 
-      {marcadores.length === 0 && !selecionado && (
-        <div className="pointer-events-none absolute inset-0 z-[550] flex items-center justify-center p-6">
-          <div className="max-w-xs rounded-xl border border-white/10 bg-[#081830]/80 px-5 py-4 text-center text-white backdrop-blur-md">
-            <p className="font-display text-[14px] font-semibold">Nada no mapa agora</p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-white/70">
+      {vazio && !selecionado && (
+        <div className="mapa-cartao absolute bottom-3 left-3 z-[600] flex max-w-[min(21rem,calc(100%-5rem))] items-start gap-3 rounded-[10px] px-3.5 py-3">
+          <MapPinOff aria-hidden className="mt-0.5 size-[18px] shrink-0 text-[#7a8596]" />
+          <div>
+            <p className="text-[13.5px] font-semibold text-[#1f2937]">Nenhum socorro no mapa agora</p>
+            <p className="mt-0.5 text-[12.5px] leading-snug text-[#5b6470]">
               Chamados com localização e mecânicos com o app aberto nas últimas 2 horas aparecem aqui.
             </p>
           </div>
@@ -598,6 +580,7 @@ function MapaOperacao({
             <CartaoFocoChamado
               key={selecionado.id}
               chamado={selecionado}
+              rota={rotas.find((r) => r.id === selecionado.id)?.rota}
               mecanicos={mecanicos}
               tempoAceiteSeg={tempoAceiteSeg}
               aoAbrir={() => aoAbrirChamado(selecionado.id)}
@@ -614,7 +597,7 @@ function MapaOperacao({
                     {SITUACOES_MECANICO[mecanicoSel.situacao].rotulo}
                     {mecanicoSel.posicao_em ? ` · posição ${haQuanto(mecanicoSel.posicao_em)}` : ''}
                   </p>
-                  {mecanicoSel.especialidades && <p className="truncate text-[11.5px] text-ink-3">{mecanicoSel.especialidades}</p>}
+                  {mecanicoSel.especialidades && <p className="truncate text-[12.5px] text-ink-3">{mecanicoSel.especialidades}</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {chamadoDoMecanico && (
                       <Botao
@@ -630,7 +613,7 @@ function MapaOperacao({
                     {linkTelefone(mecanicoSel.telefone) && (
                       <a
                         href={linkTelefone(mecanicoSel.telefone)!}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-3 font-display text-[11px] font-bold tracking-[0.06em] text-ink-2 uppercase hover:bg-surface-2 max-sm:h-11"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-3 font-display text-[12.5px] font-medium text-ink-2 hover:bg-surface-2 max-sm:h-11"
                       >
                         <Phone aria-hidden className="size-3.5" /> Ligar
                       </a>
@@ -656,10 +639,10 @@ function MapaOperacao({
 
 function Legenda({ cor, rotulo, n, redondo, piscar }: { cor: string; rotulo: string; n: number; redondo?: boolean; piscar?: boolean }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 text-[11.5px] whitespace-nowrap">
-      <span aria-hidden className={cn('size-2.5 ring-2 ring-white/80', redondo ? 'rounded-full' : 'rounded-[3px]', cor, piscar && 'sos-piscar')} />
-      <span className="text-white/75">{rotulo}</span>
-      <span className="num font-semibold">{n}</span>
+    <span className={cn('flex shrink-0 items-center gap-1.5 text-[12.5px] whitespace-nowrap', !n && 'opacity-60')}>
+      <span aria-hidden className={cn('size-2.5', redondo ? 'rounded-full' : 'rounded-[3px]', cor, piscar && 'sos-piscar')} />
+      <span className="text-[#5b6470]">{rotulo}</span>
+      <span className="num font-semibold text-[#1f2937]">{n}</span>
     </span>
   )
 }
@@ -668,6 +651,7 @@ function Legenda({ cor, rotulo, n, redondo, piscar }: { cor: string; rotulo: str
 
 function FilaChamados({
   consulta,
+  lista,
   tempoAceiteSeg,
   selecao,
   aoPassar,
@@ -677,6 +661,7 @@ function FilaChamados({
   aoNovoChamado,
 }: {
   consulta: ReturnType<typeof useChamadosAtivos>
+  lista: ChamadoListado[]
   tempoAceiteSeg: number
   selecao: Selecao | null
   aoPassar: (id: string | null) => void
@@ -685,7 +670,6 @@ function FilaChamados({
   podeCriar: boolean
   aoNovoChamado: () => void
 }) {
-  const lista = consulta.data ?? []
   // Na espera, o mais antigo primeiro (é quem está há mais tempo sem socorro);
   // emergência fura a fila.
   const esperando = lista
@@ -721,13 +705,13 @@ function FilaChamados({
   return (
     <section
       aria-label="Fila de chamados"
-      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-e1 xl:h-[calc(100dvh-23.5rem)] xl:min-h-[400px]"
+      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface xl:h-[calc(100dvh-23.5rem)] xl:min-h-[400px]"
     >
       <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <Siren aria-hidden className={cn('size-4 shrink-0', esperando.length ? 'sos-piscar text-crit' : 'text-ink-3')} />
           <h2 className="truncate font-display text-[14px] font-semibold text-ink">Fila de atendimento</h2>
-          <span className="num rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2">{lista.length - finalizados.length}</span>
+          <span className="num rounded-full bg-surface-2 px-2 py-0.5 text-[12.5px] text-ink-2">{lista.length - finalizados.length}</span>
         </div>
         {/* No celular o "Abrir SOS" grande do topo da página está logo acima. */}
         {podeCriar && (
@@ -738,7 +722,7 @@ function FilaChamados({
       </header>
 
       {lista.length > 0 && (
-        <p className="shrink-0 border-b border-line bg-surface-2/50 px-4 py-1.5 text-[11.5px] text-ink-3">
+        <p className="shrink-0 border-b border-line bg-surface-2/50 px-4 py-1.5 text-[12.5px] text-ink-3">
           Toque para ver no mapa · toque de novo ou em <span className="font-semibold text-ink-2">Abrir</span> para o painel completo
         </p>
       )}
@@ -797,7 +781,7 @@ function FilaChamados({
                 <span className="font-semibold text-ink">{finalizados.length}</span> finalizado{finalizados.length > 1 ? 's' : ''} aguardando avaliação do
                 cliente
               </span>
-              <span className="shrink-0 text-[11.5px] text-ink-3">{verFinalizados ? 'Ocultar' : 'Ver'}</span>
+              <span className="shrink-0 text-[12.5px] text-ink-3">{verFinalizados ? 'Ocultar' : 'Ver'}</span>
             </button>
             {verFinalizados && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">{finalizados.map((c) => cartao(c, true))}</div>}
           </div>
@@ -813,7 +797,7 @@ function GrupoFila({ titulo, quantidade, tom, children }: { titulo: string; quan
       <div className="flex items-center gap-2 px-0.5">
         <span aria-hidden className={cn('h-[3px] w-3.5 rounded-full', tom === 'crit' ? 'bg-crit' : 'bg-cyan')} />
         <span className="lbl">{titulo}</span>
-        <span className={cn('num text-[11px] font-semibold', tom === 'crit' ? 'text-crit-ink' : 'text-cyan-ink')}>{quantidade}</span>
+        <span className={cn('num text-[12.5px] font-semibold', tom === 'crit' ? 'text-crit-ink' : 'text-cyan-ink')}>{quantidade}</span>
       </div>
       {/* Empilhado (tablet): dois cartões por linha; na coluna estreita ao lado do mapa, um. */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">{children}</div>

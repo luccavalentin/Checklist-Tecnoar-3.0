@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { cn } from '@/lib/utils'
-import { CheckCircle2, Clock, FileWarning, Plus, Printer, RefreshCw, ShieldCheck, Undo2 } from 'lucide-react'
+import { FileWarning, Plus, Printer, ShieldCheck, Undo2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { dataHora, mensagemErro } from '@/lib/utils'
 import { data as fmtData, numeroBR } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Abas } from '@/componentes/ui/Abas'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Segmentado, Selecao } from '@/componentes/ui/Campo'
@@ -26,73 +26,6 @@ import type {
   TermoRecusa,
   TipoItemGarantia,
 } from '@/tipos/db'
-
-/* ═══════════════════════════════════════════════════════════════
-   KPI CARD ENTERPRISE — Design Compacto
-   ═══════════════════════════════════════════════════════════════ */
-function KpiGarantia({ valor, rotulo, cor, icone, indice }: {
-  valor: string | number; rotulo: string; cor: string; icone: React.ReactNode; indice: number
-}) {
-  return (
-    <div
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-white/5',
-        'bg-gradient-to-br from-[var(--c-surface)] via-[var(--c-surface-2)] to-[var(--c-surface)]',
-        'p-3 transition-all duration-300 ease-out',
-        'hover:border-white/10 hover:shadow-xl hover:shadow-black/10',
-        'hover:-translate-y-0.5',
-        'before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:opacity-0 before:transition-opacity before:duration-300',
-        'hover:before:opacity-100'
-      )}
-      style={{
-        /* `both` segura o estado inicial no atraso e o final depois. Sem opacidade
-           fixa no estilo, o cartão nunca fica invisível se a animação falhar. */
-        animation: 'tec-surgir 0.4s ease-out both',
-        animationDelay: `${indice * 60}ms`,
-      }}
-    >
-      {/* Glow effect */}
-      <div
-        className="absolute -right-4 -top-4 h-14 w-14 rounded-full blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-50"
-        style={{ background: cor, opacity: 0.12 }}
-      />
-
-      {/* Content */}
-      <div className="relative flex items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--c-ink-3)]">{rotulo}</span>
-          <span className="truncate font-mono text-lg font-bold tracking-tight text-[var(--c-ink)] transition-transform duration-200 group-hover:scale-105 min-[400px]:text-xl">
-            {valor}
-          </span>
-        </div>
-
-        {/* Icon container */}
-        <div
-          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-105 min-[400px]:flex"
-          style={{
-            background: `linear-gradient(135deg, ${cor}20, ${cor}8)`,
-            boxShadow: `0 0 12px ${cor}20`,
-          }}
-        >
-          <div style={{ color: cor }} className="scale-110">
-            {icone}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom progress bar */}
-      <div className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[var(--c-line)]/20">
-        <div
-          className="h-full rounded-full transition-all duration-500 group-hover:w-full"
-          style={{
-            width: '30%',
-            background: `linear-gradient(90deg, ${cor}, ${cor}60, transparent)`,
-          }}
-        />
-      </div>
-    </div>
-  )
-}
 
 const TOM_GARANTIA: Record<SituacaoGarantia, 'ok' | 'neutro' | 'atencao' | 'critico'> = {
   vigente: 'ok',
@@ -313,11 +246,7 @@ export function Garantias() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Garantias e Retornos</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Garantias e Retornos</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -354,7 +283,7 @@ export function Garantias() {
       classeResponsiva: 'hidden xl:table-cell',
       celula: (x) => <span className="num text-[12.5px]">{x.km_limite ? numeroBR(x.km_limite, 0) : '—'}</span>,
     },
-    { chave: 'situacao', cabecalho: 'Situação', largura: '130px', celula: (x) => <Selo tom={TOM_GARANTIA[x.situacao]} ponto>{x.situacao}</Selo> },
+    { chave: 'situacao', cabecalho: 'Situação', largura: '130px', celula: (x) => <Selo tom={TOM_GARANTIA[x.situacao]}>{x.situacao}</Selo> },
   ]
 
   const colunasRetornos: Array<Coluna<RetornoListado>> = [
@@ -393,7 +322,7 @@ export function Garantias() {
       cabecalho: 'Situação',
       largura: '140px',
       celula: (x) => (
-        <Selo tom={x.situacao === 'concluido' ? 'ok' : x.situacao === 'cancelado' ? 'neutro' : 'info'} ponto>
+        <Selo tom={x.situacao === 'concluido' ? 'ok' : x.situacao === 'cancelado' ? 'neutro' : 'info'}>
           {x.situacao}
         </Selo>
       ),
@@ -411,9 +340,9 @@ export function Garantias() {
       largura: '180px',
       celula: (x) =>
         x.assinado_em ? (
-          <Selo tom="ok" ponto>Assinado {fmtData(x.assinado_em)}</Selo>
+          <Selo tom="ok">Assinado {fmtData(x.assinado_em)}</Selo>
         ) : (
-          <Selo tom="atencao" ponto>Aguardando assinatura</Selo>
+          <Selo tom="atencao">Aguardando assinatura</Selo>
         ),
     },
     {
@@ -439,11 +368,7 @@ export function Garantias() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-          </div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Garantias e Retornos</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Garantias e Retornos</h1>
           <p className="text-[13px] text-ink-2">Gestão de garantias, retornos e termos de recusa</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -465,23 +390,18 @@ export function Garantias() {
       </div>
 
       {/* Cards de Estatísticas */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
-        <KpiGarantia
-          indice={0} valor={stats.garantias} rotulo="Garantias" cor="#F97316" icone={<ShieldCheck className="size-4" />}
+      <GradeMetricas colunas={5}>
+        <Metrica valor={stats.garantias} rotulo="Garantias"
         />
-        <KpiGarantia
-          indice={1} valor={stats.vigentes} rotulo="Vigentes" cor="#22C55E" icone={<CheckCircle2 className="size-4" />}
+        <Metrica valor={stats.vigentes} rotulo="Vigentes"
         />
-        <KpiGarantia
-          indice={2} valor={stats.expiradas} rotulo="Expiradas" cor="#EAB308" icone={<Clock className="size-4" />}
+        <Metrica valor={stats.expiradas} rotulo="Expiradas"
         />
-        <KpiGarantia
-          indice={3} valor={stats.retornos} rotulo="Retornos" cor="#06B6D4" icone={<RefreshCw className="size-4" />}
+        <Metrica valor={stats.retornos} rotulo="Retornos"
         />
-        <KpiGarantia
-          indice={4} valor={stats.termos} rotulo="Termos" cor="#DC2626" icone={<FileWarning className="size-4" />}
+        <Metrica valor={stats.termos} rotulo="Termos"
         />
-      </div>
+      </GradeMetricas>
 
       <Abas
         ativa={aba}

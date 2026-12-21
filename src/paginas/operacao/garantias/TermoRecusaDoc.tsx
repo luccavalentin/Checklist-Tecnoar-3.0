@@ -117,16 +117,16 @@ export function TermoRecusaDoc({
               <img src="/brand/tecnoar-positivo.svg" alt="Tecnoar Freios" className="h-14 w-auto" />
               <div className="flex flex-col gap-0.5">
                 <span className="font-display text-[15px] font-bold">{empresaNome}</span>
-                {empresa.data?.cnpj && <span className="num text-[11px] text-ink-2">CNPJ {mascaraDocumento(empresa.data.cnpj)}</span>}
-                {empresa.data?.telefone && <span className="text-[11px] text-ink-2">{empresa.data.telefone}</span>}
+                {empresa.data?.cnpj && <span className="num text-[12.5px] text-ink-2">CNPJ {mascaraDocumento(empresa.data.cnpj)}</span>}
+                {empresa.data?.telefone && <span className="text-[12.5px] text-ink-2">{empresa.data.telefone}</span>}
               </div>
             </div>
             <div className="flex flex-col items-end">
-              <span className="font-display text-[11px] font-bold tracking-[0.14em] text-ink-2 uppercase">
+              <span className="font-display text-[12.5px] font-medium text-ink-2">
                 Termo de ciência e responsabilidade
               </span>
               <span className="num text-2xl font-bold">{String(termo.numero).padStart(4, '0')}</span>
-              <span className="num text-[11px] text-ink-2">Emitido em {dataHora(termo.created_at)}</span>
+              <span className="num text-[12.5px] text-ink-2">Emitido em {dataHora(termo.created_at)}</span>
             </div>
           </header>
 
@@ -177,19 +177,19 @@ export function TermoRecusaDoc({
           <section className="mt-4 grid grid-cols-2 gap-10 pt-6">
             <div className="flex flex-col gap-1">
               <div className="h-10 border-b border-ink" />
-              <span className="text-[11px] font-semibold">{assinatura?.nome || 'Cliente'}</span>
-              <span className="text-[10px] text-ink-2">
+              <span className="text-[12.5px] font-semibold">{assinatura?.nome || 'Cliente'}</span>
+              <span className="text-[12px] text-ink-2">
                 {assinatura ? `${assinatura.documento ?? ''} · ${dataHora(assinatura.assinado_em)}`.trim() : 'Assinatura do cliente'}
               </span>
             </div>
             <div className="flex flex-col gap-1">
               <div className="h-10 border-b border-ink" />
-              <span className="text-[11px] font-semibold">Responsável Tecnoar</span>
-              <span className="text-[10px] text-ink-2">Assinatura</span>
+              <span className="text-[12.5px] font-semibold">Responsável Tecnoar</span>
+              <span className="text-[12px] text-ink-2">Assinatura</span>
             </div>
           </section>
 
-          <footer className="num border-t border-line pt-3 text-center text-[10px] text-ink-2">
+          <footer className="num border-t border-line pt-3 text-center text-[12px] text-ink-2">
             {termo.assinado_em
               ? `Documento assinado em ${dataHora(termo.assinado_em)} — versão preservada e imutável.`
               : 'Documento ainda não assinado.'}
@@ -204,7 +204,7 @@ export function TermoRecusaDoc({
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="font-display text-[10px] font-bold tracking-[0.16em] text-ink-2 uppercase">{titulo}</h3>
+      <h3 className="font-display text-[12px] font-medium text-ink-2">{titulo}</h3>
       <div className="flex flex-col gap-0.5 rounded border border-line p-3">{children}</div>
     </div>
   )

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/auth/AuthProvider'
 import { useTema } from '@/tema/TemaProvider'
 import { BotaoIcone } from '@/componentes/ui/Botao'
+import { BarraAtalhos } from './BarraAtalhos'
 import { BarraLateral } from './BarraLateral'
 import { BuscaGlobal } from './BuscaGlobal'
 import { CentralAjuda } from './CentralAjuda'
@@ -20,7 +21,9 @@ const CHAVE_MENU_RECOLHIDO = 'tecnoar.menu.recolhido'
 
 function lerMenuRecolhido(): boolean {
   try {
-    return localStorage.getItem(CHAVE_MENU_RECOLHIDO) === '1'
+    const guardado = localStorage.getItem(CHAVE_MENU_RECOLHIDO)
+    /* Sem escolha da pessoa, tela estreita começa com o menu em ícones. */
+    return guardado === null ? window.innerWidth < 1280 : guardado === '1'
   } catch {
     return false
   }
@@ -77,14 +80,14 @@ export function AppShell() {
       {/* Navegação — fixa no desktop, gaveta no mobile */}
       <aside
         className={cn(
-          'hidden shrink-0 border-r border-line transition-[width] duration-200 lg:block',
-          menuRecolhido ? 'w-[90px]' : 'w-64',
+          'hidden shrink-0 transition-[width] duration-200 lg:block',
+          menuRecolhido ? 'w-[64px]' : 'w-[248px]',
         )}
       >
         <div
           className={cn(
-            'fixed inset-y-0 border-r border-line transition-[width] duration-200',
-            menuRecolhido ? 'w-[90px]' : 'w-64',
+            'fixed inset-y-0 z-30 transition-[width] duration-200',
+            menuRecolhido ? 'w-[64px]' : 'w-[248px]',
           )}
         >
           <BarraLateral recolhido={menuRecolhido} />
@@ -94,7 +97,7 @@ export function AppShell() {
       {menuAberto && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-overlay" onClick={() => setMenuAberto(false)} aria-hidden />
-          <div className="entrada-suave relative h-dvh w-72 max-w-[85vw] border-r border-line-strong shadow-e3">
+          <div className="entrada-suave relative h-dvh w-72 max-w-[85vw] shadow-e3">
             <BarraLateral aoNavegar={() => setMenuAberto(false)} />
           </div>
         </div>
@@ -103,7 +106,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* No app instalado do iPhone a tela começa sob o relógio e a bateria:
             o cabeçalho cresce essa faixa para os botões ficarem abaixo dela. */}
-        <header className="topo-seguro sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur-sm sm:gap-3 sm:px-5">
+        <header className="topo-seguro sticky top-0 z-30 flex h-[calc(3.75rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-5">
           <div className="lg:hidden">
             <BotaoIcone rotulo="Abrir menu" onClick={() => setMenuAberto(true)}>
               <Menu />
@@ -122,16 +125,16 @@ export function AppShell() {
             type="button"
             onClick={() => setBuscaAberta(true)}
             className={cn(
-              'flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-md border border-line bg-inset px-3 text-left',
-              'transition-colors hover:border-line-strong sm:max-w-lg',
+              'flex h-[38px] min-w-0 flex-1 items-center gap-2.5 rounded-md border border-line-strong bg-inset px-3 text-left max-lg:h-11',
+              'transition-colors hover:border-ink-3 sm:max-w-md',
             )}
           >
             <Search aria-hidden className="size-[15px] shrink-0 text-ink-3" />
-            <span className="hidden truncate text-[13.5px] text-ink-3 sm:block">
+            <span className="hidden truncate text-sm text-ink-3 sm:block">
               Buscar cliente, placa, OS, produto, protocolo…
             </span>
-            <span className="truncate text-[13.5px] text-ink-3 sm:hidden">Buscar…</span>
-            <kbd className="num ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-3 sm:block">
+            <span className="truncate text-sm text-ink-3 sm:hidden">Buscar…</span>
+            <kbd className="num ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[12.5px] text-ink-3 sm:block">
               Ctrl K
             </kbd>
           </button>
@@ -146,7 +149,7 @@ export function AppShell() {
               {(naoLidas.data ?? 0) > 0 && (
                 <span
                   aria-hidden
-                  className="num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-4 font-semibold text-on-accent"
+                  className="num absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[12px] leading-4 font-semibold text-on-accent"
                 >
                   {naoLidas.data! > 99 ? '99+' : naoLidas.data}
                 </span>
@@ -166,7 +169,7 @@ export function AppShell() {
         {/* Medida máxima do conteúdo: acima de ~1760px a linha de leitura e as
             tabelas esticariam sem ganho nenhum. O teto centraliza em monitores
             ultralargos e não altera nada nas larguras usuais da oficina. */}
-        <main className="mx-auto w-full min-w-0 max-w-[1760px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1760px] flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-6 lg:pb-8">
           {/* Fotos presas por falta de sinal: some sozinho quando a fila zera. */}
           <div className="mb-4 empty:mb-0">
             <EnviosPendentes />
@@ -174,6 +177,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <BarraAtalhos aoAbrirMenu={() => setMenuAberto(true)} />
 
       {usuario && <ConviteNotificacoes usuarioId={usuario.id} />}
       {/* SOS novo avisa em qualquer tela — o componente só aparece para quem vê o SOS. */}

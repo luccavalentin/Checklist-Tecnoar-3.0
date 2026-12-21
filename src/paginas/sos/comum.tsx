@@ -9,6 +9,7 @@ import { sosConfigAtual, sosIaPublico, sosIndicadores, sosListarChamados, sosMec
 import { CHAVES_SOS } from '@/sos/tempoReal'
 import { linkAppSOS } from '@/sos/endereco'
 import { audioLiberado, destravarAudio } from '@/sos/alerta'
+import { DESENHO_OCORRENCIA } from '@/sos/desenhosOcorrencia'
 import { OCORRENCIAS, STATUS_AGUARDANDO, STATUS_EM_CAMPO, linkTelefone, linkWhatsApp } from '@/sos/rotulos'
 import type { MarcadorMapa, TomPinoSOS } from '@/sos/Mapa'
 import type { ChamadoListado, MecanicoMapa, OcorrenciaSOS, SituacaoMecanico, StatusSOS, VigiaStatus } from '@/sos/tipos'
@@ -53,7 +54,7 @@ export function EstadoSOSInativo({
   return (
     <div
       className={cn(
-        'relative flex flex-col items-center justify-center gap-4 overflow-hidden rounded-lg border border-line bg-surface px-6 text-center shadow-e1',
+        'relative flex flex-col items-center justify-center gap-4 overflow-hidden rounded-lg border border-line bg-surface px-6 text-center',
         compacto ? 'min-h-44 py-8' : 'min-h-80 py-12',
         className,
       )}
@@ -347,6 +348,7 @@ export function marcadorChamado(
     id: `c-${c.id}`,
     ponto: { lat: c.latitude, lng: c.longitude },
     tipo: 'chamado',
+    desenho: DESENHO_OCORRENCIA[c.tipo_ocorrencia] ?? DESENHO_OCORRENCIA.outro,
     tom: tomPinoChamado(c.status),
     // Emergência ganha o selo "!" só enquanto o socorro está em aberto.
     critico: c.prioridade === 'emergencia' && c.status !== 'concluido' && c.status !== 'cancelado',
@@ -366,6 +368,7 @@ export function marcadorMecanico(
     id: `m-${m.usuario_id}`,
     ponto: { lat: m.latitude, lng: m.longitude },
     tipo: tipoPinoMecanico(m.situacao),
+    vetor: true,
     sigla: iniciais(m.nome),
     rotulo: m.nome.split(' ').slice(0, 2).join(' '),
     selecionado: opcoes.selecionado,
@@ -387,7 +390,7 @@ export function IconeOcorrencia({ tipo, tamanho = 'md', className }: { tipo: Oco
 }
 
 export function Avatar({ nome, url, tamanho = 'md', className }: { nome: string; url?: string | null; tamanho?: 'sm' | 'md' | 'lg'; className?: string }) {
-  const dim = tamanho === 'lg' ? 'size-12 text-[14px]' : tamanho === 'sm' ? 'size-8 text-[11px]' : 'size-10 text-[12.5px]'
+  const dim = tamanho === 'lg' ? 'size-12 text-[14px]' : tamanho === 'sm' ? 'size-8 text-[12.5px]' : 'size-10 text-[12.5px]'
   return url ? (
     <img src={url} alt="" className={cn('shrink-0 rounded-full object-cover ring-1 ring-line', dim, className)} />
   ) : (
@@ -415,7 +418,7 @@ export function BotaoLink({
     <a
       {...props}
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-md px-3.5 font-display text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase transition-colors',
+        'inline-flex h-10 items-center justify-center gap-2 rounded-md px-3.5 font-display text-[12.5px] font-medium whitespace-nowrap transition-colors',
         CLASSE_BOTAO_LINK[variante],
         className,
       )}
@@ -451,7 +454,7 @@ export function Placa({ placa, className }: { placa: string | null | undefined; 
   if (!placa) return null
   const p = placa.toUpperCase().replace(/[^A-Z0-9]/g, '')
   return (
-    <span className={cn('num inline-flex shrink-0 items-center rounded-[4px] border border-ink/70 bg-surface px-1.5 text-[11.5px] leading-[18px] font-semibold tracking-wider whitespace-nowrap text-ink', className)}>
+    <span className={cn('num inline-flex shrink-0 items-center rounded-[4px] border border-ink/70 bg-surface px-1.5 text-[12.5px] leading-[18px] font-semibold tracking-wider whitespace-nowrap text-ink', className)}>
       {p.length === 7 ? `${p.slice(0, 3)}-${p.slice(3)}` : p}
     </span>
   )

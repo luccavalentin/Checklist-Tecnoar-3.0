@@ -134,7 +134,7 @@ function Pilula({ ativo, onClick, rotulo, n, ponto }: { ativo: boolean; onClick:
     >
       {ponto && <span aria-hidden className={cn('size-2 rounded-full', ponto)} />}
       {rotulo}
-      <span className={cn('num rounded-full px-1.5 text-[11px]', ativo ? 'bg-surface/20' : 'bg-surface-2')}>{n}</span>
+      <span className={cn('num rounded-full px-1.5 text-[12.5px]', ativo ? 'bg-surface/20' : 'bg-surface-2')}>{n}</span>
     </button>
   )
 }
@@ -155,7 +155,7 @@ function CartaoMecanico({
   // O app aberto pulsa a cada minuto; 3 min de folga para rede lenta.
   const appAberto = !!m.visto_em && Date.now() - Date.parse(m.visto_em) < 3 * 60_000
   return (
-    <article className="aresta flex h-full flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-e1">
+    <article className="aresta flex h-full flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <header className="flex items-start gap-3">
         <span className="relative">
           <Avatar nome={m.nome} url={m.avatar_url} />
@@ -164,7 +164,7 @@ function CartaoMecanico({
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14.5px] font-semibold text-ink">{m.nome}</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            <Selo tom={s.tom} ponto>
+            <Selo tom={s.tom}>
               {s.rotulo}
             </Selo>
             {!m.aceita_sos && <Selo tom="atencao">Não recebe SOS</Selo>}
@@ -200,11 +200,11 @@ function CartaoMecanico({
             .map((e) => e.trim())
             .filter(Boolean)
             .map((e) => (
-              <span key={e} className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-2">
+              <span key={e} className="rounded-full border border-line px-2 py-0.5 text-[12.5px] text-ink-2">
                 {e}
               </span>
             ))}
-          {!m.especialidades && <span className="text-[11.5px] text-ink-3">Sem especialidades cadastradas</span>}
+          {!m.especialidades && <span className="text-[12.5px] text-ink-3">Sem especialidades cadastradas</span>}
         </div>
       </div>
 
@@ -225,7 +225,7 @@ function CartaoMecanico({
                 'Chamado em andamento'
               )}
             </span>
-            {chamado && <span className="shrink-0 text-[11px] text-ink-3">{chamado.status_rotulo}</span>}
+            {chamado && <span className="shrink-0 text-[12.5px] text-ink-3">{chamado.status_rotulo}</span>}
           </button>
         )}
         <div className="flex items-center justify-between gap-2">

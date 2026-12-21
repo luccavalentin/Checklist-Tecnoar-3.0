@@ -9,10 +9,7 @@ import {
   Building2,
   Download,
   FileSpreadsheet,
-  PackageSearch,
   Plus,
-  TrendingUp,
-  Truck,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro, cn, escaparCampos, escaparHtml } from '@/lib/utils'
@@ -21,6 +18,7 @@ import { consultarCNPJ } from '@/lib/consultasExternas'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Segmentado, Selecao } from '@/componentes/ui/Campo'
 import { CampoCEP } from '@/componentes/ui/CampoCEP'
@@ -82,7 +80,7 @@ function StatusBadge({ status, origem }: { status: SituacaoRegistro; origem?: st
     <div className="flex items-center gap-1.5">
       <span
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold',
+          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold',
           status === 'ativo'
             ? 'bg-ok/10 text-ok border border-ok/20'
             : 'bg-surface-2 text-ink-3 border border-line'
@@ -94,7 +92,7 @@ function StatusBadge({ status, origem }: { status: SituacaoRegistro; origem?: st
         {status === 'ativo' ? 'Ativo' : 'Inativo'}
       </span>
       {origem === 'omie' && (
-        <span className="rounded bg-blue/10 px-1.5 py-0.5 text-[8px] font-bold uppercase text-blue border border-blue/20">
+        <span className="rounded bg-blue/10 px-1.5 py-0.5 text-[12px] font-medium text-blue border border-blue/20">
           Omie
         </span>
       )}
@@ -109,7 +107,7 @@ function SecaoForm({ title, children }: { title: string; children: React.ReactNo
   return (
     <div className="rounded-xl border border-line bg-surface">
       <div className="border-b border-line bg-surface-2/50 px-4 py-3">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink">{title}</h3>
+        <h3 className="text-[12.5px] font-medium text-ink">{title}</h3>
       </div>
       <div className="p-4">
         {children}
@@ -369,7 +367,7 @@ function ModalExport({
     >
       <div className="flex flex-col gap-5">
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-3">Formato</label>
+            <label className="mb-2 block text-[12.5px] font-medium text-ink-3">Formato</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setFormato('excel')}
@@ -399,7 +397,7 @@ function ModalExport({
           </div>
 
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-3">Filtros</label>
+            <label className="mb-2 block text-[12.5px] font-medium text-ink-3">Filtros</label>
             <div className="grid grid-cols-2 gap-3">
               <select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2 text-[12px] focus:border-accent focus:outline-none">
                 <option value="">Todos os tipos</option>
@@ -425,65 +423,6 @@ function ModalExport({
           </div>
         </div>
     </Modal>
-  )
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   KPI CARD — Premium Design Compacto Clicável
-   ═══════════════════════════════════════════════════════════════ */
-function KpiCard({
-  valor,
-  rotulo,
-  subrotulo,
-  cor,
-  icone,
-  indice,
-  onClick,
-}: {
-  valor: string | number
-  rotulo: string
-  subrotulo?: string
-  cor: string
-  icone: React.ReactNode
-  indice: number
-  onClick?: () => void
-}) {
-  return (
-    <div
-      onClick={onClick}
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-line/50 bg-gradient-to-br from-surface to-surface-2 p-3 transition-all duration-300',
-        onClick ? 'cursor-pointer hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5' : ''
-      )}
-      style={{ animationDelay: `${indice * 80}ms` }}
-    >
-      <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-15 blur-xl" style={{ backgroundColor: cor }} />
-      </div>
-      <div className="relative flex items-center justify-between gap-3">
-        <div className="flex flex-col min-w-0">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-3 truncate">{rotulo}</span>
-          <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 group-hover:scale-105">
-            {valor}
-          </span>
-          {subrotulo && <span className="text-[9px] text-ink-3 truncate">{subrotulo}</span>}
-        </div>
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/50 transition-all duration-300 group-hover:scale-110"
-          style={{ backgroundColor: `${cor}10`, boxShadow: `0 0 12px ${cor}20` }}
-        >
-          <div style={{ color: cor }} className="scale-90">{icone}</div>
-        </div>
-      </div>
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-xl transition-all duration-500 group-hover:w-full" style={{ background: `linear-gradient(90deg, ${cor}, transparent)` }} />
-      {onClick && (
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="text-[9px] font-medium text-ink-3 bg-surface/80 px-2 py-1 rounded-full backdrop-blur-sm">
-            Ver lista →
-          </span>
-        </div>
-      )}
-    </div>
   )
 }
 
@@ -516,22 +455,22 @@ function FornecedorRow({
       )}
     >
       <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] font-medium text-ink-3">#{String(fornecedor.codigo).padStart(6, '0')}</span>
+        <span className="num text-[12.5px] font-medium text-ink-3">#{String(fornecedor.codigo).padStart(6, '0')}</span>
       </td>
       <td className="px-4 py-3.5">
         <p className="text-[13px] font-semibold text-ink max-w-[200px] truncate">{fornecedor.descricao}</p>
         {fornecedor.municipio && (
-          <p className="text-[11px] text-ink-3 max-w-[200px] truncate">
+          <p className="text-[12.5px] text-ink-3 max-w-[200px] truncate">
             {fornecedor.municipio}{fornecedor.uf ? ` · ${fornecedor.uf}` : ''}
           </p>
         )}
       </td>
       <td className="px-4 py-3.5">
-        <span className="text-[11px] text-ink-2">{fornecedor.nome_fantasia || '—'}</span>
+        <span className="text-[12.5px] text-ink-2">{fornecedor.nome_fantasia || '—'}</span>
       </td>
       <td className="px-4 py-3.5">
         <span className={cn(
-          'inline-flex items-center rounded-md px-2 py-0.5 text-[9px] font-bold uppercase',
+          'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium',
           fornecedor.tipo_pessoa === 'fisica'
             ? 'bg-cyan/10 text-cyan border border-cyan/20'
             : 'bg-purple/10 text-purple border border-purple/20'
@@ -540,15 +479,15 @@ function FornecedorRow({
         </span>
       </td>
       <td className="px-4 py-3.5">
-        <span className="font-mono text-[11px] text-ink-2">
+        <span className="num text-[12.5px] text-ink-2">
           {fornecedor.documento ? mascaraDocumento(fornecedor.documento) : '—'}
         </span>
       </td>
       <td className="px-4 py-3.5">
-        <span className="text-[11px] text-ink">{fornecedor.telefone1 || '—'}</span>
+        <span className="text-[12.5px] text-ink">{fornecedor.telefone1 || '—'}</span>
       </td>
       <td className="px-4 py-3.5">
-        <span className="text-[11px] text-ink-2 max-w-[150px] truncate block">{fornecedor.email || '—'}</span>
+        <span className="text-[12.5px] text-ink-2 max-w-[150px] truncate block">{fornecedor.email || '—'}</span>
       </td>
       <td className="px-4 py-3.5">
         <StatusBadge status={fornecedor.situacao} origem={fornecedor.origem} />
@@ -614,10 +553,10 @@ function FornecedorCartao({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
-        <span className="font-mono text-[11px] text-ink-3">#{String(fornecedor.codigo).padStart(6, '0')}</span>
+        <span className="num text-[12.5px] text-ink-3">#{String(fornecedor.codigo).padStart(6, '0')}</span>
         <span
           className={cn(
-            'inline-flex items-center rounded-md px-2 py-0.5 text-[9px] font-bold uppercase',
+            'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium',
             fornecedor.tipo_pessoa === 'fisica'
               ? 'border border-cyan/20 bg-cyan/10 text-cyan'
               : 'border border-purple/20 bg-purple/10 text-purple',
@@ -625,12 +564,12 @@ function FornecedorCartao({
         >
           {fornecedor.tipo_pessoa === 'fisica' ? 'PF' : 'PJ'}
         </span>
-        {fornecedor.documento && <span className="font-mono text-[11.5px]">{mascaraDocumento(fornecedor.documento)}</span>}
+        {fornecedor.documento && <span className="num text-[12.5px]">{mascaraDocumento(fornecedor.documento)}</span>}
       </div>
 
       {(fornecedor.telefone1 || fornecedor.email) && (
         <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-[12px]">
-          {fornecedor.telefone1 && <span className="font-mono text-ink">{fornecedor.telefone1}</span>}
+          {fornecedor.telefone1 && <span className="num text-ink">{fornecedor.telefone1}</span>}
           {fornecedor.email && <span className="min-w-0 truncate text-ink-3">{fornecedor.email}</span>}
         </div>
       )}
@@ -725,7 +664,7 @@ function ModalFormulario({
               <SecaoForm title="Identificação">
                 <div className="space-y-4">
                   <div className="flex items-center gap-6">
-                    <span className="text-[11px] font-medium text-ink-3 w-24">Tipo</span>
+                    <span className="text-[12.5px] font-medium text-ink-3 w-24">Tipo</span>
                     <Segmentado
                       rotuloGrupo="Tipo"
                       valor={tipo}
@@ -757,7 +696,7 @@ function ModalFormulario({
                             <button
                               type="button"
                               onClick={onConsultar}
-                              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[10px] font-semibold text-accent hover:bg-accent/10"
+                              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[12px] font-semibold text-accent hover:bg-accent/10"
                               disabled={consultando}
                             >
                               {consultando ? '...' : 'Consultar'}
@@ -1110,44 +1049,32 @@ export function Fornecedores() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <KpiCard
-          indice={0}
+      <GradeMetricas colunas={4}>
+        <Metrica
           valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'}
           rotulo="Total"
-          subrotulo="cadastrados"
-          cor="var(--c-accent)"
-          icone={<Building2 className="size-4" />}
+          glosa="cadastrados"
           onClick={() => { setFSituacao(''); ctrl.reiniciar() }}
         />
-        <KpiCard
-          indice={1}
+        <Metrica
           valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'}
           rotulo="Ativos"
-          subrotulo="disponíveis"
-          cor="var(--c-ok)"
-          icone={<Truck className="size-4" />}
+          glosa="disponíveis"
           onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}
         />
-        <KpiCard
-          indice={2}
+        <Metrica
           valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'}
           rotulo="Pessoa jurídica"
-          subrotulo="empresas"
-          cor="var(--c-cyan)"
-          icone={<PackageSearch className="size-4" />}
+          glosa="empresas"
           onClick={() => { setFTipo('juridica'); ctrl.reiniciar() }}
         />
-        <KpiCard
-          indice={3}
+        <Metrica
           valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'}
           rotulo="Pessoa física"
-          subrotulo="autônomos"
-          cor="var(--c-warn)"
-          icone={<TrendingUp className="size-4" />}
+          glosa="autônomos"
           onClick={() => { setFTipo('fisica'); ctrl.reiniciar() }}
         />
-      </div>
+      </GradeMetricas>
 
       <div className="flex flex-col">
         <BarraFiltros
@@ -1220,11 +1147,11 @@ export function Fornecedores() {
               <thead>
                 <tr className="border-b border-line bg-surface-2/60">
                   {['Código', 'Fornecedor', 'Fantasia', 'Tipo', 'Documento', 'Telefone', 'E-mail', 'Status'].map((c) => (
-                    <th key={c} className="px-4 py-3 text-left text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3">
+                    <th key={c} className="px-4 py-3 text-left text-[12px] font-medium text-ink-3">
                       {c}
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-right text-[9px] font-bold uppercase tracking-[0.15em] text-ink-3" />
+                  <th className="px-4 py-3 text-right text-[12px] font-medium text-ink-3" />
                 </tr>
               </thead>
               <tbody>
@@ -1247,7 +1174,7 @@ export function Fornecedores() {
             </div>
           )}
 
-          {lista.estado === 'ok' && lista.linhas.length === 0 && (
+          {lista.estado === 'vazio' && (
             <div className="py-16">
               <EstadoVazio
                 icone={<Building2 />}
@@ -1336,15 +1263,11 @@ function CabecalhoFornecedores({ total, acao }: { total: number | null; acao?: R
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-0.5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Fornecedores</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Fornecedores</h1>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {total !== null && (
-          <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+          <span className="num mr-1 text-sm text-ink-3">
             {total.toLocaleString('pt-BR')} registros
           </span>
         )}

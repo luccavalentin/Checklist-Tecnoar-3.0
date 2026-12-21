@@ -1,0 +1,12 @@
+{
+  "name": "testes-checklist",
+  "private": true,
+  "type": "module",
+  "description": "Reconstrói o banco da Tecnoar a partir do histórico de produção (PGlite) e exercita os fluxos do Checklist de ponta a ponta.",
+  "scripts": {
+    "teste": "node teste-checklist.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.8"
+  }
+}

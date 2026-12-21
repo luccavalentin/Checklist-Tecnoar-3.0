@@ -21,6 +21,7 @@ import {
   Landmark,
   LayoutList,
   Library,
+  KanbanSquare,
   ListChecks,
   LogIn,
   LogOut,
@@ -48,11 +49,13 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
+import type { ComponentType, SVGProps } from 'react'
+import { IconeWhatsApp } from '@/componentes/marca/IconeWhatsApp'
 
 export interface ItemMenu {
   rotulo: string
   rota: string
-  icone: LucideIcon
+  icone: LucideIcon | ComponentType<SVGProps<SVGSVGElement>>
   /** Etapa do projeto que entrega este módulo. */
   etapa: number
   /**
@@ -80,7 +83,13 @@ export const NAVEGACAO: GrupoMenu[] = [
   {
     id: 'inicio',
     rotulo: 'Início',
-    itens: [{ rotulo: 'Visão Geral', rota: '/visao-geral', icone: LayoutDashboard, etapa: 1, recurso: null }],
+    itens: [
+      { rotulo: 'Visão Geral', rota: '/visao-geral', icone: LayoutDashboard, etapa: 1, recurso: null },
+      /* Números, funil, assistente e resultados são abas da tela. */
+      { rotulo: 'Atendimento', rota: '/atendimento', icone: IconeWhatsApp, etapa: 17, recurso: 'atendimento' },
+      /* As outras áreas (minhas, fixas, gestão, setores) são abas da tela. */
+      { rotulo: 'Tarefas da equipe', rota: '/tarefas', icone: KanbanSquare, etapa: 16, recurso: 'tarefas' },
+    ],
   },
   {
     /* Logo abaixo do Início: a central de socorros precisa estar a um toque

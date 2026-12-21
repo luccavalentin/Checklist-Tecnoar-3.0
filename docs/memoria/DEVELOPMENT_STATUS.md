@@ -1,6 +1,6 @@
 # Estado do desenvolvimento
 
-Atualizado em **31/10/2026**. Legenda em [INDEX.md](INDEX.md).
+Atualizado em **21/12/2026**. Legenda em [INDEX.md](INDEX.md).
 
 ## Checklist Tecnoar
 
@@ -17,6 +17,9 @@ Atualizado em **31/10/2026**. Legenda em [INDEX.md](INDEX.md).
 | Financeiro | `[sem-teste]` migração `20260902_financeiro.sql` **alterada e não commitada**; `20261003_financeiro_recurso_de_permissao.sql` não commitada |
 | Inteligência (Tecnoar IA, Base Técnica, E-books) | `[ok]` |
 | Integrações (Omie) | `[ok]` mão dupla funcionando |
+| Tarefas da equipe (Kanban) | `[sem-teste]` pronto e testado no ambiente local; `20261221` **não aplicada** em produção |
+| Atendimento pelo WhatsApp com IA | `[sem-teste]` pronto e testado com WhatsApp e IA de mentira; `20261222` e as 4 funções **não publicadas** |
+| Visual novo do Checklist | `[sem-teste]` aplicado, não publicado |
 | Totais com volume alto | `[travado]` somas da Visão Geral, tags, exportação de clientes e Garantias (teto de 200) **erram sem aviso acima de 1.000 linhas** |
 | Pop-ups do sistema (`PopupSistema.tsx`) | `[sem-teste]` novo, 26/10/2026, não commitado |
 

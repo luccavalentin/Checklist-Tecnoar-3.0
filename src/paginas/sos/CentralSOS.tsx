@@ -169,7 +169,7 @@ export function CentralSOS() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Operação" titulo="SOS Tecnoar" />
+        <CabecalhoPagina titulo="SOS Tecnoar" />
         <EstadoSemPermissao />
       </div>
     )
@@ -202,7 +202,6 @@ export function CentralSOS() {
           'gap-3 sm:gap-4',
           !inativo && 'max-sm:[&>div:last-child]:grid max-sm:[&>div:last-child]:w-full max-sm:[&>div:last-child]:auto-cols-fr max-sm:[&>div:last-child]:grid-flow-col max-sm:[&>div:last-child>button]:h-11',
         )}
-        sobretitulo={`SOS Tecnoar · ${TITULOS[aba]}`}
         titulo={aba === 'operacao' ? 'SOS Tecnoar' : TITULOS[aba]}
         meta={
           !inativo && (
@@ -215,8 +214,8 @@ export function CentralSOS() {
               {aguardando > 0 && (
                 <span className="flex items-center gap-1.5 rounded-full bg-crit px-3 py-1 text-white">
                   <span aria-hidden className="sos-piscar size-1.5 rounded-full bg-white" />
-                  <span className="num text-[11.5px] font-semibold">{aguardando}</span>
-                  <span className="text-[11.5px] font-medium">aguardando</span>
+                  <span className="num text-[12.5px] font-semibold">{aguardando}</span>
+                  <span className="text-[12.5px] font-medium">aguardando</span>
                 </span>
               )}
             </span>

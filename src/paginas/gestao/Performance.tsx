@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, BarChart3, Gauge, Medal, Settings2, Trophy } from 'lucide-react'
+import { Award, BarChart3, Medal, Settings2, Trophy } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, iniciais, mensagemErro } from '@/lib/utils'
 import { data as fmtData, numeroBR, paraNumero } from '@/lib/formatos'
@@ -179,7 +179,7 @@ export function Performance() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Gestão" titulo="Performance" />
+        <CabecalhoPagina titulo="Performance" />
         <EstadoSemPermissao />
       </div>
     )
@@ -259,7 +259,7 @@ export function Performance() {
         ) : (
           <div className="flex items-center gap-2">
             <span className="num text-[12.5px] text-ink">{numeroBR(Number(l.conformidade_5s), 1)}%</span>
-            <span className="text-[11.5px] text-ink-3">({l.itens_5s_avaliados} itens)</span>
+            <span className="text-[12.5px] text-ink-3">({l.itens_5s_avaliados} itens)</span>
           </div>
         ),
     },
@@ -297,7 +297,6 @@ export function Performance() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Gestão"
         titulo="Performance"
         meta={<span className="num text-[13px] text-ink-3">{fmtData(periodo.de)} a {fmtData(periodo.ate)}</span>}
         acoes={
@@ -388,7 +387,7 @@ export function Performance() {
               <CabecalhoPainel
                 titulo="Pódio por pontuação"
                 descricao="Ranking principal do período, considerando critérios automáticos e lançamentos manuais."
-                acao={<Selo tom="info" ponto>{rankingPontuacao.length} colaborador(es)</Selo>}
+                acao={<Selo tom="info">{rankingPontuacao.length} colaborador(es)</Selo>}
               />
               <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
                 {podio.map((l, indice) => (
@@ -407,21 +406,18 @@ export function Performance() {
                 <CartaoDestaque
                   rotulo="Líder do período"
                   tom="accent"
-                  icone={<Trophy />}
                   valor={numeroBR(Number(rankingPontuacao[0]?.pontos ?? 0), 1)}
                   detalhe={rankingPontuacao[0]?.nome_completo ?? 'Sem dados no filtro'}
                 />
                 <CartaoDestaque
                   rotulo="Média da equipe"
                   tom="cyan"
-                  icone={<BarChart3 />}
                   valor={numeroBR(mediaPontos, 1)}
                   detalhe="pontos por colaborador no período"
                 />
                 <CartaoDestaque
                   rotulo="Critérios ativos"
                   tom={pontuacaoLigada ? 'ok' : 'atencao'}
-                  icone={<Gauge />}
                   valor={numeroBR(ativos.length, 0)}
                   detalhe={pontuacaoLigada ? 'pontuação configurada' : 'pontuação desligada — nada é somado'}
                   alerta={!pontuacaoLigada}
@@ -441,12 +437,12 @@ export function Performance() {
                 const pontos = Number(l.pontos)
                 const largura = pontos <= 0 ? 0 : Math.max(5, (pontos / maiorPontuacao) * 100)
                 return (
-                  <div key={l.usuario_id} className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 shadow-e1 sm:grid-cols-[2.25rem_minmax(0,220px)_minmax(0,1fr)_5.5rem] sm:items-center sm:gap-3">
+                  <div key={l.usuario_id} className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 sm:grid-cols-[2.25rem_minmax(0,220px)_minmax(0,1fr)_5.5rem] sm:items-center sm:gap-3">
                     <span className={cn('num text-center text-[12px] font-semibold', indice < 3 ? 'text-accent-ink' : 'text-ink-3')}>
                       #{indice + 1}
                     </span>
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line-strong bg-surface-2 font-display text-[11px] font-bold text-ink">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line-strong bg-surface-2 font-display text-[12.5px] font-bold text-ink">
                         {iniciais(l.nome_completo)}
                       </span>
                       <span className="min-w-0">
@@ -685,7 +681,7 @@ function PodioCard({ linha, posicao }: { linha: LinhaPerformance; posicao: numbe
   }[posicao]!
 
   return (
-    <article className={cn('entrada-suave relative overflow-hidden rounded-lg border p-4 shadow-e1', estilos.altura, estilos.classe)}>
+    <article className={cn('entrada-suave relative overflow-hidden rounded-lg border p-4', estilos.altura, estilos.classe)}>
       <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px]', estilos.barra)} />
       <div className="flex h-full flex-col justify-between gap-4">
         <div className="flex items-start justify-between gap-3">

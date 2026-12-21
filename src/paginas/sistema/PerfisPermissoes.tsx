@@ -138,7 +138,7 @@ export function PerfisPermissoes() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Sistema" titulo="Perfis e Permissões" />
+        <CabecalhoPagina titulo="Perfis e Permissões" />
         <EstadoSemPermissao />
       </div>
     )
@@ -149,7 +149,6 @@ export function PerfisPermissoes() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Sistema"
         titulo="Perfis e Permissões"
         acoes={
           podeCriar ? (

@@ -77,13 +77,13 @@ export function LeitorArtigo({ artigoId, aoFechar }: { artigoId: string; aoFecha
           <EstadoErro descricao={mensagemErro(artigo.error)} aoTentarNovamente={() => void artigo.refetch()} />
         ) : a ? (
           <div className="artigo-print-grid grid gap-8 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
-            <article className="artigo-print-card flex flex-col gap-6 rounded-lg border border-line bg-surface p-6 shadow-e1">
+            <article className="artigo-print-card flex flex-col gap-6 rounded-lg border border-line bg-surface p-6">
               <header className="flex flex-col gap-4 border-b border-line pb-5">
                 <div className="hidden items-center justify-between gap-6 border-b border-line pb-4 print:flex">
                   <Logo versao="positivo" altura={42} />
                   <div className="text-right">
                     <span className="lbl block">Base Técnica Tecnoar</span>
-                    <span className="num text-[11px] text-ink-3">Impresso em {dataHora(new Date().toISOString())}</span>
+                    <span className="num text-[12.5px] text-ink-3">Impresso em {dataHora(new Date().toISOString())}</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -124,7 +124,7 @@ export function LeitorArtigo({ artigoId, aoFechar }: { artigoId: string; aoFecha
                 <Meta rotulo="Componente" valor={a.componente} />
                 {a.codigos.length > 0 && (
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11.5px] text-ink-3">Códigos</span>
+                    <span className="text-[12.5px] text-ink-3">Códigos</span>
                     <div className="flex flex-wrap gap-1.5">
                       {a.codigos.map((c) => <Selo key={c} tom="info">{c}</Selo>)}
                     </div>
@@ -132,7 +132,7 @@ export function LeitorArtigo({ artigoId, aoFechar }: { artigoId: string; aoFecha
                 )}
                 {a.sintomas.length > 0 && (
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11.5px] text-ink-3">Sintomas</span>
+                    <span className="text-[12.5px] text-ink-3">Sintomas</span>
                     <div className="flex flex-wrap gap-1.5">
                       {a.sintomas.map((c) => <Selo key={c} tom="atencao">{c}</Selo>)}
                     </div>
@@ -140,7 +140,7 @@ export function LeitorArtigo({ artigoId, aoFechar }: { artigoId: string; aoFecha
                 )}
                 {a.tags.length > 0 && (
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11.5px] text-ink-3">Tags</span>
+                    <span className="text-[12.5px] text-ink-3">Tags</span>
                     <div className="flex flex-wrap gap-1.5">
                       {a.tags.map((c) => <Selo key={c} tom="neutro">{c}</Selo>)}
                     </div>

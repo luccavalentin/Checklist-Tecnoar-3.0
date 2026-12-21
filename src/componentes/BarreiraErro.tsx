@@ -35,7 +35,7 @@ export class BarreiraErro extends Component<Props, Estado> {
             <span className="block">
               O sistema interrompeu a operação em vez de continuar em estado inconsistente.
             </span>
-            <code className="mt-2 block rounded border border-line bg-inset px-2.5 py-2 font-mono text-[11.5px] break-words text-ink-2">
+            <code className="mt-2 block rounded border border-line bg-inset px-2.5 py-2 num text-[12.5px] break-words text-ink-2">
               {this.state.erro.message}
             </code>
           </Aviso>

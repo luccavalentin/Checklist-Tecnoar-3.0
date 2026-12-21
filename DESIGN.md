@@ -1,5 +1,12 @@
 # Sistema visual Tecnoar
 
+## Pop-ups do sistema — 26/10/2026
+
+`PopupsSistema` é montado uma vez no Checklist e no SOS (cliente e mecânico). Ligações, SMS, e-mail e links do WhatsApp abrem uma janela central com logo oficial, contato selecionável, cópia e ação explícita para abrir o aplicativo. Os botões que abrem contatos por código usam `abrirContato`. A ligação não é iniciada pelo simples clique no atalho. O diálogo usa a camada modal do navegador com estilo navy, laranja e acabamento metálico, foco contido, Escape e retorno do foco. A alternativa de compartilhamento sem clipboard exibe um campo para cópia manual, sem `window.prompt` e sem afirmar que copiou.
+
+Modais, painéis de formulário, confirmações e avisos compartilhados ficam centralizados, com marca e altura limitada à janela. Formulários mantêm rolagem interna. As confirmações de segurança do navegador, seletores de aplicativos/arquivos, permissões e folhas nativas de compartilhamento pertencem ao aparelho e não podem receber CSS do site; o sistema apresenta sua própria janela antes de abrir contatos, preservando essas proteções.
+
+
 ## Contatos do cliente e ação do mecânico — 24/10/2026
 
 A faixa abaixo do SOS do cliente tem três acessos: Ligar, Chat tira-dúvidas e WhatsApp. Após esclarecimento do usuário, o chat abre `/chat-tecnoar`, canal humano independente do chamado. A Tecno IA permanece separada. `chat-tira-duvidas-claro.webp` é um fone metálico com balão laranja, gerado com imagegen para ter contraste próprio, sem pastilha branca. Os canais mantêm três colunas e passam a ícone acima do rótulo em celulares estreitos. As condições existentes de conexão e telefone são preservadas. Ativação e limites funcionais do canal estão em `docs/CHAT-TECNOAR-ATIVACAO.md`.
@@ -159,3 +166,9 @@ A revisão desta etapa consultou código e as capturas de `output/playwright/red
 Capturas com dados de demonstração não validam GPS de aparelho físico, rastreamento em segundo plano, entrega de push em dispositivo, aceitação simultânea por profissionais ou condições reais de rede. A lógica existente dessas funções foi preservada; testes operacionais físicos continuam sendo uma etapa distinta.
 
 Atenção de composição: no acompanhamento recolhido em 390 × 844, o novo cabeçalho e o acesso à conversa deixam parte da previsão abaixo da primeira dobra. A folha permite rolagem; futuras alterações devem priorizar previsão e frescor da posição antes de aumentar decoração. No início compacto, atalhos secundários podem exigir rolagem; o SOS permanece visível.
+
+### Checklist: visual sóbrio de 21/12/2026
+
+O usuário aprovou um visual sério nas cores da marca: menu navy, laranja só na ação principal e no que pede atenção, ciano para seleção e vínculo, superfícies planas com borda de 1 px. Os números de topo ficam numa faixa única (`GradeMetricas` + `Metrica`), sem cartão solto, trilho colorido ou ícone em caixa. O atendimento usa o ícone oficial do WhatsApp (`IconeWhatsApp`).
+
+As 60 rotas do Checklist foram fotografadas em 390 px e 1366 px, nos temas claro e escuro, no ambiente local, sem erro de página nem rolagem lateral. O app SOS não mudou de desenho, fora o mapa e a rota; no app do mecânico o mapa continua escuro.

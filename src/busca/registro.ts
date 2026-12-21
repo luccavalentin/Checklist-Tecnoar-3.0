@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { ItemMenu } from '@/layout/navegacao'
 
 export interface ResultadoBusca {
   id: string
@@ -6,7 +6,7 @@ export interface ResultadoBusca {
   subtitulo?: string
   detalhe?: string
   rota: string
-  icone: LucideIcon
+  icone: ItemMenu['icone']
 }
 
 export interface FonteBusca {

@@ -1,3 +1,4 @@
+import { PopupsSistema } from '@/componentes/ui/PopupSistema'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -67,6 +68,7 @@ createRoot(raiz).render(
           <ProvedorSessao>
             <BrowserRouter>
               <AppSOS />
+              <PopupsSistema />
               <AtualizadorApp />
               <ConviteApp />
               <StatusRede />

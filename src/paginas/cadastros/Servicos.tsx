@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { DollarSign, Plus, Shield, TrendingUp, Wrench } from 'lucide-react'
+import { Plus, Wrench } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { cn, mensagemErro } from '@/lib/utils'
+import { mensagemErro } from '@/lib/utils'
 import { moeda, paraNumero } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
@@ -162,49 +163,10 @@ export function Servicos() {
     onError: (e) => toast.erro('Não foi possível alterar', mensagemErro(e)),
   })
 
-  /* ═══════════════════════════════════════════════════════════════
-     KPI CARD — Premium Design Compacto Clicável
-     ═══════════════════════════════════════════════════════════════ */
-  function KpiCard({ valor, rotulo, subrotulo, cor, icone, indice, onClick }: {
-    valor: string | number; rotulo: string; subrotulo?: string; cor: string; icone: React.ReactNode; indice: number; onClick?: () => void
-  }) {
-    return (
-      <div onClick={onClick}
-        className={cn('group relative overflow-hidden rounded-xl border border-line/50 bg-gradient-to-br from-surface to-surface-2 p-3 transition-all duration-300',
-          onClick ? 'cursor-pointer hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5' : '')}
-        style={{ animationDelay: `${indice * 80}ms` }}>
-        <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full opacity-15 blur-xl" style={{ backgroundColor: cor }} />
-        </div>
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-ink-3 truncate">{rotulo}</span>
-            <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 group-hover:scale-105">{valor}</span>
-            {subrotulo && <span className="text-[9px] text-ink-3 truncate">{subrotulo}</span>}
-          </div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/50 transition-all duration-300 group-hover:scale-110"
-            style={{ backgroundColor: `${cor}10`, boxShadow: `0 0 12px ${cor}20` }}>
-            <div style={{ color: cor }} className="scale-90">{icone}</div>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-xl transition-all duration-500 group-hover:w-full" style={{ background: `linear-gradient(90deg, ${cor}, transparent)` }} />
-        {onClick && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <span className="text-[9px] font-medium text-ink-3 bg-surface/80 px-2 py-1 rounded-full backdrop-blur-sm">Ver lista →</span>
-          </div>
-        )}
-      </div>
-    )
-  }
-
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Serviços</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Serviços</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -221,7 +183,7 @@ export function Servicos() {
     { chave: 'especialidade', cabecalho: 'Especialidade', largura: '190px', classeResponsiva: 'hidden lg:table-cell', celula: (s) => s.especialidade ? <Selo tom="info">{s.especialidade.nome}</Selo> : <span className="text-ink-3">—</span> },
     { chave: 'tempo', cabecalho: 'Tempo', largura: '100px', alinhamento: 'direita', classeResponsiva: 'hidden xl:table-cell', celula: (s) => s.tempo_estimado_min ? <span className="num text-[12.5px] text-ink-2">{s.tempo_estimado_min} min</span> : <span className="text-ink-3">—</span> },
     { chave: 'valor', cabecalho: 'Valor padrão', largura: '115px', alinhamento: 'direita', celula: (s) => <span className="num whitespace-nowrap text-[13px] text-ink">{moeda(s.valor_padrao)}</span> },
-    { chave: 'situacao', cabecalho: 'Situação', largura: '190px', celula: (s) => <div className="flex flex-wrap items-center gap-1.5"><Selo tom={s.situacao === 'ativo' ? 'ok' : 'neutro'} ponto>{s.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>{s.origem === 'omie' && <Selo tom="info">Omie</Selo>}</div> },
+    { chave: 'situacao', cabecalho: 'Situação', largura: '190px', celula: (s) => <div className="flex flex-wrap items-center gap-1.5"><Selo tom={s.situacao === 'ativo' ? 'ok' : 'neutro'}>{s.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>{s.origem === 'omie' && <Selo tom="info">Omie</Selo>}</div> },
     { chave: 'acoes', cabecalho: '', largura: '246px', alinhamento: 'direita', celula: (s) => <div className="flex justify-end gap-1.5">{podeEditar && <Botao tamanho="sm" variante="fantasma" onClick={() => setEditando(s)}>Editar</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvo(s)}>{s.situacao === 'ativo' ? 'Inativar' : 'Reativar'}</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(s.id)}>Excluir</Botao>}</div> },
   ]
 
@@ -230,15 +192,11 @@ export function Servicos() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Cadastros</p>
-          </div>
-          <h1 className="font-display text-xl font-bold text-ink">Serviços</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Serviços</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
-            <span className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink-2">
+            <span className="num mr-1 text-sm text-ink-3">
               {lista.total.toLocaleString('pt-BR')} registros
             </span>
           )}
@@ -251,12 +209,12 @@ export function Servicos() {
       </div>
 
       {/* Cards de Estatísticas */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <KpiCard indice={0} valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" subrotulo="serviços" cor="var(--c-accent)" icone={<Wrench className="size-4" />} onClick={() => { setFSituacao('todas'); setFEspecialidade(null); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={1} valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" subrotulo="no sistema" cor="var(--c-ok)" icone={<Shield className="size-4" />} onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <KpiCard indice={2} valor={lista.total?.toLocaleString('pt-BR') ?? '—'} rotulo="Exibidos" subrotulo="nesta busca" cor="var(--c-warn)" icone={<TrendingUp className="size-4" />} />
-        <KpiCard indice={3} valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Disponíveis" subrotulo="para OS" cor="var(--c-cyan)" icone={<DollarSign className="size-4" />} />
-      </div>
+      <GradeMetricas colunas={4}>
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="serviços" onClick={() => { setFSituacao('todas'); setFEspecialidade(null); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={lista.total?.toLocaleString('pt-BR') ?? '—'} rotulo="Exibidos" glosa="nesta busca" />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Disponíveis" glosa="para OS" />
+      </GradeMetricas>
 
       {/* Tabela */}
       <div className="flex flex-col">

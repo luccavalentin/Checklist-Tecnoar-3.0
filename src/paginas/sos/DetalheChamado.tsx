@@ -9,7 +9,6 @@ import {
   ExternalLink,
   FilePlus2,
   FileText,
-  Maximize,
   MessageCircle,
   Navigation,
   Share2,
@@ -30,7 +29,8 @@ import { Confirmacao, Modal, PainelLateral } from '@/componentes/ui/Sobreposicoe
 import { useToast } from '@/componentes/ui/Toast'
 import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
 import { sosAvancar, sosCancelar, sosCompartilhar, sosDetalhe, sosGerarOS } from '@/sos/api'
-import { BotaoMapa, CapturaMapa, MapaSOS, enquadrarMapa, type MapaLeaflet, type MarcadorMapa } from '@/sos/Mapa'
+import { DESENHO_OCORRENCIA } from '@/sos/desenhosOcorrencia'
+import { CapturaMapa, ControlesMapa, MapaSOS, enquadrarMapa, type MapaLeaflet, type MarcadorMapa } from '@/sos/Mapa'
 import { Bloco, Conversa, EnviarMidia, Estrelas, GaleriaAnexos, ItensAtendimento, LinhaDoTempo, ProgressoChamado, SeloStatus } from '@/sos/componentes'
 import { calcularRota, formatarCoordenadas, linkVerNoMapa, pontoDe, type Ponto, type Rota } from '@/sos/geo'
 import { tocarAlerta } from '@/sos/alerta'
@@ -291,7 +291,7 @@ function ConteudoDetalhe({ d }: { d: TipoDetalhe }) {
 
   return (
     <div ref={raiz} className="flex flex-col gap-4">
-      <Cabecalho d={d} tempoAceite={tempoAceite}>
+      <Cabecalho d={d} tempoAceite={tempoAceite} etaMin={rota?.real ? rota.duracaoMin : undefined}>
         <div className="flex flex-wrap gap-2">
           {podeEditar && proxima && (
             <Botao
@@ -360,7 +360,7 @@ function ConteudoDetalhe({ d }: { d: TipoDetalhe }) {
             </Bloco>
           )}
 
-          <BlocoMapa d={d} pontoCliente={pontoCliente} posMecanico={posMecanico} rota={rota} emDeslocamento={emDeslocamento} />
+          <BlocoMapa d={d} pontoCliente={pontoCliente} posMecanico={posMecanico} rota={rota} />
 
           <div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <Bloco titulo="Cliente">
@@ -505,7 +505,7 @@ function ConteudoDetalhe({ d }: { d: TipoDetalhe }) {
 
           <Bloco
             titulo="Mensagens"
-            acao={<span className="text-[11.5px] text-ink-3">Cliente, mecânico e central</span>}
+            acao={<span className="text-[12.5px] text-ink-3">Cliente, mecânico e central</span>}
           >
             <Conversa
               chamadoId={c.id}
@@ -525,7 +525,7 @@ function ConteudoDetalhe({ d }: { d: TipoDetalhe }) {
                   <span className="num text-[13px] text-ink-2">{c.avaliacao_nota}/5</span>
                 </div>
                 {c.avaliacao_comentario && <p className="text-[13.5px] leading-relaxed text-ink-2">“{c.avaliacao_comentario}”</p>}
-                <p className="text-[11.5px] text-ink-3">{dataHoraCurta(c.avaliado_em)}</p>
+                <p className="text-[12.5px] text-ink-3">{dataHoraCurta(c.avaliado_em)}</p>
               </div>
             ) : (
               <p className="text-[13px] text-ink-3">
@@ -586,8 +586,8 @@ function ConteudoDetalhe({ d }: { d: TipoDetalhe }) {
 
 /* ── cabeçalho ──────────────────────────────────────────────────────────── */
 
-function Cabecalho({ d, tempoAceite, children }: { d: TipoDetalhe; tempoAceite: number; children: ReactNode }) {
-  const c = d.chamado
+function Cabecalho({ d, tempoAceite, etaMin, children }: { d: TipoDetalhe; tempoAceite: number; etaMin?: number; children: ReactNode }) {
+  const c = etaMin == null ? d.chamado : { ...d.chamado, eta_min: etaMin }
   return (
     <section
       className={cn(
@@ -641,13 +641,11 @@ function BlocoMapa({
   pontoCliente,
   posMecanico,
   rota,
-  emDeslocamento,
 }: {
   d: TipoDetalhe
   pontoCliente: Ponto | null
   posMecanico: (Ponto & { em: string }) | null
   rota: Rota | null
-  emDeslocamento: boolean
 }) {
   const c = d.chamado
   const mapa = useRef<MapaLeaflet | null>(null)
@@ -666,6 +664,7 @@ function BlocoMapa({
         id: 'cliente',
         ponto: pontoCliente,
         tipo: 'cliente',
+        desenho: DESENHO_OCORRENCIA[c.tipo_ocorrencia] ?? DESENHO_OCORRENCIA.outro,
         // O mesmo pino da Tecnoar da fila, na mesma cor de etapa.
         tom: tomPinoChamado(c.status),
         critico: c.prioridade === 'emergencia' && !ENCERRADOS.includes(c.status),
@@ -677,6 +676,7 @@ function BlocoMapa({
         id: 'mecanico',
         ponto: { lat: posMecanico.lat, lng: posMecanico.lng },
         tipo: 'mecanico',
+        vetor: true,
         sigla: d.mecanico!.nome.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase(),
         rotulo: d.mecanico!.nome.split(' ')[0],
         pulsar: posicaoViva,
@@ -714,22 +714,12 @@ function BlocoMapa({
       {pontoCliente ? (
         <>
           <div className="relative isolate h-60 overflow-hidden rounded-xl border border-line sm:h-72">
-            <MapaSOS marcadores={marcadores} rota={rota?.pontos} rotaEstimada={rota ? !rota.real : undefined} tema="claro" className="size-full">
+            <MapaSOS marcadores={marcadores} rota={rota?.pontos} rotaEstimada={rota ? !rota.real : undefined} rotaTempo={rota ? formatarEta(rota.duracaoMin) : undefined} rotaDistancia={rota ? formatarDistancia(rota.distanciaKm) : undefined} className="size-full">
               <CapturaMapa destino={mapa} />
             </MapaSOS>
             <div className="absolute right-2.5 bottom-7 z-[600]">
-              <BotaoMapa rotulo="Enquadrar" onClick={() => enquadrarMapa(mapa.current, marcadores.map((m) => m.ponto))} className="size-10">
-                <Maximize />
-              </BotaoMapa>
+              <ControlesMapa mapa={mapa} aoEnquadrar={() => enquadrarMapa(mapa.current, marcadores.map((m) => m.ponto))} />
             </div>
-            {emDeslocamento && rota && (
-              <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[600] rounded-lg bg-[#081830]/90 px-3 py-2 text-white shadow-e2 backdrop-blur">
-                <p className="font-display text-[10px] font-semibold tracking-[0.14em] text-white/70 uppercase">{rota.real ? 'Pela estrada' : 'Estimativa'}</p>
-                <p className="num text-[14px] font-semibold">
-                  {formatarDistancia(rota.distanciaKm)} · ~{formatarEta(rota.duracaoMin)}
-                </p>
-              </div>
-            )}
           </div>
           <div className="flex flex-col gap-1">
             <p className="text-[13.5px] leading-snug text-ink">{c.endereco ?? 'Endereço não identificado'}</p>
@@ -776,7 +766,7 @@ function BlocoHorarios({ c }: { c: TipoDetalhe['chamado'] }) {
       <ol className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {marcos.map(([r, v]) => (
           <li key={r} className="min-w-0">
-            <p className="text-[11.5px] text-ink-3">{r}</p>
+            <p className="text-[12.5px] text-ink-3">{r}</p>
             <p className={cn('num text-[13px]', v ? 'font-medium text-ink' : 'text-ink-3')}>{v ? dataHoraCurta(v) : '—'}</p>
           </li>
         ))}
@@ -794,7 +784,7 @@ function BlocoHorarios({ c }: { c: TipoDetalhe['chamado'] }) {
 function Tempo({ rotulo, seg, destaque }: { rotulo: string; seg: number | null | undefined; destaque?: boolean }) {
   return (
     <div className={cn('rounded-lg px-2.5 py-2', destaque ? 'bg-accent-soft' : 'bg-surface-2')}>
-      <p className="truncate text-[11px] text-ink-3">{rotulo}</p>
+      <p className="truncate text-[12.5px] text-ink-3">{rotulo}</p>
       <p className={cn('num text-[14px] font-semibold', destaque ? 'text-accent-ink' : 'text-ink')}>{seg != null ? formatarDuracao(seg) : '—'}</p>
     </div>
   )
@@ -803,7 +793,7 @@ function Tempo({ rotulo, seg, destaque }: { rotulo: string; seg: number | null |
 function Dado({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11.5px] text-ink-3">{rotulo}</dt>
+      <dt className="text-[12.5px] text-ink-3">{rotulo}</dt>
       <dd className="num truncate text-[13px] font-medium text-ink">{valor}</dd>
     </div>
   )
@@ -993,7 +983,7 @@ function ModalLink({
               href={zap}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-ok/40 bg-ok-soft px-4 font-display text-xs font-bold tracking-[0.06em] text-ok-ink uppercase hover:border-ok"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-ok/40 bg-ok-soft px-4 font-display text-xs font-medium text-ok-ink hover:border-ok"
             >
               <MessageCircle aria-hidden className="size-4" /> Enviar ao cliente
             </a>

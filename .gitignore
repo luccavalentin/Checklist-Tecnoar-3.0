@@ -18,6 +18,10 @@ docs/manual/*.png
 output/
 .claude/settings.local.json
 
+# ferramenta de estoque Omie: credenciais e dados comerciais
+ferramentas/omie-estoque/.env
+ferramentas/omie-estoque/dados/
+
 # estado interno da memoria do projeto (local, nao versionado)
 .claude/.memoria-estado.json
 .claude/memoria-sessoes.log

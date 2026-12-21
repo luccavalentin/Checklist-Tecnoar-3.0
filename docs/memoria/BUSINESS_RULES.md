@@ -128,3 +128,16 @@ a armadilha do monolito do SOS em [DATABASE.md](DATABASE.md).
 Três versões oficiais em `public/brand/`; `<Logo>` escolhe pelo tema. **Não**
 criar símbolo reduzido alternativo, recolorir, redesenhar ou substituir a marca
 por texto digitado, iniciais ou interpretação gerada.
+
+## Atendimento por WhatsApp (21/12/2026)
+
+- Cada número é um compartimento: tem as próprias conversas e contatos. O mesmo
+  cliente em dois números são dois contatos.
+- Três tipos de número: **da equipe** (todo o atendimento), **por setor** (o setor e
+  quem estiver na lista) e **particular** (só o dono).
+- Conversa de número particular não é vista nem pela gestão, não é transferida e a IA
+  nunca responde nela.
+- Transferir dá acesso àquela conversa, não ao número. Concluída, uma mensagem nova
+  do cliente abre outro atendimento na fila do número, sem o responsável antigo.
+- Assumir a conversa pausa a IA. Emergência na estrada sai da IA para a equipe.
+- Resultados e configuração da IA aparecem só para a gestão.

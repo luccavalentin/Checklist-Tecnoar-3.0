@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, BarChart3, ClipboardList, Gauge, Printer, RefreshCw, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, BarChart3, Printer, RefreshCw } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { data as fmtData, moeda, numeroBR } from '@/lib/formatos'
@@ -124,7 +124,7 @@ export function Indicadores() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Gestão" titulo="Indicadores" />
+        <CabecalhoPagina titulo="Indicadores" />
         <EstadoSemPermissao />
       </div>
     )
@@ -226,7 +226,6 @@ export function Indicadores() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Gestão"
         titulo="Indicadores"
         meta={
           d ? (
@@ -300,7 +299,6 @@ export function Indicadores() {
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <CartaoDestaque
               rotulo="Saúde operacional"
-              icone={<Gauge />}
               valor={`${numeroBR(saudeOperacional ?? 0, 0)}%`}
               detalhe="pontuação interna de risco, calculada dos gargalos abaixo"
               tom={(saudeOperacional ?? 0) < 70 ? 'critico' : (saudeOperacional ?? 0) < 86 ? 'atencao' : 'ok'}
@@ -308,7 +306,6 @@ export function Indicadores() {
             />
             <CartaoDestaque
               rotulo="Entregue no período"
-              icone={<ClipboardList />}
               valor={numeroBR(d.os_concluidas_periodo, 0)}
               detalhe="ordens de serviço concluídas"
               tom="cyan"
@@ -318,7 +315,6 @@ export function Indicadores() {
             />
             <CartaoDestaque
               rotulo="Faturamento"
-              icone={<BarChart3 />}
               valor={moeda(Number(d.faturamento_periodo))}
               detalhe={`${numeroBR(d.vendas_periodo, 0)} venda(s) no período`}
               tom="accent"
@@ -330,7 +326,6 @@ export function Indicadores() {
             />
             <CartaoDestaque
               rotulo="Pontos de atenção"
-              icone={<ShieldCheck />}
               valor={numeroBR(alertasCriticos, 0)}
               detalhe="itens com impacto direto na entrega"
               tom={alertasCriticos > 0 ? 'atencao' : 'ok'}
@@ -374,7 +369,7 @@ export function Indicadores() {
                   <CabecalhoPainel
                     titulo={g.titulo}
                     descricao={descricaoGrupo(g.titulo)}
-                    acao={<Selo tom={g.cartoes.some((c) => c.alerta) ? 'atencao' : 'ok'} ponto>{g.cartoes.some((c) => c.alerta) ? 'Atenção' : 'Estável'}</Selo>}
+                    acao={<Selo tom={g.cartoes.some((c) => c.alerta) ? 'atencao' : 'ok'}>{g.cartoes.some((c) => c.alerta) ? 'Atenção' : 'Estável'}</Selo>}
                   />
                   <div className="grid gap-3 p-4 sm:grid-cols-2 2xl:grid-cols-3">
                     {g.cartoes.map((c) => (
@@ -439,7 +434,7 @@ export function Indicadores() {
           descricao="Ações corretivas, follow-ups, peças em teste e OS que passaram da data prometida."
           acao={
             alertas.data && alertas.data.length > 0 ? (
-              <Selo tom="critico" ponto>{alertas.data.length} pendência(s)</Selo>
+              <Selo tom="critico">{alertas.data.length} pendência(s)</Selo>
             ) : undefined
           }
         />

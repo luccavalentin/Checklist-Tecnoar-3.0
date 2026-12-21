@@ -83,7 +83,6 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           valor={matriz?.raio_cobertura_km != null ? `${Number(matriz.raio_cobertura_km)} km` : '—'}
           glosa={matriz ? `medidos de ${matriz.nome}` : 'nenhuma base da Tecnoar cadastrada'}
           tom="accent"
-          icone={<Radius />}
           carregando={bases.isLoading}
         />
         <Metrica
@@ -95,7 +94,6 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
               : undefined
           }
           tom="cyan"
-          icone={<Building2 />}
           carregando={bases.isLoading}
         />
         <Metrica
@@ -103,7 +101,6 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           valor={pendente.data ? pendente.data.chamados_fora_30d : '—'}
           glosa="chamados nos últimos 30 dias"
           tom={pendente.data?.chamados_fora_30d ? 'atencao' : 'neutro'}
-          icone={<MapPinOff />}
           carregando={pendente.isLoading}
         />
         <Metrica
@@ -111,7 +108,6 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           valor={vigente != null ? `v${vigente}` : '—'}
           glosa={versaoAtual ? `${versaoAtual.ondas} etapa${versaoAtual.ondas === 1 ? '' : 's'} de despacho` : undefined}
           tom="neutro"
-          icone={<Layers />}
           carregando={politica.isLoading}
         />
       </GradeMetricas>

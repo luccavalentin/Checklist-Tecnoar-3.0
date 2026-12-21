@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react'
-import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
+import { Minus, Plus, Scan } from 'lucide-react'
+import { Circle, MapContainer, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './mapa.css'
+import { montarBase } from './baseMapa'
 import type { Ponto } from './geo'
+import { RotaMapa } from './RotaMapa'
 
 /**
  * Mapa do SOS Tecnoar — o mesmo no app do cliente, no do mecânico e na central.
  *
- * Base: OpenStreetMap, gratuito e sem chave. Os pinos são HTML
- * (DivIcon) com as cores da marca — nada de pino azul genérico: quem olha
- * precisa distinguir num relance "eu", "o mecânico" e "o chamado". Todo
+ * Base clara com as ruas, no estilo do Google Maps (ver `baseMapa.ts`). Os
+ * pinos são HTML (DivIcon) com as cores da marca — nada de pino azul genérico:
+ * quem olha precisa distinguir num relance "eu", "o mecânico" e "o chamado". Todo
  * ponto de SOS (o chamado na central, o veículo no app) é o pino com o logo
  * oficial da Tecnoar; a cor do anel diz a etapa.
  */
@@ -25,6 +28,13 @@ export type TipoMarcador = 'cliente' | 'mecanico' | 'eu' | 'chamado' | 'mecanico
 export type TomPinoSOS = 'espera' | 'campo' | 'fim' | 'encerrado'
 
 export interface MarcadorMapa {
+  /**
+   * Pino desenhado em vetor, com este ícone (SVG) dentro. É o da central: a cor
+   * diz a etapa e o ícone diz o problema, os mesmos do cartão da fila.
+   */
+  desenho?: string
+  /** Mecânico sem a arte 3D dos apps: círculo com as iniciais. */
+  vetor?: boolean
   id: string
   ponto: Ponto
   tipo: TipoMarcador
@@ -49,8 +59,13 @@ export interface MarcadorMapa {
 export interface MapaSOSProps {
   marcadores?: MarcadorMapa[]
   rota?: Ponto[] | null
-  /** Rota estimada (linha reta) desenhada tracejada. */
+  /** Rota estimada (linha reta) desenhada pontilhada. */
   rotaEstimada?: boolean
+  /** Etiqueta sobre a rota: tempo e distância já formatados. */
+  rotaTempo?: string
+  rotaDistancia?: string
+  /** Onde abrir quando não há marcador (a base da oficina, por exemplo). */
+  inicio?: { ponto: Ponto; zoom: number } | null
   centro?: Ponto | null
   zoom?: number
   /** Enquadra todos os marcadores sempre que a lista mudar de composição. */
@@ -71,51 +86,13 @@ export interface MapaSOSProps {
 
 const BRASIL: Ponto = { lat: -15.78, lng: -47.93 }
 
-/* ── a base do mapa ───────────────────────────────────────────────────────
- *
- * Era o OpenStreetMap padrão com `filter: invert(1)` por cima no tema
- * escuro. Duas coisas davam errado, e as duas apareciam na tela:
- *
- * 1. INVERTER UM MAPA COLORIDO NÃO PRODUZ UM MAPA ESCURO. Produz um
- *    NEGATIVO: parque verde vira magenta, água azul vira bege, asfalto vira
- *    branco sujo. Nenhuma dessas cores foi escolhida por ninguém — elas são
- *    o que sobra de uma conta matemática. Ao lado de um app navy e laranja,
- *    o resultado denuncia que o mapa não faz parte do produto.
- *
- * 2. O OSM PADRÃO MOSTRA TUDO. Nome de rua, de bairro, de comércio, pintura
- *    de quadra, uso do solo. Numa tela cujo trabalho é responder "onde está
- *    meu caminhão e onde está o mecânico", isso é ruído competindo com dois
- *    pinos e uma rota.
- *
- * Agora a base é o Gray Canvas do ArcGIS: cinza dessaturado de propósito,
- * desenhado para ser FUNDO de dados. As duas versões (clara e escura) são
- * mapas de verdade, não filtro — então a cor é escolhida, e o laranja da
- * rota e o ciano do mecânico são as únicas cores saturadas da tela.
- *
- * A CARTO foi descartada de novo: `dark_all` e `dark_nolabels` devolvem o
- * MESMO arquivo (md5 idêntico), que é a imagem de "API KEY REQUIRED".
- *
- * As URLs saem de variável de ambiente para trocar de provedor sem mexer em
- * código — ver a nota sobre licença em `docs/produtos-sos/`.
- */
-const BASES = {
-  claro: {
-    base: import.meta.env.VITE_MAPA_CLARO ??
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    nomes: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-  },
-  escuro: {
-    base: import.meta.env.VITE_MAPA_ESCURO ??
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    nomes: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-  },
-} as const
-const ATRIBUICAO = '&copy; Esri, HERE, Garmin, OpenStreetMap'
-
 export function MapaSOS({
   marcadores = [],
   rota,
   rotaEstimada,
+  rotaTempo,
+  rotaDistancia,
+  inicio,
   centro,
   zoom = 13,
   enquadrar = true,
@@ -129,14 +106,15 @@ export function MapaSOS({
   interativo = true,
   children,
 }: MapaSOSProps) {
-  const inicial = centro ?? marcadores[0]?.ponto ?? BRASIL
-  const zoomInicial = centro || marcadores.length ? zoom : 4
+  const inicial = centro ?? marcadores[0]?.ponto ?? inicio?.ponto ?? BRASIL
+  const zoomInicial = centro || marcadores.length ? zoom : (inicio?.zoom ?? 4)
 
   return (
     <div className={['mapa-sos relative isolate overflow-hidden', tema === 'escuro' && 'mapa-sos-escuro', className].filter(Boolean).join(' ')}>
       <MapContainer
         center={[inicial.lat, inicial.lng]}
         zoom={zoomInicial}
+        maxZoom={19}
         zoomControl={false}
         attributionControl
         scrollWheelZoom={interativo}
@@ -146,20 +124,8 @@ export function MapaSOS({
         className="size-full"
         preferCanvas
       >
-        {/* Base e nomes em camadas separadas: assim os rótulos podem ser
-            abaixados sem apagar o desenho das vias — e numa estrada à noite
-            o que importa é a FORMA da via, não o nome de cada travessa. */}
-        <TileLayer key={`base-${tema}`} url={BASES[tema].base} attribution={ATRIBUICAO} maxZoom={16} maxNativeZoom={16} />
-        <TileLayer key={`nomes-${tema}`} url={BASES[tema].nomes} maxZoom={16} maxNativeZoom={16} className="mapa-nomes" />
-        {rota && rota.length > 1 && (
-          <>
-            <Polyline positions={rota.map((p) => [p.lat, p.lng])} pathOptions={{ color: '#081830', weight: 8, opacity: 0.18 }} />
-            <Polyline
-              positions={rota.map((p) => [p.lat, p.lng])}
-              pathOptions={{ color: '#ff6a00', weight: 5, opacity: 0.95, dashArray: rotaEstimada ? '2 10' : undefined, lineCap: 'round' }}
-            />
-          </>
-        )}
+        <Base tema={tema} />
+        {rota && <RotaMapa pontos={rota} estimada={rotaEstimada} tempo={rotaTempo} distancia={rotaDistancia} />}
         {marcadores.map((m) => (
           <Marcador key={m.id} m={m} />
         ))}
@@ -196,6 +162,13 @@ export function MapaSOS({
   )
 }
 
+/** Trocar de tema troca só a base: pinos, rota e câmera ficam. */
+function Base({ tema }: { tema: 'claro' | 'escuro' }) {
+  const mapa = useMap()
+  useEffect(() => montarBase(mapa, tema), [mapa, tema])
+  return null
+}
+
 /* ── pinos ──────────────────────────────────────────────────────────────── */
 
 /**
@@ -227,6 +200,15 @@ function arteDoPino(m: MarcadorMapa): string | null {
   return 'veiculo'
 }
 
+function htmlPinoVetor(m: MarcadorMapa, pulso: string, sel: string): string {
+  return (
+    `<div class="pino-gota tom-${m.tom ?? (m.critico ? 'espera' : 'campo')}${sel}">${pulso}` +
+    '<svg class="pino-gota-corpo" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 48.2C17.6 43.4 3 32.6 3 19.4a17 17 0 0 1 34 0C37 32.6 22.4 43.4 20 48.2Z"/></svg>' +
+    `<svg class="pino-gota-icone" viewBox="0 0 24 24" aria-hidden="true">${m.desenho}</svg>` +
+    `${m.critico ? '<span class="pino-marca-alerta">!</span>' : ''}</div>`
+  )
+}
+
 function htmlPinoMarca(m: MarcadorMapa, pulso: string, sel: string): string {
   const tom = m.tom ? ` tom-${m.tom}` : m.critico ? ' tom-espera' : ''
   const alerta = m.critico ? '<span class="pino-marca-alerta">!</span>' : ''
@@ -252,7 +234,7 @@ function htmlPino(m: MarcadorMapa): string {
       return `<div class="pino-eu${sel}">${pulso}<span class="pino-eu-ponto"></span></div>`
     case 'cliente':
     case 'chamado':
-      return htmlPinoMarca(m, pulso, sel)
+      return m.desenho ? htmlPinoVetor(m, pulso, sel) : htmlPinoMarca(m, pulso, sel)
     case 'mecanico':
     case 'mecanico_livre':
     case 'mecanico_ocupado':
@@ -262,7 +244,7 @@ function htmlPino(m: MarcadorMapa): string {
       const conteudo = m.sigla
         ? `<span class="pino-mec-sigla">${escaparHtml(m.sigla)}</span>`
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      const arteMec = arteDoPino(m)
+      const arteMec = m.vetor ? null : arteDoPino(m)
       const img = arteMec
         ? `<img class="pino-arte" src="/sos/pinos/${arteMec}.png" alt="" draggable="false" ` +
           `onerror="this.closest('.pino-mec').classList.add('pino-sem-arte');this.remove()">`
@@ -293,11 +275,11 @@ const TAMANHO: Record<TipoMarcador, [number, number]> = {
 
 function Marcador({ m }: { m: MarcadorMapa }) {
   const icone = useMemo(() => {
-    const [w, h] = m.premium && m.tipo === 'cliente' ? [52, 68] : TAMANHO[m.tipo]
+    const [w, h] = m.desenho ? [40, 50] : m.vetor ? [38, 38] : m.premium && m.tipo === 'cliente' ? [52, 68] : TAMANHO[m.tipo]
     // Todo pino com arte aponta pela PONTA, que está encostada na base da
-    // imagem (normalizado na exportação). Só o ponto "eu" ancora no centro,
-    // porque ele não aponta — ele É o lugar.
-    const ancoraBase = m.tipo !== 'eu'
+    // imagem (normalizado na exportação). O ponto "eu" e o círculo do mecânico
+    // ancoram no centro, porque não apontam — eles SÃO o lugar.
+    const ancoraBase = m.tipo !== 'eu' && !m.vetor
     return L.divIcon({
       html: htmlPino(m),
       className: 'pino-sos',
@@ -463,6 +445,28 @@ export function BotaoMapa({
     >
       {children}
     </button>
+  )
+}
+
+/** Aproximar, afastar e enquadrar, num bloco só no canto do mapa. */
+export function ControlesMapa({ mapa, aoEnquadrar, className }: { mapa: MutableRefObject<L.Map | null>; aoEnquadrar?: () => void; className?: string }) {
+  const botao = 'flex size-10 items-center justify-center text-[#3c4654] transition-colors hover:bg-[#f1f4f8] active:bg-[#e6ebf1] [&>svg]:size-[18px]'
+  return (
+    <div className={['flex flex-col gap-2', className].filter(Boolean).join(' ')}>
+      {aoEnquadrar && (
+        <button type="button" aria-label="Enquadrar tudo" title="Enquadrar tudo" onClick={aoEnquadrar} className={`mapa-cartao rounded-[10px] ${botao}`}>
+          <Scan />
+        </button>
+      )}
+      <div className="mapa-cartao flex flex-col divide-y divide-[#e4e8ee] overflow-hidden rounded-[10px]">
+        <button type="button" aria-label="Aproximar" title="Aproximar" onClick={() => mapa.current?.zoomIn()} className={botao}>
+          <Plus />
+        </button>
+        <button type="button" aria-label="Afastar" title="Afastar" onClick={() => mapa.current?.zoomOut()} className={botao}>
+          <Minus />
+        </button>
+      </div>
+    </div>
   )
 }
 

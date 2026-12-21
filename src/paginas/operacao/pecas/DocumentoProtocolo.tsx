@@ -73,13 +73,13 @@ export function DocumentoProtocolo({ peca, aoFechar }: { peca: PecaTesteListada;
               <div className="flex flex-col gap-0.5">
                 <span className="font-display text-[15px] font-bold">{empresaNome}</span>
                 {empresa.data?.cnpj && (
-                  <span className="num text-[11px] text-ink-2">CNPJ {mascaraDocumento(empresa.data.cnpj)}</span>
+                  <span className="num text-[12.5px] text-ink-2">CNPJ {mascaraDocumento(empresa.data.cnpj)}</span>
                 )}
-                {empresa.data?.telefone && <span className="text-[11px] text-ink-2">{empresa.data.telefone}</span>}
+                {empresa.data?.telefone && <span className="text-[12.5px] text-ink-2">{empresa.data.telefone}</span>}
               </div>
             </div>
             <div className="flex flex-col items-end">
-              <span className="font-display text-[11px] font-bold tracking-[0.16em] text-ink-2 uppercase">
+              <span className="font-display text-[12.5px] font-medium text-ink-2">
                 {doc === 'protocolo' ? 'Protocolo de recebimento' : doc === 'etiqueta' ? 'Etiqueta' : 'Comprovante de entrega'}
               </span>
               <span className="num text-2xl font-bold">{peca.protocolo}</span>
@@ -131,15 +131,15 @@ export function DocumentoProtocolo({ peca, aoFechar }: { peca: PecaTesteListada;
                 {['Cliente', 'Responsável Tecnoar'].map((r) => (
                   <div key={r} className="flex flex-col gap-1">
                     <div className="h-10 border-b border-ink" />
-                    <span className="text-[11px] font-semibold">{r}</span>
-                    <span className="text-[10px] text-ink-2">Assinatura</span>
+                    <span className="text-[12.5px] font-semibold">{r}</span>
+                    <span className="text-[12px] text-ink-2">Assinatura</span>
                   </div>
                 ))}
               </section>
             </>
           )}
 
-          <footer className="num border-t border-line pt-3 text-center text-[10px] text-ink-2">
+          <footer className="num border-t border-line pt-3 text-center text-[12px] text-ink-2">
             Documento gerado pelo Sistema Operacional Tecnoar em {dataHora(new Date().toISOString())}
           </footer>
         </article>
@@ -152,7 +152,7 @@ export function DocumentoProtocolo({ peca, aoFechar }: { peca: PecaTesteListada;
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="font-display text-[10px] font-bold tracking-[0.16em] text-ink-2 uppercase">{titulo}</h3>
+      <h3 className="font-display text-[12px] font-medium text-ink-2">{titulo}</h3>
       <div className="flex flex-col gap-0.5 rounded border border-line p-3">{children}</div>
     </div>
   )

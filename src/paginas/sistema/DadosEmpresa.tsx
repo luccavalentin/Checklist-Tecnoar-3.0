@@ -111,7 +111,7 @@ export function DadosEmpresa() {
   if (!usuario?.is_admin) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Sistema" titulo="Dados da Empresa" />
+        <CabecalhoPagina titulo="Dados da Empresa" />
         <EstadoSemPermissao descricao="Somente administradores podem ver e editar os dados da empresa." />
       </div>
     )
@@ -157,7 +157,7 @@ export function DadosEmpresa() {
   if (consulta.isLoading) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Sistema" titulo="Dados da Empresa" />
+        <CabecalhoPagina titulo="Dados da Empresa" />
         <EstadoCarregando />
       </div>
     )
@@ -166,7 +166,7 @@ export function DadosEmpresa() {
   if (consulta.isError) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Sistema" titulo="Dados da Empresa" />
+        <CabecalhoPagina titulo="Dados da Empresa" />
         <EstadoErro descricao={mensagemErro(consulta.error)} aoTentarNovamente={() => void consulta.refetch()} />
       </div>
     )
@@ -177,7 +177,6 @@ export function DadosEmpresa() {
   return (
     <form noValidate onSubmit={form.handleSubmit(salvar)} className="flex max-w-4xl flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Sistema"
         titulo="Dados da Empresa"
         acoes={
           <Botao type="submit" variante="primario" iconeInicio={<Save />} carregando={form.formState.isSubmitting}>

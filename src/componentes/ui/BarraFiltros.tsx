@@ -39,15 +39,15 @@ export function BarraFiltros({
 
   return (
     <div className="flex flex-col rounded-t-lg border border-b-0 border-line bg-surface">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
-        <div className="min-w-52 flex-1 sm:max-w-md">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+        <div className="min-w-36 flex-1 sm:max-w-md">
           <Entrada
             value={busca}
             onChange={(e) => aoBuscar(e.target.value)}
             placeholder={placeholder}
             aria-label={placeholder}
             iconeInicio={<Search />}
-            className="h-[34px]"
+            className="h-[38px] max-lg:h-11"
             acaoFim={
               busca ? (
                 <BotaoIcone rotulo="Limpar busca" tamanho="sm" onClick={() => aoBuscar('')}>
@@ -60,7 +60,6 @@ export function BarraFiltros({
 
         {filtros && (
           <Botao
-            tamanho="sm"
             variante={aberto ? 'secundario' : 'neutro'}
             iconeInicio={<Filter />}
             onClick={() => setAberto((v) => !v)}
@@ -75,7 +74,7 @@ export function BarraFiltros({
             {chips.map((c) => (
               <span
                 key={c.id}
-                className="flex h-7 items-center gap-1.5 rounded-full border border-cyan/40 bg-cyan-soft pr-1 pl-2.5 text-[12px] text-ink"
+                className="flex h-7 items-center gap-1.5 rounded-md bg-cyan-soft pr-1 pl-2.5 text-[13px] text-ink"
               >
                 {c.rotulo}
                 <button
@@ -98,8 +97,8 @@ export function BarraFiltros({
 
         <div className="ml-auto flex items-center gap-2">
           {aoAtualizar && (
-            <Botao tamanho="sm" variante="neutro" iconeInicio={<RotateCw />} onClick={aoAtualizar} carregando={atualizando}>
-              Atualizar
+            <Botao variante="neutro" iconeInicio={<RotateCw />} onClick={aoAtualizar} carregando={atualizando} aria-label="Atualizar" className="max-sm:px-3">
+              <span className="max-sm:hidden">Atualizar</span>
             </Botao>
           )}
           {acoes}
@@ -107,7 +106,7 @@ export function BarraFiltros({
       </div>
 
       {filtros && aberto && (
-        <div className={cn('border-t border-line bg-surface-2/45 p-3.5')}>
+        <div className={cn('border-t border-line p-4')}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{filtros}</div>
         </div>
       )}

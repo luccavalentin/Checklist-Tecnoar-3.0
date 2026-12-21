@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Construction } from 'lucide-react'
 import { CabecalhoPagina } from '@/componentes/ui/Painel'
 import { Botao } from '@/componentes/ui/Botao'
-import { grupoDaRota, itemPorRota } from '@/layout/navegacao'
+import { itemPorRota } from '@/layout/navegacao'
 
 /**
  * Módulo previsto, ainda não implantado.
@@ -16,12 +16,11 @@ export function ModuloPendente() {
   const navegar = useNavigate()
 
   const item = itemPorRota(pathname)
-  const grupo = grupoDaRota(pathname)
   const Icone = item?.icone ?? Construction
 
   return (
     <div className="flex flex-col gap-6">
-      <CabecalhoPagina sobretitulo={grupo?.rotulo ?? 'Sistema'} titulo={item?.rotulo ?? 'Módulo'} />
+      <CabecalhoPagina titulo={item?.rotulo ?? 'Módulo'} />
 
       <div className="flex min-h-[26rem] flex-col items-center justify-center gap-5 rounded-lg border border-dashed border-line-strong bg-surface p-10 text-center">
         <span

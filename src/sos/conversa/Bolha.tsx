@@ -104,7 +104,7 @@ export function Bolha({
             <MapPin className="size-[18px] shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Localização</span>
-              <span className="num block text-[11.5px] opacity-75">
+              <span className="num block text-[12.5px] opacity-75">
                 {m.local_lat!.toFixed(5)}, {m.local_lng!.toFixed(5)}
               </span>
             </span>

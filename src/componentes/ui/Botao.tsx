@@ -7,20 +7,20 @@ export type TamanhoBotao = 'sm' | 'md' | 'lg'
 
 const VARIANTES: Record<VarianteBotao, string> = {
   primario:
-    'bg-accent text-on-accent border border-transparent shadow-accent hover:bg-accent-hover active:translate-y-px',
+    'bg-accent text-on-accent border border-transparent font-semibold hover:bg-accent-hover',
   secundario:
-    'bg-cyan-soft text-cyan-ink border border-cyan/45 hover:border-cyan hover:bg-cyan-soft active:translate-y-px',
+    'bg-surface text-cyan-ink border border-line-strong hover:bg-cyan-soft',
   neutro:
-    'bg-transparent text-ink-2 border border-line-strong hover:text-ink hover:bg-surface-2 active:translate-y-px',
+    'bg-surface text-ink border border-line-strong hover:bg-surface-2',
   destrutivo:
-    'bg-transparent text-crit-ink border border-crit/45 hover:bg-crit-soft hover:border-crit active:translate-y-px',
+    'bg-surface text-crit-ink border border-crit/45 hover:bg-crit-soft',
   fantasma: 'bg-transparent text-ink-2 border border-transparent hover:bg-surface-2 hover:text-ink',
 }
 
 const TAMANHOS: Record<TamanhoBotao, string> = {
-  sm: 'h-8 px-3 text-[11px] gap-1.5',
-  md: 'h-10 px-4 text-xs gap-2',
-  lg: 'h-12 px-6 text-[13px] gap-2.5',
+  sm: 'h-8 px-3 text-[13px] gap-1.5 max-lg:min-h-10',
+  md: 'h-[38px] px-4 text-sm gap-2 max-lg:min-h-11',
+  lg: 'h-12 px-6 text-[15px] gap-2.5',
 }
 
 export interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -55,9 +55,9 @@ export const Botao = forwardRef<HTMLButtonElement, BotaoProps>(function Botao(
       disabled={disabled || carregando}
       aria-busy={carregando || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-md font-display font-bold uppercase tracking-[0.06em]',
+        'inline-flex items-center justify-center rounded-md font-medium',
         'transition-colors duration-150 select-none whitespace-nowrap',
-        'disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:active:translate-y-0',
+        'disabled:cursor-not-allowed disabled:opacity-45',
         VARIANTES[variante],
         TAMANHOS[tamanho],
         larguraTotal && 'w-full',

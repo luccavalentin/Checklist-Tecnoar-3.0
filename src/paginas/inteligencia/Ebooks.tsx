@@ -150,7 +150,7 @@ export function Ebooks() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Inteligência" titulo="E-books" />
+        <CabecalhoPagina titulo="E-books" />
         <EstadoSemPermissao />
       </div>
     )
@@ -172,7 +172,6 @@ export function Ebooks() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Inteligência"
         titulo="E-books"
         meta={<span className="num text-[13px] text-ink-3">{ebooks.data?.length ?? 0} documento(s)</span>}
         acoes={
@@ -213,7 +212,7 @@ export function Ebooks() {
                         <Selo tom={e.situacao === 'publicado' ? 'ok' : e.situacao === 'arquivado' ? 'neutro' : 'atencao'}>
                           {e.situacao}
                         </Selo>
-                        <span className="num text-[11px] text-ink-3">v{e.versao}</span>
+                        <span className="num text-[12.5px] text-ink-3">v{e.versao}</span>
                       </span>
                     </button>
                   </li>
@@ -302,7 +301,7 @@ export function Ebooks() {
                         <span className="num w-6 shrink-0 text-[12.5px] text-ink-3">{i + 1}</span>
                         <div className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-[13px] text-ink">{c.titulo}</span>
-                          <span className="truncate text-[11.5px] text-ink-3">
+                          <span className="truncate text-[12.5px] text-ink-3">
                             ART-{String(c.numero).padStart(4, '0')} · v{c.versao}
                             {c.categoria ? ` · ${c.categoria}` : ''}
                           </span>

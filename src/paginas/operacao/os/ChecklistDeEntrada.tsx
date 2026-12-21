@@ -244,21 +244,21 @@ export function ChecklistDeEntrada({
                   <span className="font-display text-[14px] leading-tight font-bold">
                     {e?.nome_fantasia || e?.razao_social || 'Tecnoar Freios'}
                   </span>
-                  {e?.cnpj && <span className="num text-[10px] text-ink-2">CNPJ {mascaraDocumento(e.cnpj)}</span>}
-                  {e?.telefone && <span className="num text-[10px] text-ink-2">{e.telefone}</span>}
-                  {e?.endereco && <span className="text-[10px] text-ink-2">{e.endereco}</span>}
+                  {e?.cnpj && <span className="num text-[12px] text-ink-2">CNPJ {mascaraDocumento(e.cnpj)}</span>}
+                  {e?.telefone && <span className="num text-[12px] text-ink-2">{e.telefone}</span>}
+                  {e?.endereco && <span className="text-[12px] text-ink-2">{e.endereco}</span>}
                 </div>
               </div>
 
               <div className="flex flex-col items-end gap-0.5">
-                <span className="font-display text-[11px] font-bold tracking-[0.16em] text-ink-2 uppercase">
+                <span className="font-display text-[12.5px] font-medium text-ink-2">
                   Checklist de Entrada
                 </span>
                 <span className="num text-2xl leading-none font-bold">
                   OS {String(ordem.numero).padStart(5, '0')}
                 </span>
-                <span className="num text-[10px] text-ink-2">{ROTULO_TIPO_OS[ordem.tipo]}</span>
-                <span className="num text-[10px] text-ink-3">
+                <span className="num text-[12px] text-ink-2">{ROTULO_TIPO_OS[ordem.tipo]}</span>
+                <span className="num text-[12px] text-ink-3">
                   Data de impressão: {dataHora(new Date().toISOString())}
                 </span>
               </div>
@@ -312,13 +312,13 @@ export function ChecklistDeEntrada({
 
             {/* -------------------------------------- legenda + avarias */}
             <section className="evitar-quebra flex flex-col gap-2">
-              <h2 className="font-display text-[11px] font-bold tracking-[0.16em] text-ink-2 uppercase">
+              <h2 className="font-display text-[12.5px] font-medium text-ink-2">
                 Avarias na entrada
               </h2>
 
               <div className="flex flex-wrap gap-x-4 gap-y-1 border-y border-line py-1.5">
                 {LEGENDA_AVARIAS.map((l) => (
-                  <span key={l.valor} className="flex items-center gap-1.5 text-[10px]">
+                  <span key={l.valor} className="flex items-center gap-1.5 text-[12px]">
                     <span className="num flex size-[15px] items-center justify-center border border-ink font-bold">
                       {l.sigla}
                     </span>
@@ -328,16 +328,16 @@ export function ChecklistDeEntrada({
               </div>
 
               {(d?.avarias.length ?? 0) === 0 ? (
-                <p className="text-[11px] text-ink-2 italic">
+                <p className="text-[12.5px] text-ink-2 italic">
                   Nenhuma avaria apontada na entrada deste veículo.
                 </p>
               ) : (
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-[12.5px]">
                   <thead>
                     <tr className="border-b border-ink">
-                      <th className="w-[34px] py-1 pr-2 text-left font-display text-[9.5px] tracking-wider uppercase">Tipo</th>
-                      <th className="w-[190px] py-1 pr-3 text-left font-display text-[9.5px] tracking-wider uppercase">Posição</th>
-                      <th className="py-1 text-left font-display text-[9.5px] tracking-wider uppercase">Observação</th>
+                      <th className="w-[34px] py-1 pr-2 text-left font-display text-[12px]">Tipo</th>
+                      <th className="w-[190px] py-1 pr-3 text-left font-display text-[12px]">Posição</th>
+                      <th className="py-1 text-left font-display text-[12px]">Observação</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -362,19 +362,19 @@ export function ChecklistDeEntrada({
 
             {/* ----------------------------------------- itens do checklist */}
             <section className="flex flex-col gap-3">
-              <h2 className="font-display text-[11px] font-bold tracking-[0.16em] text-ink-2 uppercase">
+              <h2 className="font-display text-[12.5px] font-medium text-ink-2">
                 {d?.checklist.modelo_descricao}
               </h2>
 
               {[...secoesMapa.entries()].map(([secao, itens]) => (
                 <div key={secao} className="evitar-quebra flex flex-col gap-1">
-                  <h3 className="border-b border-ink pb-0.5 font-display text-[11px] font-semibold">{secao}</h3>
+                  <h3 className="border-b border-ink pb-0.5 font-display text-[12.5px] font-semibold">{secao}</h3>
                   <ul className="grid grid-cols-2 gap-x-6">
                     {itens.map((i) => (
-                      <li key={i.id} className="grid grid-cols-[1fr_auto] gap-2 border-b border-line py-1 text-[11px]">
+                      <li key={i.id} className="grid grid-cols-[1fr_auto] gap-2 border-b border-line py-1 text-[12.5px]">
                         <span className="min-w-0">
                           <span>{i.texto}</span>
-                          {i.observacao && <span className="block text-[10px] text-ink-2 italic">{i.observacao}</span>}
+                          {i.observacao && <span className="block text-[12px] text-ink-2 italic">{i.observacao}</span>}
                         </span>
                         <MarcacaoResposta resposta={i.resposta} />
                       </li>
@@ -386,12 +386,12 @@ export function ChecklistDeEntrada({
 
             {/* ---------------------------------- itens de conferência fixos */}
             <section className="evitar-quebra flex flex-col gap-1.5">
-              <h2 className="font-display text-[11px] font-bold tracking-[0.16em] text-ink-2 uppercase">
+              <h2 className="font-display text-[12.5px] font-medium text-ink-2">
                 Conferência de cabine
               </h2>
               <div className="grid grid-cols-5 gap-2">
                 {['Painel', 'Som', 'A/C', 'Vidro', 'Objetos'].map((x) => (
-                  <div key={x} className="flex items-center gap-2 border border-line px-2 py-1.5 text-[11px]">
+                  <div key={x} className="flex items-center gap-2 border border-line px-2 py-1.5 text-[12.5px]">
                     <span aria-hidden className="size-[14px] shrink-0 border border-ink" />
                     {x}
                   </div>
@@ -402,12 +402,12 @@ export function ChecklistDeEntrada({
             {/* ------------------------------------------------ observações */}
             <section className="evitar-quebra grid grid-cols-2 gap-4">
               <Bloco titulo="Problema relatado pelo cliente">
-                <p className="min-h-[52px] text-[11px] leading-relaxed whitespace-pre-wrap">
+                <p className="min-h-[52px] text-[12.5px] leading-relaxed whitespace-pre-wrap">
                   {ordem.problema_alegado || d?.entrada?.observacoes || '—'}
                 </p>
               </Bloco>
               <Bloco titulo="Objetos pessoais visíveis no veículo">
-                <p className="min-h-[52px] text-[11px] leading-relaxed whitespace-pre-wrap">
+                <p className="min-h-[52px] text-[12.5px] leading-relaxed whitespace-pre-wrap">
                   {d?.entrada?.condicao_entrada || '—'}
                 </p>
               </Bloco>
@@ -418,18 +418,18 @@ export function ChecklistDeEntrada({
               {['Cliente / motorista', 'Responsável técnico'].map((r) => (
                 <div key={r} className="flex flex-col gap-1">
                   <div className="h-9 border-b border-ink" />
-                  <span className="text-[10.5px] font-semibold">{r}</span>
-                  <span className="text-[9.5px] text-ink-2">Nome legível, documento e data</span>
+                  <span className="text-[12px] font-semibold">{r}</span>
+                  <span className="text-[12px] text-ink-2">Nome legível, documento e data</span>
                 </div>
               ))}
             </section>
 
-            <p className="border-t border-line pt-2 text-[9px] leading-relaxed text-ink-2">
+            <p className="border-t border-line pt-2 text-[12px] leading-relaxed text-ink-2">
               Declaro que conferi o veículo nas condições descritas acima e que os apontamentos de avaria
               registrados neste documento correspondem ao estado em que o veículo foi entregue à oficina.
             </p>
 
-            <footer className="num text-center text-[9px] text-ink-3">
+            <footer className="num text-center text-[12px] text-ink-3">
               {e?.nome_fantasia || 'Tecnoar Freios'} · Checklist de Entrada da OS{' '}
               {String(ordem.numero).padStart(5, '0')} · gerado pelo Sistema Operacional Tecnoar
             </footer>
@@ -444,7 +444,7 @@ export function ChecklistDeEntrada({
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="font-display text-[9.5px] font-bold tracking-[0.16em] text-ink-2 uppercase">{titulo}</h3>
+      <h3 className="font-display text-[12px] font-medium text-ink-2">{titulo}</h3>
       <div className="flex flex-col border-t border-line pt-1">{children}</div>
     </div>
   )
@@ -462,7 +462,7 @@ function Linha({
   destaque?: boolean
 }) {
   return (
-    <div className="flex gap-2 py-[1px] text-[11px]">
+    <div className="flex gap-2 py-[1px] text-[12.5px]">
       <span className="w-[92px] shrink-0 text-ink-3">{rotulo}</span>
       <span
         className={[mono ? 'num' : '', destaque ? 'font-bold' : '', 'min-w-0 flex-1'].filter(Boolean).join(' ')}
@@ -479,7 +479,7 @@ function MarcacaoResposta({ resposta }: { resposta: RespostaChecklist | null }) 
   const na = resposta === 'nao_se_aplica'
 
   return (
-    <span className="grid grid-cols-3 gap-1 text-[9px]">
+    <span className="grid grid-cols-3 gap-1 text-[12px]">
       <CaixaMarcada rotulo="OK" marcado={ok} />
       <CaixaMarcada rotulo="NOK" marcado={ruim} />
       <CaixaMarcada rotulo="N/A" marcado={na} />
@@ -490,7 +490,7 @@ function MarcacaoResposta({ resposta }: { resposta: RespostaChecklist | null }) 
 function CaixaMarcada({ rotulo, marcado }: { rotulo: string; marcado: boolean }) {
   return (
     <span className="flex items-center gap-1">
-      <span className="num flex size-[13px] items-center justify-center border border-ink text-[9px] font-bold">
+      <span className="num flex size-[13px] items-center justify-center border border-ink text-[12px] font-bold">
         {marcado ? 'X' : ''}
       </span>
       {rotulo}

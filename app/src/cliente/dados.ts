@@ -1,3 +1,4 @@
+import { exibirLinkParaCopiar } from '@/componentes/ui/PopupSistema'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -189,7 +190,7 @@ export function semVinculo(home: HomeCliente | undefined): boolean {
 export async function compartilharAcompanhamento(
   chamadoId: string,
   protocolo: string,
-): Promise<'compartilhado' | 'copiado' | 'cancelado'> {
+): Promise<'compartilhado' | 'copiado' | 'cancelado' | 'exibido'> {
   const token = await sosCompartilhar(chamadoId)
   const url = `${window.location.origin}/acompanhar/${token}`
   const texto = `Acompanhe meu socorro Tecnoar (${protocolo}) ao vivo:`
@@ -206,7 +207,7 @@ export async function compartilharAcompanhamento(
     return 'copiado'
   } catch {
     // Último recurso: o próprio link na tela para a pessoa copiar na mão.
-    window.prompt('Copie o link do acompanhamento:', url)
-    return 'copiado'
+    await exibirLinkParaCopiar(url)
+    return 'exibido'
   }
 }

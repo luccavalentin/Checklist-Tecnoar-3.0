@@ -1,3 +1,4 @@
+import { abrirContato } from '@/componentes/ui/PopupSistema'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -91,7 +92,7 @@ export function CabecalhoOS({
   }, [])
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 border-b border-line bg-canvas/96 px-4 py-2.5 shadow-e1 backdrop-blur-sm sm:-mx-6 sm:px-6">
+    <header className="sticky top-0 z-30 -mx-4 border-b border-line bg-canvas/96 px-4 py-2.5 backdrop-blur-sm sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex w-full min-w-0 flex-1 items-center gap-3 xl:w-auto xl:min-w-[36rem]">
           <BotaoIcone rotulo="Voltar para a lista" onClick={aoVoltar} className="shrink-0">
@@ -104,7 +105,7 @@ export function CabecalhoOS({
                 OS {String(ordem.numero).padStart(5, '0')}
               </h1>
               {ordem.status && (
-                <Selo tom={TOM_COR_STATUS[ordem.status.cor] ?? 'neutro'} ponto>
+                <Selo tom={TOM_COR_STATUS[ordem.status.cor] ?? 'neutro'}>
                   {ordem.status.nome}
                 </Selo>
               )}
@@ -169,7 +170,7 @@ export function CabecalhoOS({
 function Dado({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div className="min-w-0 rounded-md border border-line bg-surface px-2.5 py-1.5">
-      <dt className="lbl text-[9px]">{rotulo}</dt>
+      <dt className="lbl text-[12px]">{rotulo}</dt>
       <dd className="mt-0.5 min-w-0 truncate">{children}</dd>
     </div>
   )
@@ -316,7 +317,7 @@ function BarraAcoes({
           icone={<MessageCircle />}
           rotulo="WhatsApp"
           rotuloCurto="WhatsApp"
-          onClick={() => window.open(acoes.linkWhatsapp!, '_blank', 'noopener,noreferrer')}
+          onClick={() => abrirContato(acoes.linkWhatsapp!)}
         />
       )}
     </>

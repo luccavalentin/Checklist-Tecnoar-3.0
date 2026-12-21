@@ -168,7 +168,7 @@ export function CadastroSimples({ config }: { config: ConfigCadastroSimples }) {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo={config.sobretitulo} titulo={config.titulo} />
+        <CabecalhoPagina titulo={config.titulo} />
         <EstadoSemPermissao />
       </div>
     )
@@ -199,7 +199,7 @@ export function CadastroSimples({ config }: { config: ConfigCadastroSimples }) {
       cabecalho: 'Situação',
       largura: '120px',
       celula: (r) => (
-        <Selo tom={r.situacao === 'ativo' ? 'ok' : 'neutro'} ponto>
+        <Selo tom={r.situacao === 'ativo' ? 'ok' : 'neutro'}>
           {r.situacao === 'ativo' ? 'Ativo' : 'Inativo'}
         </Selo>
       ),
@@ -244,7 +244,6 @@ export function CadastroSimples({ config }: { config: ConfigCadastroSimples }) {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo={config.sobretitulo}
         titulo={config.titulo}
         meta={
           lista.total !== null ? (

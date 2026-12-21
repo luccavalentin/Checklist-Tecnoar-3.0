@@ -5,7 +5,7 @@
 .mapa-sos .leaflet-container {
   width: 100%;
   height: 100%;
-  background: #eceff3;
+  background: #f5f4f1;
   font-family: var(--font-sans, system-ui, sans-serif);
   -webkit-tap-highlight-color: transparent;
 }
@@ -299,39 +299,78 @@
   }
 }
 
-/* Tema escuro (central, torre de controle): o mapa claro do OpenStreetMap
-   invertido e puxado para o azul-marinho da marca. O filtro vale só para os
-   tiles — pinos, rota e balões continuam com as cores reais. */
+/* Tema escuro: só no app do mecânico à noite. O desenho escuro vem da própria
+   base (`baseMapa.ts`), sem filtro por cima. */
 .mapa-sos-escuro .leaflet-container {
-  background: #2b2b2b;
-}
-/* O `invert(1)` saiu: agora o escuro é um MAPA escuro, não um negativo.
-   Ver a nota no topo de Mapa.tsx. */
-
-/* Os nomes ficam legíveis, mas param de competir com os pinos. Numa tela
-   cujo trabalho é responder "onde está meu caminhão", nome de travessa é
-   contexto — e contexto não pode gritar mais alto que o dado. */
-.mapa-nomes {
-  opacity: 0.55;
+  background: #17243a;
 }
 
-.mapa-sos-escuro .mapa-nomes {
-  opacity: 0.42;
+/* Peça branca sobre o mapa: legenda, controles, avisos. */
+.mapa-cartao {
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(16 32 56 / 0.16),
+    0 4px 14px -4px rgb(16 32 56 / 0.22);
 }
 
-/* O mapa entra na família de cor do app.
-   Cinza puro não tem matiz, então `hue-rotate` sozinho não faz nada nele: é
-   preciso o `sepia` primeiro para INJETAR um matiz, e só então girá-lo até o
-   azul-marinho da marca. O resultado continua sendo um mapa legível — muda
-   só a temperatura, não o desenho. É o oposto do `invert`, que destruía as
-   cores em vez de deslocá-las. */
-.mapa-sos-escuro .leaflet-tile-pane {
-  filter: brightness(0.74) sepia(0.42) hue-rotate(178deg) saturate(1.45) contrast(1.02);
+/* ── rota ── */
+.rota-seta {
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+.rota-seta svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+.rota-etiqueta {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1455ad;
+  font: 600 13px/1.1 var(--font-sans, system-ui, sans-serif);
+  white-space: nowrap;
+  box-shadow:
+    0 1px 2px rgb(16 32 56 / 0.2),
+    0 6px 16px -4px rgb(16 32 56 / 0.3);
+}
+/* Caminho quase em pé: a etiqueta vai para o lado, senão cobre as pontas. */
+.rota-etiqueta.ao-lado {
+  transform: translate(14px, -50%);
+}
+.rota-etiqueta strong {
+  font-weight: 700;
+}
+.rota-etiqueta span {
+  color: #5b6470;
+  font-weight: 500;
+  font-size: 12px;
 }
 
-.mapa-sos .leaflet-tile-pane {
-  filter: sepia(0.18) hue-rotate(178deg) saturate(1.15);
+/* ── oficina ── */
+.pino-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #0d1c33;
+  color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 8px rgb(16 32 56 / 0.35);
 }
+.pino-base svg {
+  width: 17px;
+  height: 17px;
+}
+
 .mapa-sos-escuro .leaflet-control-attribution {
   background: rgb(8 24 48 / 0.72);
   color: #94a3b8;
@@ -369,7 +408,7 @@
   object-position: bottom center;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 3px 5px rgb(3 8 16 / 0.55));
+  filter: drop-shadow(0 2px 3px rgb(16 32 56 / 0.35));
 }
 
 .pino-marca:not(.pino-sem-arte) .pino-marca-cabeca,
@@ -393,4 +432,72 @@
 }
 .pino-arte.pino-arte-premium {
   filter: drop-shadow(1px 4px 3px rgb(3 8 16 / 0.3));
+}
+
+/* Sem a arte, o pino da marca (46px) encosta a ponta na base da caixa. */
+.pino-marca.pino-sem-arte {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: -22px;
+}
+
+/* ── pino em gota (central): cor da etapa, ícone do problema ── */
+.pino-gota {
+  --pino-cor: #f06000;
+  position: relative;
+  width: 40px;
+  height: 50px;
+  color: var(--pino-cor);
+  transform-origin: 50% 96%;
+  transition: transform 160ms ease-out;
+}
+.pino-gota.tom-espera {
+  --pino-cor: #d92d2d;
+}
+.pino-gota.tom-fim {
+  --pino-cor: #15803d;
+}
+.pino-gota.tom-encerrado {
+  --pino-cor: #64748b;
+}
+.pino-gota-corpo {
+  position: absolute;
+  inset: 0;
+  width: 40px;
+  height: 50px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgb(16 32 56 / 0.35));
+}
+.pino-gota-corpo path {
+  fill: var(--pino-cor);
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.pino-gota-icone {
+  position: absolute;
+  left: 11px;
+  top: 10.5px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pino-gota .pino-pulso {
+  inset: auto;
+  left: 6px;
+  top: 36px;
+  width: 28px;
+  height: 28px;
+}
+.pino-gota .pino-marca-alerta {
+  top: -4px;
+  right: -4px;
+  background: #0d1c33;
+}
+.pino-gota.pino-selecionado {
+  transform: scale(1.22);
 }

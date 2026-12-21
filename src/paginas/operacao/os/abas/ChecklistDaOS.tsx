@@ -254,7 +254,7 @@ export function AbaChecklist({
               <ClipboardCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-cyan" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium text-ink">{c.modelo_descricao}</span>
-                <span className="num mt-0.5 block text-[11px] text-ink-3">
+                <span className="num mt-0.5 block text-[12.5px] text-ink-3">
                   #{String(c.numero).padStart(5, '0')} · versão {c.versao}
                 </span>
               </span>
@@ -262,7 +262,7 @@ export function AbaChecklist({
                 {c.situacao === 'concluido' ? 'Concluído' : 'Aberto'}
               </Selo>
             </span>
-            <span className="flex flex-wrap items-center gap-2 text-[11.5px] text-ink-3">
+            <span className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
               <span className="inline-flex items-center gap-1">
                 <UserRound aria-hidden className="size-3.5" />
                 {c.responsavel?.nome_completo ?? 'Sem responsável'}
@@ -305,7 +305,7 @@ export function AbaChecklist({
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-[13.5px] font-medium text-ink">{checklistAtual?.modelo_descricao}</span>
-                <span className="num text-[11.5px] text-ink-3">
+                <span className="num text-[12.5px] text-ink-3">
                   versão {checklistAtual?.versao}
                   {checklistAtual?.concluido_em ? ` · concluído em ${dataHora(checklistAtual.concluido_em)}` : ''}
                 </span>
@@ -367,7 +367,7 @@ export function AbaChecklist({
                       {g.negativos > 0 && <Selo tom="critico">{g.negativos}</Selo>}
                       <span
                         className={cn(
-                          'num shrink-0 rounded-full px-2 py-0.5 text-[11.5px]',
+                          'num shrink-0 rounded-full px-2 py-0.5 text-[12.5px]',
                           completo ? 'bg-ok-soft text-ok-ink' : 'bg-surface-2 text-ink-3',
                         )}
                       >
@@ -518,7 +518,7 @@ function ItemChecklist({
       <div className="flex items-start gap-2">
         <span className="min-w-0 flex-1 text-[13px] leading-snug text-ink">{item.texto}</span>
         {item.obrigatorio && !item.resposta && (
-          <span className="lbl shrink-0 text-[9px] text-accent-ink">Obrigatório</span>
+          <span className="lbl shrink-0 text-[12px] text-accent-ink">Obrigatório</span>
         )}
       </div>
 
@@ -533,7 +533,7 @@ function ItemChecklist({
               aria-pressed={marcado}
               onClick={() => aoResponder(o.valor)}
               className={cn(
-                'flex h-8 items-center gap-1.5 rounded-md border px-2.5 font-display text-[11px] font-bold tracking-[0.04em] uppercase transition-colors',
+                'flex h-8 items-center gap-1.5 rounded-md border px-2.5 font-display text-[12.5px] font-medium transition-colors',
                 'disabled:cursor-not-allowed disabled:opacity-50',
                 marcado && o.tom === 'ok' && 'border-ok bg-ok-soft text-ok-ink',
                 marcado && o.tom === 'critico' && 'border-crit bg-crit-soft text-crit-ink',
@@ -563,7 +563,7 @@ function ItemChecklist({
       </div>
 
       {item.observacao && (
-        <p className="text-[11.5px] leading-snug text-ink-2 italic">{item.observacao}</p>
+        <p className="text-[12.5px] leading-snug text-ink-2 italic">{item.observacao}</p>
       )}
     </li>
   )

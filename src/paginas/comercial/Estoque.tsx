@@ -55,14 +55,14 @@ export function Estoque() {
   if (!pode('estoque_vendas', 'visualizar')) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Comercial" titulo="Estoque" />
+        <CabecalhoPagina titulo="Estoque" />
         <EstadoSemPermissao />
       </div>
     )
   }
   return (
     <div className="flex flex-col gap-5">
-      <CabecalhoPagina sobretitulo="Comercial" titulo="Estoque" />
+      <CabecalhoPagina titulo="Estoque" />
       <PainelEstoque />
     </div>
   )
@@ -243,7 +243,7 @@ function PainelEstoque() {
       chave: 'situacao',
       cabecalho: 'Situação',
       largura: '120px',
-      celula: (p) => <Selo tom={SELO_ESTOQUE[p.situacao_estoque].tom} ponto>{SELO_ESTOQUE[p.situacao_estoque].rotulo}</Selo>,
+      celula: (p) => <Selo tom={SELO_ESTOQUE[p.situacao_estoque].tom}>{SELO_ESTOQUE[p.situacao_estoque].rotulo}</Selo>,
     },
     {
       chave: 'acoes',
@@ -478,7 +478,7 @@ function PainelEstoque() {
                       {numeroBR(Number(m.saldo_anterior), 0)} → {numeroBR(Number(m.saldo_posterior), 0)}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-ink-2">{m.motivo || '—'}</span>
-                    <span className="num shrink-0 text-[11.5px] text-ink-3">{dataHora(m.created_at)}</span>
+                    <span className="num shrink-0 text-[12.5px] text-ink-3">{dataHora(m.created_at)}</span>
                   </li>
                 ))}
               </ul>

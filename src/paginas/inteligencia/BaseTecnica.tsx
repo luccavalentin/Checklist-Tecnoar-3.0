@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Brain, FileText, Layers3, Plus, Send, Sparkles } from 'lucide-react'
+import { BookOpen, Brain, Plus, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
 import { data as fmtData } from '@/lib/formatos'
@@ -19,7 +19,7 @@ import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
 import { LeitorArtigo } from './base/LeitorArtigo'
-import { ResumoCadastro } from '@/componentes/padroes/ResumoCadastro'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import type { ArtigoListado, SituacaoArtigo, TabelasUpdate } from '@/tipos/db'
 
 const SELECT_LISTA =
@@ -192,7 +192,7 @@ export function BaseTecnica() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Inteligência" titulo="Base Técnica" />
+        <CabecalhoPagina titulo="Base Técnica" />
         <EstadoSemPermissao />
       </div>
     )
@@ -289,7 +289,7 @@ export function BaseTecnica() {
             ))}
           </Selecao>
         ) : (
-          <Selo tom={MAPA[a.situacao].tom} ponto>{MAPA[a.situacao].rotulo}</Selo>
+          <Selo tom={MAPA[a.situacao].tom}>{MAPA[a.situacao].rotulo}</Selo>
         ),
     },
     {
@@ -328,7 +328,6 @@ export function BaseTecnica() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Inteligência"
         titulo="Base Técnica"
         meta={artigos.total !== null ? <span className="num text-[13px] text-ink-3">{artigos.total.toLocaleString('pt-BR')} artigos</span> : undefined}
         acoes={
@@ -344,40 +343,11 @@ export function BaseTecnica() {
         }
       />
 
-      <ResumoCadastro
-        titulo="Conhecimento técnico"
-        descricao="Artigos técnicos para diagnóstico, bancada, garantia, procedimentos e consulta da Tecnoar IA."
-        itens={[
-          {
-            rotulo: 'Artigos visíveis',
-            valor: artigos.total !== null ? artigos.total.toLocaleString('pt-BR') : '—',
-            detalhe: 'base técnica filtrada',
-            icone: <BookOpen />,
-            tom: 'cyan',
-          },
-          {
-            rotulo: 'Publicados na página',
-            valor: publicadosPagina.toLocaleString('pt-BR'),
-            detalhe: 'prontos para consulta',
-            icone: <FileText />,
-            tom: 'ok',
-          },
-          {
-            rotulo: 'Revisão técnica',
-            valor: revisaoPagina.toLocaleString('pt-BR'),
-            detalhe: 'em revisão/aprovação',
-            icone: <Layers3 />,
-            tom: revisaoPagina ? 'warn' : 'neutro',
-          },
-          {
-            rotulo: 'Uso principal',
-            valor: 'Diagnóstico e IA',
-            detalhe: 'consulta operacional',
-            icone: <Sparkles />,
-            tom: 'accent',
-          },
-        ]}
-      />
+      <GradeMetricas colunas={3}>
+        <Metrica rotulo="Artigos visíveis" valor={artigos.total !== null ? artigos.total.toLocaleString('pt-BR') : '—'} glosa="base técnica filtrada" />
+        <Metrica rotulo="Publicados na página" valor={publicadosPagina.toLocaleString('pt-BR')} glosa="prontos para consulta" />
+        <Metrica rotulo="Revisão técnica" valor={revisaoPagina.toLocaleString('pt-BR')} glosa="em revisão ou aprovação" tom="atencao" alerta={revisaoPagina > 0} />
+      </GradeMetricas>
 
       <div className="flex flex-col">
         <BarraFiltros
@@ -501,7 +471,7 @@ export function BaseTecnica() {
                   rows={20}
                   value={form.conteudo}
                   onChange={(e) => setForm({ ...form, conteudo: e.target.value })}
-                  className="font-mono text-[12.5px]"
+                  className="num text-[12.5px]"
                 />
               )}
             </Campo>

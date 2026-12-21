@@ -45,6 +45,13 @@ a cópia nascer correta.
 - A senha do banco de produção está em `/opt/supabase/.senha-producao` (600) na
   VPS. **Apagar quando a migração terminar.**
 
+- **Ordem de media query no Tailwind**: `min-[1500px]:` perde para `lg:` (px e rem
+  são ordenados à parte). Ponto de corte próprio se escreve em rem: `min-[94rem]:`.
+- **Setor sem cargo com o módulo**: dar o número ao setor não basta; o cargo da
+  pessoa precisa da permissão Atendimento. A tela do número avisa.
+- Desenho de `background` com SVG em classe arbitrária do Tailwind não aparecia na tela;
+  a seta do `Selecao` virou `.seta-selecao` em `theme.css`.
+
 ## Dívida estrutural (não é bug, é custo)
 
 | # | Item | Tamanho |

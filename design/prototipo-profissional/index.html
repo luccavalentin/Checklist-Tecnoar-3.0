@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tecnoar · protótipo</title>
+<script>document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||'claro'</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<aside id="lado" aria-label="Menu"></aside>
+<div id="veu" hidden></div>
+<div id="corpo">
+  <header id="topo"></header>
+  <main id="pag" tabindex="-1"></main>
+</div>
+<nav id="pe" aria-label="Atalhos"></nav>
+<div id="recado" role="status" aria-live="polite"></div>
+<script src="base.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

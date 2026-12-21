@@ -158,15 +158,21 @@ export function PainelNotificacoes({
                 </span>
 
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="text-[13.5px] font-semibold text-ink">{n.titulo}</p>
-                  {n.mensagem && <p className="text-[12.5px] leading-relaxed text-ink-2">{n.mensagem}</p>}
+                  <ConteudoNotificacao
+                    n={n}
+                    aoAbrir={(link) => {
+                      if (!n.lida_em) marcar.mutate({ ids: [n.id], campo: 'lida_em' })
+                      aoFechar()
+                      navegar(link)
+                    }}
+                  />
                   <div className="flex items-center gap-2.5">
-                    <span className="num text-[11px] text-ink-3">{tempoRelativo(n.created_at)}</span>
+                    <span className="num text-[12.5px] text-ink-3">{tempoRelativo(n.created_at)}</span>
                     {!n.lida_em && (
                       <button
                         type="button"
                         onClick={() => marcar.mutate({ ids: [n.id], campo: 'lida_em' })}
-                        className="text-[11.5px] text-cyan-ink hover:underline"
+                        className="text-[12.5px] text-cyan-ink hover:underline"
                       >
                         Marcar como lida
                       </button>
@@ -187,6 +193,24 @@ export function PainelNotificacoes({
         )}
       </div>
     </PainelLateral>
+  )
+}
+
+/** Aviso com endereço interno abre a tela dele; sem endereço é só leitura. */
+function ConteudoNotificacao({ n, aoAbrir }: { n: Notificacao; aoAbrir: (link: string) => void }) {
+  const texto = (
+    <>
+      <span className="text-[13.5px] font-semibold text-ink group-hover:underline">{n.titulo}</span>
+      {n.mensagem && <span className="text-[12.5px] leading-relaxed text-ink-2">{n.mensagem}</span>}
+    </>
+  )
+  // Uma barra só: `//site` seria outro domínio.
+  const interno = n.link && /^\/(?!\/)/.test(n.link) ? n.link : null
+  if (!interno) return <div className="flex flex-col gap-1">{texto}</div>
+  return (
+    <button type="button" onClick={() => aoAbrir(interno)} className="group flex flex-col gap-1 text-left">
+      {texto}
+    </button>
   )
 }
 

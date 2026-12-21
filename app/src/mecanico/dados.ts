@@ -1,3 +1,4 @@
+import { exibirLinkParaCopiar } from '@/componentes/ui/PopupSistema'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/componentes/ui/Toast'
@@ -253,7 +254,7 @@ export function totaisItens(itens: ItemSOS[]): { produtos: number; servicos: num
  * página /acompanhar mostra a posição aproximada e a previsão), para mandar
  * ao gestor da frota ou a quem estiver esperando.
  */
-export async function compartilharAcompanhamento(chamadoId: string, protocolo: string): Promise<'compartilhado' | 'copiado' | 'cancelado'> {
+export async function compartilharAcompanhamento(chamadoId: string, protocolo: string): Promise<'compartilhado' | 'copiado' | 'cancelado' | 'exibido'> {
   const token = await sosCompartilhar(chamadoId)
   const url = `${window.location.origin}/acompanhar/${token}`
   const texto = `Acompanhe o atendimento Tecnoar (${protocolo}) ao vivo:`
@@ -265,8 +266,13 @@ export async function compartilharAcompanhamento(chamadoId: string, protocolo: s
       if ((e as Error)?.name === 'AbortError') return 'cancelado'
     }
   }
-  await navigator.clipboard.writeText(`${texto} ${url}`)
-  return 'copiado'
+  try {
+    await navigator.clipboard.writeText(`${texto} ${url}`)
+    return 'copiado'
+  } catch {
+    await exibirLinkParaCopiar(url)
+    return 'exibido'
+  }
 }
 
 /** Linha do histórico de OS do veículo (lida direto do Checklist). */

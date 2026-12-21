@@ -45,7 +45,7 @@ export function TecnoarIA() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Inteligência" titulo="Tecnoar IA" />
+        <CabecalhoPagina titulo="Tecnoar IA" />
         <EstadoSemPermissao />
       </div>
     )
@@ -57,11 +57,10 @@ export function TecnoarIA() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Inteligência"
         titulo="Tecnoar IA"
         meta={
           <div className="flex flex-wrap items-center gap-2">
-            <Selo tom={configurada ? (s?.status === 'erro' ? 'critico' : 'ok') : 'neutro'} ponto>
+            <Selo tom={configurada ? (s?.status === 'erro' ? 'critico' : 'ok') : 'neutro'}>
               {configurada ? (s?.status === 'erro' ? 'Com erro' : 'Ativa') : 'Não configurada'}
             </Selo>
             <span className="text-[13px] text-ink-3">

@@ -1,0 +1,38 @@
+.tec-popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid #426d87;
+  border-radius: 24px;
+  color: #f0f6ff;
+  background: linear-gradient(145deg, #173247, #0a1b2e 65%);
+  box-shadow: inset 0 1px 1px #bbecff55, 0 24px 72px #0009;
+  font-family: inherit;
+  color-scheme: dark;
+}
+.tec-popup::backdrop { background: #020c1bcc; backdrop-filter: blur(5px); }
+.tec-popup-marca { position: relative; display: flex; justify-content: center; padding: 20px 54px 16px; border-bottom: 1px solid #35516a; }
+.tec-popup-marca img { width: auto; height: 44px; }
+.tec-popup-marca button { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; color: #bed5e8; background: #132b41; font-size: 27px; cursor: pointer; }
+.tec-popup-conteudo { padding: 22px 24px 24px; text-align: center; }
+.tec-popup-icone { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; margin-bottom: 16px; border: 1px solid #60849c; border-radius: 18px; color: #ff9a42; background: linear-gradient(145deg, #304f66, #0b1e31); box-shadow: inset 0 1px 2px #d1f1ff66, 0 6px 12px #0005; }
+.tec-popup h2 { margin: 0 0 10px; color: #f0f6ff; font-size: 22px; font-weight: 750; line-height: 1.2; }
+.tec-popup p { margin: 0; color: #bed1e3; font-size: 14px; line-height: 1.55; }
+.tec-popup input { box-sizing: border-box; width: 100%; min-width: 0; margin-top: 20px; padding: 13px 14px; border: 1px solid #42627b; border-radius: 12px; color: #f0f6ff; background: #061526; font-size: 16px; text-align: center; }
+.tec-popup p.tec-popup-status { margin: 8px 0 14px; min-height: 22px; color: #c4e8ff; font-size: 12px; }
+.tec-popup-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.tec-popup-acoes > * { display: flex; flex: 1 1 150px; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 12px; border: 1px solid #4f728a; border-radius: 13px; background: linear-gradient(#26445c, #132c43); color: #e6f2ff; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 1px #c4eaff44, 0 4px 7px #0003; }
+.tec-popup-acoes > a, .tec-popup-acoes > .tec-popup-primario { border-color: #ffb05b; background: linear-gradient(#ff9a28, #f66a00 58%, #da4d00); color: #081b30; }
+.tec-popup :focus-visible { outline: 3px solid #00afef; outline-offset: 3px; }
+.tec-popup-acoes > *:active { transform: translateY(1px); }
+@media (max-width: 360px) { .tec-popup-conteudo { padding: 18px; } }
+
+.tec-marca-popup { display: flex; align-items: center; margin-bottom: 12px; }
+.tec-marca-popup img { width: auto; height: 34px; }
+.tec-marca-escura { display: none; }
+.dark .tec-marca-clara { display: none; }
+.dark .tec-marca-escura { display: block; }

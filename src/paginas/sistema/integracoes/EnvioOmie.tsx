@@ -101,9 +101,9 @@ export function EnvioOmie({
         descricao="Registros criados aqui que ainda não existem no ERP. Reenviar não duplica: a Omie atualiza pelo código de integração."
         acao={
           totalPendente > 0 ? (
-            <Selo tom="atencao" ponto>{totalPendente} pendente(s)</Selo>
+            <Selo tom="atencao">{totalPendente} pendente(s)</Selo>
           ) : (
-            <Selo tom="ok" ponto>Tudo no ERP</Selo>
+            <Selo tom="ok">Tudo no ERP</Selo>
           )
         }
       />
@@ -143,7 +143,7 @@ export function EnvioOmie({
                 </div>
 
                 {comErro > 0 && (
-                  <span className="inline-flex items-center gap-1.5 text-[11.5px] text-crit-ink">
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] text-crit-ink">
                     <TriangleAlert aria-hidden className="size-3.5" />
                     {comErro} com recusa anterior
                   </span>

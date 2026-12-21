@@ -42,7 +42,7 @@ export function WizardEtapas({ etapas, etapaAtual, onIrPara, permiteNavegar = fa
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full text-[12px] font-semibold',
                   estaConcluida && 'bg-ok text-white',
-                  estaAtiva && 'bg-accent text-white',
+                  estaAtiva && 'bg-accent text-on-accent',
                   !estaConcluida && !estaAtiva && 'bg-surface-2 text-ink-3',
                 )}
               >

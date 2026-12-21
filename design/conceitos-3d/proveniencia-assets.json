@@ -1,0 +1,51 @@
+{
+  "date": "2026-10-22",
+  "assets": [
+    {
+      "name": "caminhao-e-assistencia-ultrarrealista-v1",
+      "generatedWith": "image_gen built-in",
+      "promptFile": "design/conceitos-3d/PROMPTS-ULTRARREALISTAS.md",
+      "source": "app/public/sos/redesign-3d/caminhao-e-assistencia-ultrarrealista-v1.png",
+      "shipping": "app/public/sos/redesign-3d/caminhao-e-assistencia-ultrarrealista-v1.webp",
+      "conversion": {
+        "tool": "sharp",
+        "quality": 88,
+        "alphaQuality": 95,
+        "width": 1000
+      },
+      "hashes": {
+        "png": {
+          "sha256": "1d0f617aaa07b06418226cc3ccc7f860d494cec2bc162a16caa3c324e7fe1864",
+          "bytes": 2204122
+        },
+        "webp": {
+          "sha256": "838666bb6656140fad0ef41a349722a2217ed2afefbb33117159dfb606bf6fc7",
+          "bytes": 131458
+        }
+      }
+    },
+    {
+      "name": "pino-caminhao-3d-v1",
+      "generatedWith": "image_gen built-in",
+      "promptFile": "design/conceitos-3d/PROMPTS-ULTRARREALISTAS.md",
+      "source": "app/public/sos/redesign-3d/pino-caminhao-3d-v1.png",
+      "shipping": "app/public/sos/redesign-3d/pino-caminhao-3d-v1.webp",
+      "conversion": {
+        "tool": "sharp",
+        "quality": 88,
+        "alphaQuality": 95,
+        "width": 256
+      },
+      "hashes": {
+        "png": {
+          "sha256": "5de04abdbf0b0d9bc01893ccfd7163c76148bebf4edb7fb61972d32d6b046d26",
+          "bytes": 1175611
+        },
+        "webp": {
+          "sha256": "901e28d3bb0c2d6c023210e350366227baceeca63cbe74c413c8221cab31e147",
+          "bytes": 13090
+        }
+      }
+    }
+  ]
+}

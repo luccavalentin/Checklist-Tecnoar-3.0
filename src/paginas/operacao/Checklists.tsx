@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { cn } from '@/lib/utils'
-import { ArrowLeft, CheckCircle2, ClipboardCheck, Clock, Play, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ClipboardCheck, Play, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { dataHora, mensagemErro } from '@/lib/utils'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Abas } from '@/componentes/ui/Abas'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
@@ -27,73 +27,6 @@ import { ROTULO_TIPO_CHECKLIST } from './checklists/rotulos'
 import type { ChecklistListado, ChecklistModelo, SituacaoChecklist, TipoChecklist } from '@/tipos/db'
 
 export { ROTULO_TIPO_CHECKLIST } from './checklists/rotulos'
-
-/* ═══════════════════════════════════════════════════════════════
-   KPI CARD ENTERPRISE — Design Compacto
-   ═══════════════════════════════════════════════════════════════ */
-function KpiChecklist({ valor, rotulo, cor, icone, indice }: {
-  valor: string | number; rotulo: string; cor: string; icone: React.ReactNode; indice: number
-}) {
-  return (
-    <div
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-white/5',
-        'bg-gradient-to-br from-[var(--c-surface)] via-[var(--c-surface-2)] to-[var(--c-surface)]',
-        'p-3 transition-all duration-300 ease-out',
-        'hover:border-white/10 hover:shadow-xl hover:shadow-black/10',
-        'hover:-translate-y-0.5',
-        'before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:opacity-0 before:transition-opacity before:duration-300',
-        'hover:before:opacity-100'
-      )}
-      style={{
-        /* `both` segura o estado inicial no atraso e o final depois. Sem opacidade
-           fixa no estilo, o cartão nunca fica invisível se a animação falhar. */
-        animation: 'tec-surgir 0.4s ease-out both',
-        animationDelay: `${indice * 60}ms`,
-      }}
-    >
-      {/* Glow effect */}
-      <div
-        className="absolute -right-4 -top-4 h-16 w-16 rounded-full blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-50"
-        style={{ background: cor, opacity: 0.12 }}
-      />
-
-      {/* Content */}
-      <div className="relative flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--c-ink-3)]">{rotulo}</span>
-          <span className="truncate font-mono text-lg font-bold tracking-tight text-[var(--c-ink)] transition-transform duration-200 group-hover:scale-105 min-[400px]:text-xl">
-            {valor}
-          </span>
-        </div>
-
-        {/* Icon container */}
-        <div
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-105 min-[400px]:flex"
-          style={{
-            background: `linear-gradient(135deg, ${cor}20, ${cor}8)`,
-            boxShadow: `0 0 16px ${cor}25`,
-          }}
-        >
-          <div style={{ color: cor }} className="scale-110">
-            {icone}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom progress bar */}
-      <div className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[var(--c-line)]/20">
-        <div
-          className="h-full rounded-full transition-all duration-500 group-hover:w-full"
-          style={{
-            width: '35%',
-            background: `linear-gradient(90deg, ${cor}, ${cor}60, transparent)`,
-          }}
-        />
-      </div>
-    </div>
-  )
-}
 
 const TIPOS_CHECKLIST_OPERACAO: TipoChecklist[] = ['tecnico_inicial', 'final_os']
 const DESCRICAO_RECORTE: Record<'todos' | 'tecnico_inicial' | 'final_os', string> = {
@@ -412,11 +345,7 @@ export function Checklists() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent" />
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-        </div>
-        <h1 className="font-display text-xl font-bold text-ink">Checklists</h1>
+        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Checklists</h1>
         <EstadoSemPermissao />
       </div>
     )
@@ -434,11 +363,7 @@ export function Checklists() {
             <ArrowLeft />
           </BotaoIcone>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="h-0.5 w-6 rounded-full bg-accent" />
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-            </div>
-            <h1 className="font-display text-xl font-bold text-ink">{consultando ? 'Checklist' : 'Executar Checklist'}</h1>
+            <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">{consultando ? 'Checklist' : 'Executar Checklist'}</h1>
           </div>
         </div>
         <ExecutarChecklist checklistId={execucaoAberta} aoConcluir={() => setParams({})} />
@@ -456,9 +381,9 @@ export function Checklists() {
           <div>
             <div className="flex items-center gap-2">
               <span className="h-0.5 w-6 rounded-full bg-accent" />
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">{ROTULO_TIPO_CHECKLIST[modeloAberto.tipo]}</p>
+              <p className="text-[12px] font-medium text-ink-3">{ROTULO_TIPO_CHECKLIST[modeloAberto.tipo]}</p>
             </div>
-            <h1 className="font-display text-xl font-bold text-ink">{modeloAberto.descricao}</h1>
+            <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">{modeloAberto.descricao}</h1>
           </div>
         </div>
         <EditorModelo modelo={modelos.data?.find((m) => m.id === modeloAberto.id) ?? modeloAberto} />
@@ -474,7 +399,7 @@ export function Checklists() {
       celula: (c) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-ink">{c.modelo_descricao}</span>
-          <span className="num truncate text-[11.5px] text-ink-3">
+          <span className="num truncate text-[12.5px] text-ink-3">
             {ROTULO_TIPO_CHECKLIST[c.tipo]} · v{c.versao}
           </span>
         </div>
@@ -489,7 +414,7 @@ export function Checklists() {
         c.veiculo ? (
           <div className="flex flex-col">
             <span className="num font-medium">{c.veiculo.placa}</span>
-            {c.ordem && <span className="num text-[11.5px] text-ink-3">OS {String(c.ordem.numero).padStart(5, '0')}</span>}
+            {c.ordem && <span className="num text-[12.5px] text-ink-3">OS {String(c.ordem.numero).padStart(5, '0')}</span>}
           </div>
         ) : c.setor ? (
           <span>{c.setor}</span>
@@ -510,7 +435,7 @@ export function Checklists() {
       cabecalho: 'Situação',
       largura: '140px',
       celula: (c) => (
-        <Selo tom={c.situacao === 'concluido' ? 'ok' : c.situacao === 'cancelado' ? 'critico' : 'info'} ponto>
+        <Selo tom={c.situacao === 'concluido' ? 'ok' : c.situacao === 'cancelado' ? 'critico' : 'info'}>
           {c.situacao === 'concluido' ? 'Concluído' : c.situacao === 'cancelado' ? 'Cancelado' : 'Em andamento'}
         </Selo>
       ),
@@ -576,11 +501,7 @@ export function Checklists() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full bg-accent" />
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-3">Operação</p>
-          </div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Checklists</h1>
+          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Checklists</h1>
           <p className="text-[13px] text-ink-2">{DESCRICAO_RECORTE[recorte]}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -594,20 +515,16 @@ export function Checklists() {
 
       {/* Cards de Estatísticas */}
       {stats && (
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <KpiChecklist
-            indice={0} valor={stats.total} rotulo="Total" cor="#F97316" icone={<ClipboardCheck className="size-4" />}
+        <GradeMetricas colunas={4}>
+          <Metrica valor={stats.total} rotulo="Total"
           />
-          <KpiChecklist
-            indice={1} valor={stats.emAndamento} rotulo="Em Andamento" cor="#EAB308" icone={<Clock className="size-4" />}
+          <Metrica valor={stats.emAndamento} rotulo="Em Andamento"
           />
-          <KpiChecklist
-            indice={2} valor={stats.concluidos} rotulo="Concluídos" cor="#22C55E" icone={<CheckCircle2 className="size-4" />}
+          <Metrica valor={stats.concluidos} rotulo="Concluídos"
           />
-          <KpiChecklist
-            indice={3} valor={stats.cancelados} rotulo="Cancelados" cor="#DC2626" icone={<Trash2 className="size-4" />}
+          <Metrica valor={stats.cancelados} rotulo="Cancelados"
           />
-        </div>
+        </GradeMetricas>
       )}
 
       <Abas
@@ -654,7 +571,7 @@ export function Checklists() {
                   <li key={m.id} className="flex flex-wrap items-center gap-3 p-4">
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-[13.5px] font-medium text-ink">{m.descricao}</span>
-                      <span className="num text-[11.5px] text-ink-3">versão {m.versao_atual}</span>
+                      <span className="num text-[12.5px] text-ink-3">versão {m.versao_atual}</span>
                     </div>
                     {m.situacao === 'inativo' && <Selo tom="neutro">Inativo</Selo>}
                     {podeCriar && m.situacao === 'ativo' && (

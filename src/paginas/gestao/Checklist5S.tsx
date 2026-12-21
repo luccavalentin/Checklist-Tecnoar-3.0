@@ -240,7 +240,7 @@ export function Checklist5S() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina sobretitulo="Gestão" titulo="Checklist Diário / 5S" />
+        <CabecalhoPagina titulo="Checklist Diário / 5S" />
         <EstadoSemPermissao />
       </div>
     )
@@ -253,7 +253,7 @@ export function Checklist5S() {
           <BotaoIcone rotulo="Voltar" onClick={() => setParams({})}>
             <ArrowLeft />
           </BotaoIcone>
-          <CabecalhoPagina sobretitulo="Gestão" titulo="Checklist diário 5S" />
+          <CabecalhoPagina titulo="Checklist diário 5S" />
         </div>
         <ExecutarChecklist checklistId={execucao} aoConcluir={() => setParams({})} />
       </div>
@@ -293,7 +293,7 @@ export function Checklist5S() {
       cabecalho: 'Status',
       largura: '140px',
       celula: (a) => (
-        <Selo tom={a.status === 'concluida' ? 'ok' : a.status === 'cancelada' ? 'neutro' : a.status === 'em_andamento' ? 'info' : 'atencao'} ponto>
+        <Selo tom={a.status === 'concluida' ? 'ok' : a.status === 'cancelada' ? 'neutro' : a.status === 'em_andamento' ? 'info' : 'atencao'}>
           {ROTULO_STATUS[a.status]}
         </Selo>
       ),
@@ -322,7 +322,6 @@ export function Checklist5S() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        sobretitulo="Gestão"
         titulo="Checklist Diário / 5S"
         meta={<span className="num text-[13px] text-ink-3">{fmtData(hoje)}</span>}
         acoes={
@@ -375,11 +374,11 @@ export function Checklist5S() {
                     descricao={modelo?.descricao ?? 'Modelo não configurado'}
                     acao={
                       exec ? (
-                        <Selo tom={exec.situacao === 'concluido' ? 'ok' : 'info'} ponto>
+                        <Selo tom={exec.situacao === 'concluido' ? 'ok' : 'info'}>
                           {exec.situacao === 'concluido' ? 'Concluído' : 'Em andamento'}
                         </Selo>
                       ) : (
-                        <Selo tom="atencao" ponto>Pendente</Selo>
+                        <Selo tom="atencao">Pendente</Selo>
                       )
                     }
                   />
@@ -454,7 +453,7 @@ export function Checklist5S() {
                     <span className="num w-24 text-[12.5px] text-ink-2">{fmtData(c.data_referencia)}</span>
                     <span className="flex-1 truncate text-[13px] text-ink">{c.modelo_descricao}</span>
                     {c.setor && <span className="text-[12px] text-ink-3">{c.setor}</span>}
-                    <Selo tom={c.situacao === 'concluido' ? 'ok' : 'info'} ponto>
+                    <Selo tom={c.situacao === 'concluido' ? 'ok' : 'info'}>
                       {c.situacao === 'concluido' ? 'Concluído' : 'Em andamento'}
                     </Selo>
                     <Botao tamanho="sm" variante="fantasma" onClick={() => setParams({ exec: c.id })}>Abrir</Botao>

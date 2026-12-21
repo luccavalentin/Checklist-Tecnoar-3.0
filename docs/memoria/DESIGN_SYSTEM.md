@@ -44,6 +44,16 @@ Estado operacional mantém cor semântica e **nunca** é comunicado só pela cor
 Tokens do Checklist em `src/styles/theme.css` (Tailwind v4, sem
 `tailwind.config.js`).
 
+### Checklist: visual de 21/12/2026
+
+- Menu lateral marinho nos dois temas (`--c-menu*`); laranja só na ação
+  principal da tela e em contador; ciano para seleção e link.
+- Indicadores em faixa única (`GradeMetricas` + `Metrica`), não em cartões soltos.
+  Situação é ponto colorido + texto (`Selo`), nunca pílula preenchida.
+- Raios de 4 a 8 px e nenhuma sombra em repouso; sombra só no que flutua.
+- WhatsApp sempre com o símbolo oficial (`marca/IconeWhatsApp.tsx`; `oficial` = verde).
+- Celular: `BarraAtalhos` fixa embaixo; alvo de toque de 40 px para cima.
+
 ## Tipografia
 
 App SOS: **Geist** e **Geist Mono** locais em `app/public/fonts`, declaradas em

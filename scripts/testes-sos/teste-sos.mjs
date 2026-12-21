@@ -414,7 +414,7 @@ await etapa('vigia sem nada vencido não avisa ninguém', async () => {
   return r
 })
 const ch3 = await etapa('terceiro SOS (para o vigia)', () =>
-  um(ids.cliente2, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"parado","latitude":-22.9,"longitude":-43.2}'::jsonb)`),
+  um(ids.cliente2, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"parado","latitude":-23.5,"longitude":-46.6}'::jsonb)`),
 )
 await etapa('vigia: prazo de aceite vencido → nível 1, mecânicos e central avisados de novo', async () => {
   await um(null, `update public.sos_chamados set espera_desde = now() - interval '130 seconds' where id = '${ch3.id}'`)
@@ -452,7 +452,7 @@ await etapa('vigia: mecânico atribuído não respondeu → volta para todos', a
   return c[0].status
 })
 await etapa('mecânico 1 aceita; previsão inicial guardada', async () => {
-  await um(ids.mec1, `select public.sos_aceitar('${ch3.id}', -22.95, -43.25)`)
+  await um(ids.mec1, `select public.sos_aceitar('${ch3.id}', -23.55, -46.65)`)
   return um(null, `select eta_inicial_min from public.sos_chamados where id = '${ch3.id}'`)
 })
 await etapa('vigia: deslocamento atrasado e sem posição → central e mecânico avisados', async () => {
@@ -465,7 +465,7 @@ await etapa('vigia: deslocamento atrasado e sem posição → central e mecânic
   return r
 })
 await etapa('posição voltou → "sem sinal" pode ser avisado de novo', async () => {
-  await um(ids.mec1, `select public.sos_registrar_posicao('${ch3.id}', -22.93, -43.22, 10)`)
+  await um(ids.mec1, `select public.sos_registrar_posicao('${ch3.id}', -23.53, -46.62, 10)`)
   return um(null, `select sinal_avisado_em is null from public.sos_chamados where id = '${ch3.id}'`)
 })
 await etapa('etapa guardada sem sinal vale na hora do aparelho (com limites)', async () => {
@@ -1129,7 +1129,7 @@ const prestParceiro = await etapa('ondas: cenário limpo com um parceiro cadastr
   return p
 })
 
-const chOnda = await etapa('ondas: onda 1 oferece só à Tecnoar de até 60 km', async () => {
+const chOnda = await etapa('ondas: onda 1 oferece só à Tecnoar na cobertura de 80 km', async () => {
   await um(IDS_ONDAS.cliente3, `select public.sos_registrar_conta('Rodoviário Avulso', '11 96666-5555')`)
   await um(IDS_ONDAS.cliente3, `select public.sos_cadastrar_veiculo('RDV7A11', 'Scania R450', 'cavalo')`)
   const c = await um(IDS_ONDAS.cliente3, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"freios","latitude":-23.5,"longitude":-46.6}'::jsonb)`)
@@ -1137,10 +1137,17 @@ const chOnda = await etapa('ondas: onda 1 oferece só à Tecnoar de até 60 km',
   if (c.onda_atual !== 1) throw new Error(`onda ${c.onda_atual}`)
   if (of.length !== 1 || of[0].mecanico_id !== ids.mec1) throw new Error(JSON.stringify(of))
   console.log('   onda 1:', of.length, 'oferta(s), a', of[0].km, 'km — só mecânico próprio')
+  const med = await como(null, `select distancia_origem, round(proximidade_km) as prox, cobertura_km, motivo_selecao
+                                from public.sos_ofertas where chamado_id = '${c.id}'`)
+  // As três medidas ficam separadas na oferta: a que selecionou veio da
+  // posição recente; a cobertura é nula porque nenhuma base tem coordenada
+  // neste cenário — e nulo aqui significa "não medida", não "zero".
+  if (med[0].distancia_origem !== 'posicao' || med[0].cobertura_km !== null) throw new Error(JSON.stringify(med))
+  if (!/posição recente/.test(med[0].motivo_selecao)) throw new Error(med[0].motivo_selecao)
   return c
 })
 
-await etapa('ondas: mecânico de 90 km não recebe oferta nem vê o chamado', async () => {
+await etapa('ondas: mecânico a 90 km está fora da cobertura — sem oferta e sem RLS', async () => {
   const of = await um(null, `select count(*)::int from public.sos_ofertas where chamado_id = '${chOnda.id}' and mecanico_id = '${ids.mec2}'`)
   const ve = await comoPapel(ids.mec2, `select count(*)::int as n from public.sos_chamados where id = '${chOnda.id}'`)
   const fila = await um(ids.mec2, `select jsonb_array_length((public.sos_home_mecanico())->'aguardando')`)
@@ -1154,25 +1161,23 @@ await etapa('ondas: parceiro não é chamado enquanto a Tecnoar tem a vez', asyn
   return 'parceiro em espera'
 })
 
-await etapa('ondas: recusado perto, a vez é da Tecnoar longe — não do parceiro perto', async () => {
+await etapa('ondas: esgotada a equipe própria na cobertura, entra o parceiro autorizado', async () => {
   await um(ids.mec1, `select public.sos_recusar('${chOnda.id}', 'Estou em outra ponta da cidade')`)
   const c = await um(null, `select to_jsonb(c) from public.sos_chamados c where c.id = '${chOnda.id}'`)
   const of = await como(null, `select mecanico_id, onda, round(distancia_km) as km from public.sos_ofertas where chamado_id = '${chOnda.id}' and resposta is null`)
-  // A onda 2 ("Tecnoar — todos", 0–60 km) fica vazia: mec1 recusou e mec2
-  // está a 90 km. O despacho não espera o cronômetro de uma onda vazia e
-  // chega à onda 3 (Tecnoar, 60–120 km), onde mec2 entra. O parceiro de
-  // Santos, mesmo mais perto, continua esperando: é a prioridade da Tecnoar.
+  // A onda 2 ("Tecnoar — reforço", 0–80 km) fica vazia: mec1 recusou e mec2
+  // está a 90 km, FORA da cobertura de 80 km. O despacho não cumpre o
+  // cronômetro de uma onda vazia e abre a onda 3, o parceiro autorizado.
+  //
+  // Mec2 continua sem receber oferta, e é esse o ponto da política de 80 km:
+  // na versão antiga havia uma onda "Tecnoar 60–120 km" e, no fim, uma onda
+  // de 3000 km que oferecia a qualquer um. Passar dos 80 km agora é expansão
+  // de área — onda cadastrada e DESLIGADA — ou decisão da central.
   if (c.onda_atual !== 3) throw new Error(`onda ${c.onda_atual}`)
-  if (of.length !== 1 || of[0].mecanico_id !== ids.mec2) throw new Error(JSON.stringify(of))
-  return { onda: c.onda_atual, para: 'Tecnoar a ' + of[0].km + ' km', parceiro: 'ainda esperando' }
-})
-
-await etapa('ondas: só com a Tecnoar toda recusada o parceiro é acionado', async () => {
-  await um(ids.mec2, `select public.sos_recusar('${chOnda.id}', 'Carro de apoio na manutenção')`)
-  const c = await um(null, `select to_jsonb(c) from public.sos_chamados c where c.id = '${chOnda.id}'`)
-  const of = await como(null, `select mecanico_id, onda from public.sos_ofertas where chamado_id = '${chOnda.id}' and resposta is null`)
-  if (of.length !== 1 || of[0].mecanico_id !== IDS_ONDAS.parceiroMec) throw new Error(JSON.stringify({ onda: c.onda_atual, of }))
-  return { onda: c.onda_atual, para: 'parceiro ouro de Santos' }
+  if (of.length !== 1 || of[0].mecanico_id !== IDS_ONDAS.parceiroMec) throw new Error(JSON.stringify(of))
+  const mec2 = await um(null, `select count(*)::int from public.sos_ofertas where chamado_id = '${chOnda.id}' and mecanico_id = '${ids.mec2}'`)
+  if (mec2 !== 0) throw new Error('mec2 a 90 km recebeu oferta fora da cobertura')
+  return { onda: c.onda_atual, para: 'parceiro ouro de Santos a ' + of[0].km + ' km', mec2_90km: 'sem oferta' }
 })
 
 await etapa('ondas: parceiro aceita, vira prestador do chamado e as outras ofertas fecham', async () => {
@@ -1199,7 +1204,8 @@ await etapa('ondas: emergência espera menos que chamado normal', async () => {
   const esperas = await como(null, `
     select c.prioridade, extract(epoch from (c.onda_expira_em - c.onda_em))::int as espera
     from public.sos_chamados c where c.id = '${chOnda.id}'`)
-  const pol = await um(null, `select espera_seg from public.sos_politica_despacho where ordem = 1`)
+  const pol = await um(null, `select espera_seg from public.sos_politica_despacho
+                              where ordem = 1 and versao = public.sos_politica_vigente()`)
   // O chamado do teste é 'emergencia' (tipo freios): metade dos 90 s.
   if (esperas[0].prioridade !== 'emergencia') throw new Error(esperas[0].prioridade)
   if (Number(pol) !== 90) throw new Error(`política mudou: ${pol}`)
@@ -1223,6 +1229,658 @@ await etapa('ondas: política é só de quem configura o SOS', async () => {
   const negado = await falhaCom(ids.atendente, `select public.sos_salvar_politica('{"nome":"Minha onda"}'::jsonb)`, [], 'Sem permissão')
   if (!leu) throw new Error('central não leu a política')
   return { central_le: leu, sem_configurar: negado }
+})
+
+// ── cobertura comercial, fronteira do raio e versionamento da política
+// Critérios A01, A02 e A05 da especificação (docs/produtos-sos/SOS-CLIENTE.md).
+//
+// Deslocamento ao norte no mesmo meridiano: com a longitude igual, a haversine
+// se reduz a R·Δlat, então `degrees(km / 6371)` dá a latitude exata para uma
+// distância pedida. É assim que o teste põe o caminhão a 79,9 / 80,0 / 80,1 km
+// da base sem depender de coordenada chutada.
+const LAT_BASE = -23.5
+const LNG_BASE = -46.6
+const latA = (km) => `(${LAT_BASE} + degrees(${km} / 6371.0))`
+// A mesma conta em JavaScript, para quando a latitude entra dentro de um
+// literal JSON (onde expressão SQL não vale).
+const latJs = (km) => LAT_BASE + (km / 6371) * (180 / Math.PI)
+
+await etapa('cobertura: a base da oficina entra no mapa com raio de 80 km', async () => {
+  const b = await um(ids.admin, `select public.sos_salvar_base($1::jsonb)`, [JSON.stringify({
+    nome: 'Matriz — São Paulo', latitude: LAT_BASE, longitude: LNG_BASE,
+    municipio: 'São Paulo', uf: 'SP', raio_cobertura_km: 80, principal: true,
+  })])
+  if (Number(b.raio_cobertura_km) !== 80) throw new Error(JSON.stringify(b))
+  return { base: b.nome, raio_km: Number(b.raio_cobertura_km) }
+})
+
+await etapa('A01 fronteira: 79,9 km dentro · 80,0 km dentro · 80,1 km fora', async () => {
+  const r = await como(null, `
+    select rotulo, km, dentro from (
+      select '79,9' as rotulo, k.km, k.dentro from public.sos_cobertura(${latA(79.9)}, ${LNG_BASE}) k
+      union all
+      select '80,0', k.km, k.dentro from public.sos_cobertura(${latA(80)}, ${LNG_BASE}) k
+      union all
+      select '80,1', k.km, k.dentro from public.sos_cobertura(${latA(80.1)}, ${LNG_BASE}) k
+    ) t order by km`)
+  const obtido = r.map((x) => x.dentro)
+  if (JSON.stringify(obtido) !== JSON.stringify([true, true, false])) throw new Error(JSON.stringify(r))
+  // O limite é inclusivo e exato: a comparação é em `numeric`, não em ponto
+  // flutuante, sobre um valor já arredondado em 2 casas (10 m) por
+  // `sos_distancia_km`. A tolerância documentada (`sos_tolerancia_km`) serve
+  // para alargar a caixa de pré-filtro, nunca para afrouxar este limite.
+  if (Number(r[1].km) !== 80) throw new Error(`80 km medido como ${r[1].km}`)
+  return r.map((x) => `${x.rotulo} km → ${x.dentro ? 'dentro' : 'fora'}`).join(' · ')
+})
+
+await etapa('A01 fronteira: o candidato exatamente no limite não é perdido pela caixa', async () => {
+  // A caixa retangular é um PRÉ-filtro aproximado. Com o mecânico a 80,00 km
+  // exatos, ela tem de deixá-lo passar para o cálculo exato opinar — é para
+  // isso que existe a folga de `sos_caixa_folga()`.
+  await db.exec(`update public.sos_chamados set status = 'cancelado', cancelado_em = now(),
+    motivo_cancelamento = 'cenário de cobertura' where status not in ('servico_finalizado','concluido','cancelado');
+    update public.sos_mecanicos set chamado_atual_id = null;`)
+  await db.exec(`update public.sos_mecanicos set situacao = 'disponivel', posicao_em = now(),
+    latitude = ${latA(80)}, longitude = ${LNG_BASE} where usuario_id = '${ids.mec2}';
+    update public.sos_mecanicos set situacao = 'indisponivel' where usuario_id = '${ids.mec1}';`)
+  const c = await um(IDS_ONDAS.cliente3, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"roda_pneu","latitude":${LAT_BASE},"longitude":${LNG_BASE}}'::jsonb)`)
+  const of = await como(null, `select mecanico_id, onda, distancia_km, distancia_origem
+                               from public.sos_ofertas where chamado_id = '${c.id}'`)
+  if (of.length !== 1 || of[0].mecanico_id !== ids.mec2) throw new Error(JSON.stringify(of))
+  if (Number(of[0].distancia_km) !== 80) throw new Error(`distância ${of[0].distancia_km}`)
+  await um(ids.admin, `select public.sos_cancelar('${c.id}', 'fim do cenário da fronteira')`)
+  return { oferecido_a: 'mecânico a 80,00 km', onda: of[0].onda }
+})
+
+await etapa('cobertura: chamado fora dos 80 km vai à exceção da central, com motivo', async () => {
+  await db.exec(`update public.sos_mecanicos set situacao = 'disponivel', posicao_em = now(),
+    latitude = ${latA(80.1)}, longitude = ${LNG_BASE} where usuario_id = '${ids.mec2}';`)
+  // Caminhão a ~200 km da base: fora da cobertura. Nenhuma onda da versão
+  // vigente atende fora da área, e a onda de expansão nasce desligada.
+  const c = await um(IDS_ONDAS.cliente3, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"parado","latitude":${latJs(200)},"longitude":${LNG_BASE}}'::jsonb)`)
+  const ch = await como(null, `select dentro_cobertura, round(cobertura_km) as cob, status, excecao_motivo,
+                                      sem_prestador_em is not null as central_acionada
+                               from public.sos_chamados where id = '${c.id}'`)
+  const ofertas = await um(null, `select count(*)::int from public.sos_ofertas where chamado_id = '${c.id}'`)
+  const avisoCentral = await um(null, `select count(*)::int from public.notificacoes
+    where usuario_id = '${ids.admin}' and titulo like '%SOS para a central%'`)
+  if (ch[0].dentro_cobertura !== false) throw new Error(JSON.stringify(ch))
+  if (ch[0].excecao_motivo !== 'fora_da_cobertura') throw new Error(JSON.stringify(ch))
+  if (ofertas !== 0) throw new Error(`ofereceu ${ofertas} fora da cobertura`)
+  if (!avisoCentral) throw new Error('central não foi avisada')
+  if (ch[0].status === 'cancelado') throw new Error('chamado fora da área não pode ser cancelado sozinho')
+  return { cobertura_km: Number(ch[0].cob), motivo: ch[0].excecao_motivo, ofertas, central_avisada: true }
+})
+
+await etapa('cobertura: habilitar a expansão é o que libera o chamado de fora da área', async () => {
+  const fora = await um(null, `select id from public.sos_chamados where excecao_motivo = 'fora_da_cobertura' order by recebido_em desc limit 1`)
+  // A onda 5 ("Expansão autorizada", 0–250 km, exige_cobertura = false) existe
+  // cadastrada e desligada. Habilitá-la é uma decisão, e fica na auditoria.
+  await db.exec(`update public.sos_politica_despacho set ativo = true
+                 where versao = (select public.sos_politica_vigente()) and not exige_cobertura`)
+  await db.exec(`update public.sos_chamados set sem_prestador_em = null, excecao_motivo = null,
+                 espera_desde = now() where id = '${fora}'`)
+  const r = await um(null, `select public.sos_despachar('${fora}')`)
+  const of = await como(null, `select onda, round(distancia_km) as km, distancia_origem
+                               from public.sos_ofertas where chamado_id = '${fora}'`)
+  await db.exec(`update public.sos_politica_despacho set ativo = false
+                 where versao = (select public.sos_politica_vigente()) and not exige_cobertura`)
+  if (!r.ok || r.onda !== 5) throw new Error(JSON.stringify({ r, of }))
+  if (of.length !== 1) throw new Error(JSON.stringify(of))
+  await um(ids.admin, `select public.sos_cancelar('${fora}', 'fim do cenário de expansão')`)
+  return { onda: r.onda, ofertas: of.length, km: Number(of[0].km) }
+})
+
+await etapa('A05 ninguém aceita: a busca não se repete nem expande sozinha', async () => {
+  await db.exec(`update public.sos_mecanicos set situacao = 'disponivel', posicao_em = now(),
+    latitude = ${latA(5)}, longitude = ${LNG_BASE} where usuario_id = '${ids.mec2}';`)
+  const c = await um(IDS_ONDAS.cliente3, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"vazamento","latitude":${LAT_BASE},"longitude":${LNG_BASE}}'::jsonb)`)
+  await um(ids.mec2, `select public.sos_recusar('${c.id}', 'Sem a ferramenta')`)
+  try {
+    await um(IDS_ONDAS.parceiroMec, `select public.sos_recusar('${c.id}', 'Equipe fora')`)
+  } catch {
+    /* o parceiro só recusa se chegou a vez dele; não chegar também é correto */
+  }
+  // Recusa de todos antecipa as etapas; esgotadas, a central assume. O
+  // chamado NÃO é cancelado, NÃO volta ao começo e NÃO ganha área nova.
+  const r = await um(null, `select public.sos_despachar('${c.id}')`)
+  const ch = await como(null, `select status, excecao_motivo, onda_atual, politica_versao,
+                                      sem_prestador_em is not null as central from public.sos_chamados where id = '${c.id}'`)
+  const ofertas = await um(null, `select count(*)::int from public.sos_ofertas where chamado_id = '${c.id}' and resposta is null`)
+  if (r.ok) throw new Error('abriu onda nova depois de todos recusarem')
+  if (!ch[0].central || ofertas !== 0) throw new Error(JSON.stringify({ r, ch, ofertas }))
+  if (ch[0].status === 'cancelado') throw new Error('cancelou sozinho')
+  return { motivo: r.motivo, central_assume: true, ofertas_abertas: ofertas }
+})
+
+await etapa('limite total da busca: estourado, a central assume', async () => {
+  const c = await um(null, `select id from public.sos_chamados where excecao_motivo is not null order by recebido_em desc limit 1`)
+  const limite = await um(null, `select busca_limite_min from public.sos_config where singleton`)
+  await db.exec(`update public.sos_chamados set sem_prestador_em = null, excecao_motivo = null, onda_atual = 0,
+                 espera_desde = now() - make_interval(mins => ${Number(limite)} + 1) where id = '${c}'`)
+  const r = await um(null, `select public.sos_despachar('${c}')`)
+  const ch = await um(null, `select excecao_motivo from public.sos_chamados where id = '${c}'`)
+  if (r.motivo !== 'limite_de_busca' || ch !== 'limite_de_busca') throw new Error(JSON.stringify({ r, ch }))
+  return { limite_min: Number(limite), motivo: r.motivo }
+})
+
+await etapa('A02 política versionada: o chamado em andamento mantém a versão atribuída', async () => {
+  await db.exec(`update public.sos_chamados set status = 'cancelado', cancelado_em = now(),
+    motivo_cancelamento = 'cenário de versão' where status not in ('servico_finalizado','concluido','cancelado');
+    update public.sos_mecanicos set chamado_atual_id = null;
+    update public.sos_mecanicos set situacao = 'disponivel', posicao_em = now(),
+      latitude = ${latA(5)}, longitude = ${LNG_BASE} where usuario_id = '${ids.mec2}';`)
+  const vAntes = await um(null, `select public.sos_politica_vigente()`)
+  const ativo = await um(IDS_ONDAS.cliente3, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"mecanico","latitude":${LAT_BASE},"longitude":${LNG_BASE}}'::jsonb)`)
+  if (ativo.politica_versao !== vAntes) throw new Error(JSON.stringify({ vAntes, dele: ativo.politica_versao }))
+
+  // A central aperta o raio da onda 1. Isso PUBLICA uma versão nova.
+  const onda1 = await um(null, `select id from public.sos_politica_despacho
+    where versao = ${vAntes} and ordem = 1`)
+  await um(ids.admin, `select public.sos_salvar_politica($1::jsonb)`, [JSON.stringify({
+    id: onda1, nome: 'Tecnoar na cobertura', raio_min_km: 0, raio_max_km: 40,
+  })])
+  const vDepois = await um(null, `select public.sos_politica_vigente()`)
+  if (vDepois <= vAntes) throw new Error(`versão não avançou: ${vAntes} → ${vDepois}`)
+
+  // O chamado que já estava na estrada continua na versão com que nasceu...
+  const dele = await um(null, `select politica_versao from public.sos_chamados where id = '${ativo.id}'`)
+  if (dele !== vAntes) throw new Error(`chamado ativo trocou de versão: ${dele}`)
+  // ...e a versão dele não foi alterada no lugar: o raio dela ainda é 80.
+  const raio = await um(null, `select raio_max_km from public.sos_politica_despacho
+    where versao = ${dele} and ordem = 1`)
+  if (Number(raio) !== 80) throw new Error(`versão ${dele} foi alterada no lugar: raio ${raio}`)
+
+  // Já um chamado NOVO nasce na versão nova.
+  await um(ids.admin, `select public.sos_cancelar('${ativo.id}', 'fim do cenário de versão')`)
+  const novo = await um(IDS_ONDAS.cliente3, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"mecanico","latitude":${LAT_BASE},"longitude":${LNG_BASE}}'::jsonb)`)
+  if (novo.politica_versao !== vDepois) throw new Error(`novo nasceu na versão ${novo.politica_versao}`)
+  await um(ids.admin, `select public.sos_cancelar('${novo.id}', 'fim do cenário de versão')`)
+  return { ativo_fica_em: vAntes, novos_vao_para: vDepois }
+})
+
+await etapa('cobertura: a pendência de cadastro é visível, não silenciosa', async () => {
+  const p = await um(ids.admin, `select public.sos_cobertura_pendente()`)
+  if (!p.propria_medida) throw new Error('base própria com coordenada não foi reconhecida')
+  if (p.expansao_habilitada) throw new Error('expansão ficou habilitada depois do teste')
+  return { bases: p.bases, sem_coordenada: p.bases_sem_coordenada, fora_30d: p.chamados_fora_30d }
+})
+
+// ── reserva de peça: disputa, liberação e o compromisso que não muda
+// Critérios A07, A08 e A09 da especificação (docs/produtos-sos/SOS-CLIENTE.md).
+const PECA_DISPUTA = '70000000-0000-0000-0000-000000000009'
+const CLIENTE_DISPUTA = '40000000-0000-0000-0000-000000000009'
+
+await etapa('A07 cenário: uma peça, uma unidade em estoque', async () => {
+  await db.exec(`
+    insert into public.produtos (id, codigo, descricao, unidade, preco_venda, saldo, reservado, situacao)
+    values ('${PECA_DISPUTA}', 'ULT-001', 'Cilindro mestre (última unidade)', 'UN', 900, 1, 0, 'ativo')
+    on conflict (id) do update set saldo = 1, reservado = 0;
+    update public.sos_chamados set status = 'cancelado', cancelado_em = now(),
+      motivo_cancelamento = 'cenário de disputa de peça'
+      where status not in ('servico_finalizado', 'concluido', 'cancelado');
+    update public.sos_mecanicos set chamado_atual_id = null;
+    update public.sos_mecanicos set situacao = 'disponivel', posicao_em = now(),
+      latitude = -23.52, longitude = -46.62 where usuario_id in ('${ids.mec1}', '${ids.mec2}');
+    insert into public.clientes (id, tipo_pessoa, nome_razao, celular, situacao)
+    values ('${CLIENTE_DISPUTA}', 'juridica', 'Frota da Disputa', '(11) 97777-0000', 'ativo')
+    on conflict (id) do nothing;
+  `)
+  const d = await um(null, `select public.sos_estoque_disponivel('${PECA_DISPUTA}')`)
+  if (Number(d) !== 1) throw new Error(`disponível ${d}`)
+  return { saldo: 1, disponivel: Number(d) }
+})
+
+const disputa = await etapa('A07: dois chamados disputam a última peça', async () => {
+  // Dois atendimentos de verdade, cada um com seu mecânico.
+  const c1 = await um(ids.admin, `select public.sos_abrir_chamado($1::jsonb)`, [
+    JSON.stringify({ cliente_id: CLIENTE1, tipo_ocorrencia: 'freios', latitude: -23.5, longitude: -46.6 }),
+  ])
+  await um(ids.admin, `select public.sos_atribuir('${c1.id}', '${ids.mec1}', true)`)
+  const c2 = await um(ids.admin, `select public.sos_abrir_chamado($1::jsonb)`, [
+    JSON.stringify({ cliente_id: CLIENTE_DISPUTA, tipo_ocorrencia: 'freios', latitude: -23.51, longitude: -46.61 }),
+  ])
+  await um(ids.admin, `select public.sos_atribuir('${c2.id}', '${ids.mec2}', true)`)
+
+  const r1 = await um(ids.mec1, `select public.sos_adicionar_item('${c1.id}', 'produto', '${PECA_DISPUTA}', 1)`)
+  const r2 = await um(ids.mec2, `select public.sos_adicionar_item('${c2.id}', 'produto', '${PECA_DISPUTA}', 1)`)
+
+  // Um reserva; o outro vê a pendência. Nunca os dois reservados.
+  if (r1.estoque.estado !== 'reservado') throw new Error(`primeiro não reservou: ${JSON.stringify(r1.estoque)}`)
+  if (r2.estoque.estado !== 'necessario' || !r2.estoque.faltou) {
+    throw new Error(`segundo não viu indisponibilidade: ${JSON.stringify(r2.estoque)}`)
+  }
+  const reservados = await um(
+    null,
+    `select coalesce(sum(quantidade), 0) from public.sos_itens where produto_id = '${PECA_DISPUTA}' and estado = 'reservado'`,
+  )
+  if (Number(reservados) > 1) throw new Error(`${reservados} unidades reservadas de 1 em estoque`)
+  return { primeiro: r1.estoque.estado, segundo: r2.estoque.estado, reservado_total: Number(reservados), c1: c1.id, c2: c2.id }
+})
+
+await etapa('A07: a decisão é tomada sob trava da linha do produto', async () => {
+  // O PGlite tem UMA conexão: não dá para rodar duas transações ao mesmo
+  // tempo e ver uma esperar a outra. O que dá para garantir aqui é que a
+  // trava EXISTE no caminho de decisão — sem ela o teste acima passaria do
+  // mesmo jeito em série e falharia em produção, com dois mecânicos.
+  //
+  // A concorrência de verdade continua pendente de ensaio no banco real.
+  const corpos = await como(
+    null,
+    `select proname, prosrc from pg_proc
+      where pronamespace = 'public'::regnamespace
+        and proname in ('sos_adicionar_item', 'sos_alterar_item', 'sos_os_adicionar_item', 'sos_os_alterar_item')`,
+  )
+  const semTrava = corpos.filter((f) => !/from public\.produtos[\s\S]{0,120}for update/i.test(f.prosrc))
+  if (semTrava.length) throw new Error(`sem "for update" em produtos: ${semTrava.map((f) => f.proname).join(', ')}`)
+  return `${corpos.length} funções travam o produto antes de decidir`
+})
+
+await etapa('A08: remover o item libera o compromisso na hora', async () => {
+  const item = await um(
+    null,
+    `select id from public.sos_itens where chamado_id = '${disputa.c2}' and produto_id = '${PECA_DISPUTA}'`,
+  )
+  const antes = await um(null, `select public.sos_estoque_comprometido('${PECA_DISPUTA}')`)
+  await um(ids.mec2, `select public.sos_remover_item('${item}')`)
+  const depois = await um(null, `select public.sos_estoque_comprometido('${PECA_DISPUTA}')`)
+  if (Number(depois) !== Number(antes) - 1) throw new Error(JSON.stringify({ antes, depois }))
+  return { comprometido_antes: Number(antes), depois: Number(depois) }
+})
+
+await etapa('A08: cancelar o chamado libera o que ele segurava', async () => {
+  const antes = await um(null, `select public.sos_estoque_comprometido('${PECA_DISPUTA}')`)
+  await um(ids.admin, `select public.sos_cancelar('${disputa.c1}', 'Cliente resolveu sozinho')`)
+  const depois = await um(null, `select public.sos_estoque_comprometido('${PECA_DISPUTA}')`)
+  const disponivel = await um(null, `select public.sos_estoque_disponivel('${PECA_DISPUTA}')`)
+  if (Number(depois) >= Number(antes)) throw new Error(JSON.stringify({ antes, depois }))
+  if (Number(disponivel) !== 1) throw new Error(`a peça não voltou a ficar disponível: ${disponivel}`)
+  return { comprometido_antes: Number(antes), depois: Number(depois), disponivel: Number(disponivel) }
+})
+
+await etapa('A09: a reserva que vira item de OS continua a mesma', async () => {
+  // A peça é lançada COM estoque (reservada). Antes de a OS nascer, o estoque
+  // some. A promessa feita ao mecânico não pode mudar no caminho: era isso que
+  // acontecia, porque a sincronização recalculava o estado.
+  const c = await um(ids.admin, `select public.sos_abrir_chamado($1::jsonb)`, [
+    JSON.stringify({
+      cliente_id: CLIENTE1,
+      veiculo_id: '50000000-0000-0000-0000-000000000001',
+      tipo_ocorrencia: 'mecanico',
+      latitude: -23.5,
+      longitude: -46.6,
+    }),
+  ])
+  await um(ids.admin, `select public.sos_atribuir('${c.id}', '${ids.mec1}', true)`)
+  const r = await um(ids.mec1, `select public.sos_adicionar_item('${c.id}', 'produto', '${PECA_DISPUTA}', 1)`)
+  if (r.estoque.estado !== 'reservado') throw new Error(`não reservou: ${JSON.stringify(r.estoque)}`)
+
+  // O saldo evapora (venda no balcão, ajuste de inventário, baixa da Omie).
+  await db.exec(`update public.produtos set saldo = 0 where id = '${PECA_DISPUTA}'`)
+
+  const os = await um(ids.mec1, `select public.sos_gerar_os('${c.id}')`)
+  const estado = await um(
+    null,
+    `select op.estado from public.os_produtos op join public.sos_itens i on i.os_item_id = op.id where i.chamado_id = '${c.id}'`,
+  )
+  if (estado !== 'reservado') throw new Error(`o compromisso mudou no caminho: ${estado}`)
+
+  // E gerar a OS de novo não duplica nem a OS nem o item.
+  const os2 = await um(ids.mec1, `select public.sos_gerar_os('${c.id}')`)
+  const itens = await um(null, `select count(*)::int from public.os_produtos where os_id = '${os}'`)
+  if (os2 !== os || itens !== 1) throw new Error(JSON.stringify({ os, os2, itens }))
+  await db.exec(`update public.produtos set saldo = 1 where id = '${PECA_DISPUTA}'`)
+  return { estado_na_os: estado, os_unica: os2 === os, itens }
+})
+
+await etapa('aumentar a quantidade reavalia a reserva', async () => {
+  const c = await um(null, `select id from public.sos_chamados where os_id is not null order by recebido_em desc limit 1`)
+  const item = await um(null, `select id from public.sos_itens where chamado_id = '${c}' and produto_id = '${PECA_DISPUTA}'`)
+  if (!item) return 'sem item para reavaliar'
+  await um(ids.mec1, `select public.sos_alterar_item('${item}', 50)`)
+  const e = await um(null, `select estado from public.sos_itens where id = '${item}'`)
+  const naOs = await um(null, `select estado from public.os_produtos where id = (select os_item_id from public.sos_itens where id = '${item}')`)
+  if (e !== 'necessario') throw new Error(`50 unidades de 1 em estoque continuaram "${e}"`)
+  if (naOs !== 'necessario') throw new Error(`a OS não acompanhou: ${naOs}`)
+  await um(ids.mec1, `select public.sos_alterar_item('${item}', 1)`)
+  return { com_50_unidades: e, na_os: naOs }
+})
+
+// ── orçamento versionado: aprovação velha não autoriza escopo novo
+// Critério A11 da especificação (docs/produtos-sos/SOS-CLIENTE.md).
+const orc = await etapa('A11 cenário: chamado no local, com a regra de aprovação ligada', async () => {
+  await db.exec(`
+    update public.sos_config set exigir_aprovacao_orcamento = true where singleton;
+    update public.sos_chamados set status = 'cancelado', cancelado_em = now(),
+      motivo_cancelamento = 'cenário de orçamento' where status not in ('servico_finalizado','concluido','cancelado');
+    update public.sos_mecanicos set chamado_atual_id = null;
+    update public.sos_mecanicos set situacao = 'disponivel', posicao_em = now(),
+      latitude = -23.52, longitude = -46.62 where usuario_id = '${ids.mec1}';
+    update public.produtos set saldo = 100 where id = '${PECA_DISPUTA}';
+  `)
+  const c = await um(ids.admin, `select public.sos_abrir_chamado($1::jsonb)`, [
+    JSON.stringify({
+      cliente_id: CLIENTE1,
+      veiculo_id: '50000000-0000-0000-0000-000000000001',
+      tipo_ocorrencia: 'freios',
+      latitude: -23.5,
+      longitude: -46.6,
+    }),
+  ])
+  await um(ids.admin, `select public.sos_atribuir('${c.id}', '${ids.mec1}', true)`)
+  await um(ids.mec1, `select public.sos_avancar('${c.id}', 'no_local')`)
+  const st = await um(null, `select status from public.sos_chamados where id = '${c.id}'`)
+  if (st !== 'no_local') throw new Error(`status ${st}`)
+  await um(ids.mec1, `select public.sos_adicionar_item('${c.id}', 'produto', '${PECA_DISPUTA}', 1)`)
+  return c.id
+})
+
+await etapa('A11: sem orçamento aprovado o serviço não começa', async () => {
+  const msg = await falhaCom(ids.mec1, `select public.sos_avancar('${orc}', 'servico_iniciado')`, [], 'Envie o orçamento')
+  return msg.slice(0, 90)
+})
+
+await etapa('A11: o cliente aprova a versão 1 e o serviço começa', async () => {
+  await um(ids.mec1, `select public.sos_enviar_orcamento('${orc}', 'Troca de cilindro')`)
+  const v = await um(null, `select orcamento_versao from public.sos_chamados where id = '${orc}'`)
+  if (v !== 1) throw new Error(`versão ${v}`)
+  await um(ids.cliente, `select public.sos_responder_orcamento('${orc}', true, '${orc}/assinatura.png', null)`)
+  const aut = await um(null, `select public.sos_escopo_autorizado('${orc}')`)
+  if (!aut) throw new Error('aprovado e não autorizado')
+  await um(ids.mec1, `select public.sos_avancar('${orc}', 'servico_iniciado')`)
+  const st = await um(null, `select status from public.sos_chamados where id = '${orc}'`)
+  if (st !== 'servico_iniciado') throw new Error(`status ${st}`)
+  return { versao: v, autorizado: aut, status: st }
+})
+
+await etapa('A11: acrescentar peça depois da aprovação tira a autorização', async () => {
+  const valorAprovado = await um(null, `select valor from public.sos_orcamentos where chamado_id = '${orc}' and versao = 1`)
+  await um(ids.mec1, `select public.sos_adicionar_item('${orc}', 'produto', '${PECA_DISPUTA}', 3)`)
+
+  const c = await como(
+    null,
+    `select orcamento_status, orcamento_versao, orcamento_versao_aprovada, orcamento_desatualizado from public.sos_chamados where id = '${orc}'`,
+  )
+  const aut = await um(null, `select public.sos_escopo_autorizado('${orc}')`)
+  // O FATO continua verdadeiro: a versão 1 foi aprovada, e isso fica no
+  // histórico com o valor que o cliente viu. O que deixa de valer é a
+  // autorização sobre o escopo de agora.
+  if (c[0].orcamento_status !== 'aprovado') throw new Error('perdeu o registro da aprovação')
+  if (!c[0].orcamento_desatualizado) throw new Error('não marcou como desatualizado')
+  if (aut) throw new Error('a aprovação antiga continuou autorizando o escopo novo')
+  const v1 = await um(null, `select valor from public.sos_orcamentos where chamado_id = '${orc}' and versao = 1`)
+  if (Number(v1) !== Number(valorAprovado)) throw new Error('o valor aprovado foi reescrito')
+  return { aprovada: c[0].orcamento_versao_aprovada, autorizado: aut, valor_v1_intacto: Number(v1) }
+})
+
+await etapa('A11: com o escopo mudado, reiniciar o serviço é recusado', async () => {
+  await db.exec(`update public.sos_chamados set status = 'no_local' where id = '${orc}'`)
+  const msg = await falhaCom(ids.mec1, `select public.sos_avancar('${orc}', 'servico_iniciado')`, [], 'mudaram depois da aprovação')
+  return msg.slice(0, 100)
+})
+
+await etapa('A11: a versão 2 é enviada e aprovada; só aí libera de novo', async () => {
+  await um(ids.mec1, `select public.sos_enviar_orcamento('${orc}', 'Com a peça adicional')`)
+  const antes = await um(null, `select public.sos_escopo_autorizado('${orc}')`)
+  if (antes) throw new Error('autorizou só por ter enviado')
+  await um(ids.cliente, `select public.sos_responder_orcamento('${orc}', true, '${orc}/assinatura2.png', null)`)
+  const depois = await um(null, `select public.sos_escopo_autorizado('${orc}')`)
+  await um(ids.mec1, `select public.sos_avancar('${orc}', 'servico_iniciado')`)
+  const st = await um(null, `select status from public.sos_chamados where id = '${orc}'`)
+  if (!depois || st !== 'servico_iniciado') throw new Error(JSON.stringify({ depois, st }))
+  return { autorizado_apos_aprovar: depois, status: st }
+})
+
+await etapa('A11: as duas versões ficam no histórico, com autor e valor', async () => {
+  const vs = await um(ids.mec1, `select public.sos_orcamentos_do_chamado('${orc}')`)
+  if (!Array.isArray(vs) || vs.length !== 2) throw new Error(JSON.stringify(vs).slice(0, 200))
+  const v1 = vs.find((v) => v.versao === 1)
+  const v2 = vs.find((v) => v.versao === 2)
+  if (v1.status !== 'aprovado' || v2.status !== 'aprovado') throw new Error(JSON.stringify(vs).slice(0, 300))
+  if (Number(v2.valor) <= Number(v1.valor)) throw new Error('a versão 2 não ficou mais cara que a 1')
+  if (!v1.respondido_em || v1.respondido_papel !== 'cliente') throw new Error('faltou autor/horário na versão 1')
+  if (!Array.isArray(v1.itens) || !v1.itens.length) throw new Error('a foto dos itens da versão 1 ficou vazia')
+  // A foto não muda quando os itens mudam: é o que o cliente viu ao aprovar.
+  if (v1.itens.length >= v2.itens.length) throw new Error('a foto da versão 1 acompanhou a mudança')
+  return { v1: { valor: Number(v1.valor), itens: v1.itens.length }, v2: { valor: Number(v2.valor), itens: v2.itens.length } }
+})
+
+await etapa('A11: a central registra a resposta do cliente, com motivo obrigatório', async () => {
+  await um(ids.mec1, `select public.sos_adicionar_item('${orc}', 'produto', '${PECA_DISPUTA}', 1)`)
+  await db.exec(`update public.sos_chamados set status = 'no_local' where id = '${orc}'`)
+  await um(ids.mec1, `select public.sos_enviar_orcamento('${orc}', null)`)
+  const semMotivo = await falhaCom(ids.admin, `select public.sos_responder_orcamento('${orc}', true, null, null)`, [], 'como o cliente respondeu')
+  await um(ids.admin, `select public.sos_responder_orcamento('${orc}', true, null, 'Aprovado por telefone com o João')`)
+  const v = await como(null, `select respondido_papel, respondido_em from public.sos_orcamentos where chamado_id = '${orc}' and versao = 3`)
+  if (v[0].respondido_papel !== 'central') throw new Error(JSON.stringify(v[0]))
+  await db.exec(`update public.sos_config set exigir_aprovacao_orcamento = false where singleton`)
+  return { recusa_sem_motivo: semMotivo.slice(0, 60), papel: v[0].respondido_papel }
+})
+
+// ── canal externo fora do ar não desfaz o que já aconteceu
+// Critério A13 da especificação: "Tela bloqueada, push negado ou GPS
+// interrompido → operação não presume entrega/rastreio; central identifica
+// falha e aplica alternativa."
+//
+// O que dá para verificar aqui é o lado do banco: o aviso é uma TENTATIVA, e
+// o fracasso dela não pode levar junto o fato que a originou. A entrega no
+// aparelho, essa, só o ensaio em celular real responde.
+await etapa('A13: push fora do ar não desfaz a mudança de status', async () => {
+  const chamado = await um(ids.admin, `select public.sos_abrir_chamado($1::jsonb)`, [
+    JSON.stringify({
+      cliente_id: CLIENTE1,
+      veiculo_id: '50000000-0000-0000-0000-000000000001',
+      tipo_ocorrencia: 'roda_pneu',
+      latitude: -23.5,
+      longitude: -46.6,
+    }),
+  ])
+  await um(ids.admin, `select public.sos_atribuir('${chamado.id}', '${ids.mec1}', true)`)
+
+  // O provedor de push cai no meio do atendimento.
+  await db.exec(`
+    create or replace function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}')
+    returns bigint language plpgsql as $f$
+    begin raise exception 'provedor de push fora do ar'; end $f$;
+  `)
+
+  const antes = await um(null, `select count(*)::int from public.notificacoes`)
+  const c = await um(ids.mec1, `select public.sos_avancar('${chamado.id}', 'no_local')`)
+  const depois = await um(null, `select count(*)::int from public.notificacoes`)
+
+  // Restaura o canal antes de qualquer outra etapa depender dele.
+  await db.exec(`
+    create or replace function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}')
+    returns bigint language sql as $f$
+      insert into net.chamadas (url, headers, body) values (url, headers, body) returning id
+    $f$;
+  `)
+
+  if (c.status !== 'no_local') throw new Error(`a chegada não foi registrada: ${c.status}`)
+  // A notificação é gravada mesmo assim: ela é o registro da tentativa, e é
+  // dela que a central sabe o que deveria ter saído.
+  if (depois <= antes) throw new Error('a notificação não foi registrada')
+  await um(ids.admin, `select public.sos_cancelar('${chamado.id}', 'fim do cenário de push')`)
+  return { status: c.status, notificacoes_registradas: depois - antes }
+})
+
+await etapa('A13: notificação registrada não é prova de entrega', async () => {
+  // A tabela guarda o que foi ENVIADO, não o que chegou: não existe coluna de
+  // confirmação, e é correto que não exista — o canal não devolve isso. O
+  // teste trava essa honestidade: no dia em que alguém acrescentar
+  // `entregue_em`, vai precisar explicar de onde o dado vem.
+  const cols = await como(
+    null,
+    `select column_name from information_schema.columns
+      where table_schema = 'public' and table_name = 'notificacoes'
+        and column_name in ('entregue_em', 'confirmada_em', 'recebida_em')`,
+  )
+  if (cols.length) throw new Error(`há coluna de entrega sem canal que a confirme: ${cols.map((c) => c.column_name).join(', ')}`)
+  return 'sem coluna de confirmação de entrega'
+})
+
+/* ── A15 · a notificação não fala por emoji ─────────────────────────────── */
+
+await etapa('A15: o emoji do título vira coluna e some do texto', async () => {
+  // Os gatilhos continuam mandando "<sirene> Novo SOS ...". O recorte mora em
+  // `sos_notificar`, e é isso que o teste trava: o usuário nunca vê o emoji,
+  // e a urgência que ele carregava sobrevive como dado.
+  const alvo = ids.admin
+  await um(null, `select public.sos_notificar('${alvo}', $t$\u{1F6A8} Novo SOS 2026-0042$t$, 'corpo', '/sos')`)
+  await um(null, `select public.sos_notificar('${alvo}', $t$⚠️ Orçamento precisa de nova aprovação$t$, null, null)`)
+  await um(null, `select public.sos_notificar('${alvo}', 'Revisão agendada', null, null)`)
+
+  const linhas = await como(
+    null,
+    `select titulo, urgente from public.notificacoes
+      where usuario_id = '${alvo}' order by created_at desc limit 3`,
+  )
+  const porTitulo = Object.fromEntries(linhas.map((l) => [l.titulo, l.urgente]))
+
+  const sobrou = linhas.filter((l) => /[\u{1F300}-\u{1FAFF}←-⯿️]/u.test(l.titulo))
+  if (sobrou.length) throw new Error(`emoji chegou ao usuário: ${sobrou.map((l) => l.titulo).join(' | ')}`)
+
+  if (porTitulo['Novo SOS 2026-0042'] !== true) throw new Error('o aviso de novo SOS perdeu a urgência ao perder o emoji')
+  if (porTitulo['Orçamento precisa de nova aprovação'] !== true) throw new Error('o seletor de variação invisível do aviso não foi recortado junto')
+  if (porTitulo['Revisão agendada'] !== false) throw new Error('aviso comum foi marcado como urgente')
+
+  return { titulos: linhas.map((l) => l.titulo), urgentes: linhas.filter((l) => l.urgente).length }
+})
+
+await etapa('A15: título que é SÓ marcação não vira aviso sem nome', async () => {
+  // Recortar tudo deixaria uma notificação em branco na tela de bloqueio —
+  // pior do que um título feio. Nesse caso o original fica, e sem urgência.
+  const alvo = ids.admin
+  await um(null, `select public.sos_notificar('${alvo}', $t$\u{1F6A8}$t$, 'corpo', null)`)
+  const [l] = await como(
+    null,
+    `select titulo, urgente from public.notificacoes
+      where usuario_id = '${alvo}' order by created_at desc limit 1`,
+  )
+  if (!l.titulo) throw new Error('a notificação ficou sem título')
+  return { preservado: true, urgente: l.urgente }
+})
+
+/* ── A16 · a conversa ───────────────────────────────────────────────────── */
+
+const conversa = await etapa('A16 cenário: chamado aberto com mecânico atribuído', async () => {
+  await db.exec(`
+    update public.sos_chamados set status = 'cancelado', cancelado_em = now(),
+      motivo_cancelamento = 'cenário de conversa' where status not in ('servico_finalizado','concluido','cancelado');
+    update public.sos_mecanicos set chamado_atual_id = null, situacao = 'disponivel';
+  `)
+  const c = await um(ids.cliente, `select public.sos_abrir_chamado('{"tipo_ocorrencia":"freios","latitude":-23.55,"longitude":-46.63}'::jsonb)`)
+  await db.exec(`update public.sos_chamados set mecanico_id = '${ids.mec1}', status = 'a_caminho' where id = '${c.id}'`)
+  return c.id
+})
+
+await etapa('A16: entregue e lida são estados DIFERENTES', async () => {
+  // Antes de o mecânico abrir qualquer coisa: nem entregue, nem lida.
+  const id = await um(ids.cliente, `select public.sos_enviar_mensagem('${conversa}', 'o freio travou')`)
+  const inicio = await como(null, `select entregue_em, lida_em from public.sos_mensagens where id = '${id}'`)
+  if (inicio[0].entregue_em || inicio[0].lida_em) throw new Error('mensagem nasceu entregue ou lida')
+
+  // O app do mecânico carregou o chamado: ENTREGUE, ainda não lida.
+  await um(ids.mec1, `select public.sos_marcar_mensagens_entregues('${conversa}')`)
+  const ent = await como(null, `select entregue_em, lida_em from public.sos_mensagens where id = '${id}'`)
+  if (!ent[0].entregue_em) throw new Error('não marcou entregue')
+  if (ent[0].lida_em) throw new Error('marcou lida sem ninguém abrir a conversa')
+
+  // Abriu a conversa: LIDA.
+  await um(ids.mec1, `select public.sos_marcar_mensagens_lidas('${conversa}')`)
+  const lida = await como(null, `select lida_em from public.sos_mensagens where id = '${id}'`)
+  if (!lida[0].lida_em) throw new Error('não marcou lida')
+  return { entregueAntes: true, lidaDepois: true }
+})
+
+await etapa('A16: ler sem ter entregue é impossível — preenche os dois', async () => {
+  // Push que abre direto na conversa pula o passo "entregues". Sem isto, a
+  // mensagem ficaria LIDA exibindo um tique só.
+  const id = await um(ids.cliente, `select public.sos_enviar_mensagem('${conversa}', 'estou no acostamento')`)
+  await um(ids.mec1, `select public.sos_marcar_mensagens_lidas('${conversa}')`)
+  const [m] = await como(null, `select entregue_em, lida_em from public.sos_mensagens where id = '${id}'`)
+  if (!m.entregue_em || !m.lida_em) throw new Error('lida sem entregue: a tela mostraria um tique só')
+  return 'entregue preenchido junto com lida'
+})
+
+await etapa('A16: citar mensagem de OUTRO chamado é recusado', async () => {
+  // Senão o conteúdo de um atendimento vazaria para dentro de outro.
+  // Aberto pela central: `cliente2` não tem cadastro completo neste cenário,
+  // e o que o teste precisa é de OUTRO chamado, não de outro autor.
+  const outro = await um(ids.admin, `select public.sos_abrir_chamado($1::jsonb)`, [
+    JSON.stringify({ cliente_id: CLIENTE1, tipo_ocorrencia: 'parado' }),
+  ])
+  const alheia = await um(ids.admin, `select public.sos_enviar_mensagem('${outro.id}', 'mensagem de outro chamado')`)
+  const erro = await um(
+    ids.cliente,
+    `select public.sos_enviar_mensagem('${conversa}', 'citando', null, null, false, '${alheia}'::uuid)`,
+  ).catch((e) => e.message)
+  if (typeof erro !== 'string' || !/não é deste chamado/i.test(erro)) throw new Error(`citação entre chamados passou: ${erro}`)
+  await um(ids.admin, `select public.sos_cancelar('${outro.id}', 'fim do cenário')`)
+  return erro
+})
+
+await etapa('A16: citar mensagem do MESMO chamado funciona', async () => {
+  const alvo = await um(ids.cliente, `select public.sos_enviar_mensagem('${conversa}', 'qual peca voce traz?')`)
+  const resp = await um(
+    ids.mec1,
+    `select public.sos_enviar_mensagem('${conversa}', 'levo pastilha', null, null, false, '${alvo}'::uuid)`,
+  )
+  const [m] = await como(null, `select responde_a from public.sos_mensagens where id = '${resp}'`)
+  if (m.responde_a !== alvo) throw new Error('a citação não foi guardada')
+  return { citou: true }
+})
+
+await etapa('A16: localização só entra em PAR de coordenadas', async () => {
+  // Meia coordenada desenha um pino em lugar errado — pior que pino nenhum.
+  const meia = await um(
+    ids.cliente,
+    `select public.sos_enviar_mensagem('${conversa}', 'to aqui', null, null, false, null, null, (-23.55)::double precision, null)`,
+  )
+  const [a] = await como(null, `select local_lat, local_lng from public.sos_mensagens where id = '${meia}'`)
+  if (a.local_lat !== null || a.local_lng !== null) throw new Error('gravou meia coordenada')
+
+  const par = await um(
+    ids.cliente,
+    `select public.sos_enviar_mensagem('${conversa}', null, null, null, false, null, null, (-23.55)::double precision, (-46.63)::double precision)`,
+  )
+  const [b] = await como(null, `select local_lat, local_lng, texto from public.sos_mensagens where id = '${par}'`)
+  if (b.local_lat === null || b.local_lng === null) throw new Error('não gravou o par')
+  return { meiaRecusada: true, parAceito: true, soLocalizacaoVale: b.texto === null }
+})
+
+await etapa('A16: apagar é só a PRÓPRIA mensagem', async () => {
+  const doMecanico = await um(ids.mec1, `select public.sos_enviar_mensagem('${conversa}', 'saindo agora')`)
+  const erro = await um(ids.cliente, `select public.sos_apagar_mensagem('${doMecanico}')`).catch((e) => e.message)
+  if (typeof erro !== 'string' || !/suas próprias/i.test(erro)) throw new Error(`cliente apagou mensagem do mecânico: ${erro}`)
+  return erro
+})
+
+await etapa('A16: apagar deixa LÁPIDE, e zera o conteúdo de verdade', async () => {
+  const minha = await um(
+    ids.cliente,
+    `select public.sos_enviar_mensagem('${conversa}', 'foto errada', 'sos/x.jpg', 'image/jpeg')`,
+  )
+  await um(ids.cliente, `select public.sos_apagar_mensagem('${minha}')`)
+  const [m] = await como(null, `select apagada_em, texto, midia_caminho from public.sos_mensagens where id = '${minha}'`)
+  if (!m.apagada_em) throw new Error('não marcou como apagada')
+  if (m.texto !== null || m.midia_caminho !== null) throw new Error('a lápide guardou o conteúdo: não apagou nada de verdade')
+  return { linhaFica: true, conteudoZerado: true }
+})
+
+await etapa('A16: depois de uma hora não dá mais para apagar', async () => {
+  const velha = await um(ids.cliente, `select public.sos_enviar_mensagem('${conversa}', 'mensagem antiga')`)
+  await db.exec(`update public.sos_mensagens set created_at = now() - interval '2 hours' where id = '${velha}'`)
+  const erro = await um(ids.cliente, `select public.sos_apagar_mensagem('${velha}')`).catch((e) => e.message)
+  if (typeof erro !== 'string' || !/uma hora/i.test(erro)) throw new Error(`apagou mensagem velha: ${erro}`)
+  return erro
+})
+
+await etapa('A16: chamado encerrado fecha a conversa', async () => {
+  await um(ids.admin, `select public.sos_cancelar('${conversa}', 'fim do cenário de conversa')`)
+  const erro = await um(ids.cliente, `select public.sos_enviar_mensagem('${conversa}', 'ainda da?')`).catch((e) => e.message)
+  if (typeof erro !== 'string' || !/encerrado/i.test(erro)) throw new Error(`mandou mensagem em chamado encerrado: ${erro}`)
+  return erro
 })
 
 console.log(`\nTUDO CERTO — ${passos} etapas.`)

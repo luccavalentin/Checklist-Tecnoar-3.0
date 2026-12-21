@@ -72,7 +72,7 @@ export function Abas<T extends string>({
       role="tablist"
       style={mascara ? { maskImage: mascara, WebkitMaskImage: mascara } : undefined}
       className={cn(
-        'relative flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1 shadow-e1',
+        'relative flex gap-1 overflow-x-auto border-b border-line',
         '[-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
@@ -87,19 +87,16 @@ export function Abas<T extends string>({
             aria-selected={sel}
             onClick={() => aoMudar(a.valor)}
             className={cn(
-              'relative flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3',
-              'font-display text-[12px] font-semibold transition-colors duration-150 [&_svg]:size-4',
-              sel ? 'bg-surface-2 text-ink shadow-e1' : 'text-ink-3 hover:bg-surface-2/70 hover:text-ink-2',
+              'relative flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 whitespace-nowrap',
+              'text-sm transition-colors duration-150 [&_svg]:size-4',
+              sel ? 'border-accent font-semibold text-ink' : 'border-transparent text-ink-2 hover:text-ink',
             )}
           >
             {a.icone}
             {a.rotulo}
             {typeof a.contador === 'number' && (
               <span
-                className={cn(
-                  'num rounded-full px-1.5 py-0.5 text-[10.5px]',
-                  sel ? 'bg-cyan-soft text-cyan-ink' : 'bg-inset text-ink-3',
-                )}
+                className="num text-[13px] font-normal text-ink-3"
               >
                 {a.contador}
               </span>

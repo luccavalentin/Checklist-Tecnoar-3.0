@@ -401,7 +401,7 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
           {itens.isSuccess &&
             itens.data.map((item, i) => (
               <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-md px-3 py-2 hover:bg-surface-2">
-                <span className="num w-8 shrink-0 text-[11px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+                <span className="num w-8 shrink-0 text-[12.5px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
                 <Selo tom="neutro" className="shrink-0">{item.secao}</Selo>
 
                 <input
@@ -417,7 +417,7 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
 
                 {podeConfigurar && (
                   <>
-                    <label className="flex shrink-0 items-center gap-1.5 text-[11.5px] text-ink-3">
+                    <label className="flex shrink-0 items-center gap-1.5 text-[12.5px] text-ink-3">
                       <Alternador
                         rotulo="Exige evidência"
                         ativo={item.exige_evidencia}
@@ -425,7 +425,7 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
                       />
                       Evidência
                     </label>
-                    <label className="flex shrink-0 items-center gap-1.5 text-[11.5px] text-ink-3">
+                    <label className="flex shrink-0 items-center gap-1.5 text-[12.5px] text-ink-3">
                       <Alternador
                         rotulo="Exige medição"
                         ativo={item.exige_medicao}
@@ -433,7 +433,7 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
                       />
                       Medição
                     </label>
-                    <label className="flex shrink-0 items-center gap-1.5 text-[11.5px] text-ink-3">
+                    <label className="flex shrink-0 items-center gap-1.5 text-[12.5px] text-ink-3">
                       <Alternador
                         rotulo="Obrigatório"
                         ativo={item.obrigatorio}

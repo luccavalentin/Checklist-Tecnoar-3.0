@@ -55,7 +55,7 @@ export function RelogioChamado({ chamado: c, tempoAceiteSeg, className }: { cham
     default:
       texto = dataHoraCurta(c.concluido_em ?? c.recebido_em)
   }
-  return <span className={cn('num text-[11.5px] whitespace-nowrap text-ink-3', className)}>{texto}</span>
+  return <span className={cn('num text-[12.5px] whitespace-nowrap text-ink-3', className)}>{texto}</span>
 }
 
 /**
@@ -83,7 +83,7 @@ export function AvisosVigia({ chamado: c, className }: { chamado: ChamadoSOS; cl
         <span
           key={chave}
           className={cn(
-            'inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold',
+            'inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[12.5px] font-semibold',
             forte ? 'bg-crit text-white' : 'bg-warn-soft text-warn-ink',
           )}
         >
@@ -136,7 +136,7 @@ export function CartaoChamado({
       onMouseEnter={aoPassar ? () => aoPassar(c.id) : undefined}
       onMouseLeave={aoPassar ? () => aoPassar(null) : undefined}
       className={cn(
-        '@container group relative flex w-full min-w-0 flex-col gap-2 overflow-hidden rounded-lg border bg-surface text-left shadow-e1',
+        '@container group relative flex w-full min-w-0 flex-col gap-2 overflow-hidden rounded-lg border bg-surface text-left',
         'transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:shadow-e2 has-[>button:active]:translate-y-0',
         compacto ? 'p-3 pl-3.5' : 'p-3.5 pl-4',
         espera && emergencia ? 'border-crit/55 ring-1 ring-crit/25' : espera ? 'border-accent/45' : 'border-line',
@@ -164,10 +164,10 @@ export function CartaoChamado({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1">
             {selecionado && seleciona && <MapPin aria-hidden className="size-3 shrink-0 text-cyan-ink" />}
-            <span className={cn('num truncate text-[11.5px] font-semibold', selecionado && seleciona ? 'text-cyan-ink' : 'text-ink-3')}>{c.protocolo}</span>
+            <span className={cn('num truncate text-[12.5px] font-semibold', selecionado && seleciona ? 'text-cyan-ink' : 'text-ink-3')}>{c.protocolo}</span>
             {/* Aberto pelo próprio mecânico em campo: já nasce com ele no local ou a caminho. */}
             {c.origem === 'mecanico' && (
-              <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-cyan-soft px-1.5 py-px text-[10.5px] font-semibold text-cyan-ink" title="Chamado aberto pelo mecânico em campo">
+              <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-cyan-soft px-1.5 py-px text-[12px] font-semibold text-cyan-ink" title="Chamado aberto pelo mecânico em campo">
                 <Wrench aria-hidden className="size-2.5" /> Pelo mecânico
               </span>
             )}
@@ -214,12 +214,12 @@ export function CartaoChamado({
           )}
         </span>
         {c.mensagens_nao_lidas > 0 && (
-          <span className="num flex shrink-0 items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[10.5px] font-semibold text-on-accent" title="Mensagens do cliente não lidas">
+          <span className="num flex shrink-0 items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[12px] font-semibold text-on-accent" title="Mensagens do cliente não lidas">
             <MessageSquareText aria-hidden className="size-3" />
             {c.mensagens_nao_lidas}
           </span>
         )}
-        {c.os_numero != null && <span className="num shrink-0 text-[11px] text-ink-3">OS {String(c.os_numero).padStart(5, '0')}</span>}
+        {c.os_numero != null && <span className="num shrink-0 text-[12.5px] text-ink-3">OS {String(c.os_numero).padStart(5, '0')}</span>}
         {aoAbrirDetalhe && (
           <button
             type="button"
@@ -230,7 +230,7 @@ export function CartaoChamado({
               // Visualmente compacto, mas a área de toque vai a 44 px (a
               // camada ::before), para não errar o alvo no tablet.
               'pointer-events-auto relative z-10 -my-1 inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-line-strong bg-surface px-2',
-              'font-display text-[10.5px] font-bold tracking-[0.06em] text-ink-2 uppercase transition-colors hover:border-ink-3 hover:text-ink',
+              'font-display text-[12px] font-medium text-ink-2 transition-colors hover:border-ink-3 hover:text-ink',
               "before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-['']",
               'focus-visible:ring-2 focus-visible:ring-cyan focus-visible:outline-none',
             )}

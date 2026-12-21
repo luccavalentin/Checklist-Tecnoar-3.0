@@ -1,3 +1,4 @@
+import { abrirContato } from '@/componentes/ui/PopupSistema'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -61,7 +62,7 @@ function TestarWhatsApp({ numero }: { numero: string }) {
       iconeInicio={<MessageCircle aria-hidden />}
       disabled={!link}
       title={link ? 'Abrir a conversa com este número' : 'Digite o número com DDD'}
-      onClick={() => link && window.open(link, '_blank', 'noopener')}
+      onClick={() => link && abrirContato(link)}
     >
       Testar
     </Botao>
@@ -78,7 +79,7 @@ function TestarLigacao({ numero }: { numero: string }) {
       iconeInicio={<PhoneCall aria-hidden />}
       disabled={!link}
       title={link ? 'Ligar para este número' : 'Digite o número com DDD'}
-      onClick={() => link && (window.location.href = link)}
+      onClick={() => link && abrirContato(link)}
     >
       Testar
     </Botao>
@@ -501,7 +502,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
                   </Campo>
                 </div>
                 <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-2/60 p-3.5">
-                  <span className="text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">Como o cliente vê</span>
+                  <span className="text-[12.5px] font-medium text-ink-3">Como o cliente vê</span>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div className="flex min-w-0 items-center gap-2.5 rounded-lg bg-[#0D1C33] px-3 py-2.5 text-white">
                       <PhoneCall aria-hidden className="size-4 shrink-0" />
@@ -566,7 +567,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
                     ['3', 'Resposta por telefone? A central registra, com a observação de como foi.'],
                   ].map(([n, t]) => (
                     <li key={n} className="flex gap-2 rounded-lg bg-surface-2/70 px-3 py-2.5">
-                      <span className="num flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-on-accent">{n}</span>
+                      <span className="num flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-[12.5px] font-bold text-on-accent">{n}</span>
                       <span>{t}</span>
                     </li>
                   ))}
@@ -686,7 +687,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
       {/* Barra de salvar: presa ao rodapé no celular, onde o formulário é longo. */}
       <div
         className={cn(
-          'fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm area-segura',
+          'fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm area-segura',
           'lg:static lg:rounded-lg lg:border lg:bg-surface lg:px-5 lg:py-3 lg:shadow-e1',
         )}
       >
@@ -791,7 +792,7 @@ function StatusVigia() {
             {vigia.isError ? 'Sem resposta do servidor' : ativo ? 'Vigia funcionando' : v?.agendado === false ? 'Vigia não agendado' : 'Vigia parado'}
           </span>
         </span>
-        <Selo tom={vigia.isError ? 'atencao' : ativo ? 'ok' : 'critico'} ponto>
+        <Selo tom={vigia.isError ? 'atencao' : ativo ? 'ok' : 'critico'}>
           {vigia.isError ? 'Sem status' : ativo ? 'Saudável' : 'Atenção'}
         </Selo>
       </div>
@@ -800,21 +801,21 @@ function StatusVigia() {
       ) : (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
           <div className="min-w-0">
-            <dt className="text-[11px] text-ink-3">Última execução</dt>
+            <dt className="text-[12.5px] text-ink-3">Última execução</dt>
             <dd className="num text-[13px] font-semibold text-ink">{haQuantoSegundos(segundos)}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[11px] text-ink-3">Resultado</dt>
+            <dt className="text-[12.5px] text-ink-3">Resultado</dt>
             <dd className={cn('text-[13px] font-semibold', v?.ultima?.status === 'failed' ? 'text-crit-ink' : 'text-ink')}>
               {v?.ultima ? (STATUS_EXECUCAO[v.ultima.status] ?? v.ultima.status) : '—'}
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[11px] text-ink-3">Falhas (1 h)</dt>
+            <dt className="text-[12.5px] text-ink-3">Falhas (1 h)</dt>
             <dd className={cn('num text-[13px] font-semibold', falhas > 0 ? 'text-crit-ink' : 'text-ink')}>{falhas}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[11px] text-ink-3">Agenda</dt>
+            <dt className="text-[12.5px] text-ink-3">Agenda</dt>
             <dd className="num truncate text-[13px] font-semibold text-ink">{v?.agendado === false ? 'não agendado' : textoAgenda(v?.agenda)}</dd>
           </div>
         </dl>
@@ -900,7 +901,7 @@ function PainelDeslocamento({ form, erros, mudar }: PropsPainel) {
                       {form.deslocamento_ida_volta && <span className="text-ink-3 tabular-nums"> · {x.km.toLocaleString('pt-BR')} km ida e volta</span>}
                     </span>
                     <span className="flex items-baseline gap-1.5">
-                      {x.minima && <span className="text-[11px] font-medium text-warn-ink">taxa mínima</span>}
+                      {x.minima && <span className="text-[12.5px] font-medium text-warn-ink">taxa mínima</span>}
                       <span className="num font-semibold text-ink">{moeda(x.valor)}</span>
                     </span>
                   </li>
@@ -960,7 +961,7 @@ function SeletorServico({ valor, aoMudar }: { valor: string; aoMudar: (id: strin
             <span className="block truncate text-[13.5px] font-semibold text-ink">
               {atual.data?.descricao ?? (atual.isLoading ? 'Carregando…' : 'Serviço vinculado')}
             </span>
-            {atual.data?.codigo && <span className="num block truncate text-[11.5px] text-ink-3">{atual.data.codigo}</span>}
+            {atual.data?.codigo && <span className="num block truncate text-[12.5px] text-ink-3">{atual.data.codigo}</span>}
           </span>
           <Botao tamanho="sm" variante="fantasma" onClick={() => aoMudar('')} className="shrink-0 max-lg:h-11">
             Trocar
@@ -998,7 +999,7 @@ function SeletorServico({ valor, aoMudar }: { valor: string; aoMudar: (id: strin
                     <Wrench aria-hidden className="size-4 shrink-0 text-cyan-ink" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-medium text-ink">{s.descricao}</span>
-                      {s.codigo && <span className="num block truncate text-[11.5px] text-ink-3">{s.codigo}</span>}
+                      {s.codigo && <span className="num block truncate text-[12.5px] text-ink-3">{s.codigo}</span>}
                     </span>
                     {s.preco != null && <span className="num shrink-0 text-[12.5px] text-ink-2">{moeda(s.preco)}</span>}
                   </button>
@@ -1055,7 +1056,7 @@ function PainelIA({
         titulo="Inteligência artificial"
         descricao="TECNO IA no app do cliente, leitura de fotos, kit sugerido e resumo para a OS. A chave fica no servidor e nunca volta para a tela."
         acao={
-          <Selo tom={config.ia_ativa ? 'ok' : 'neutro'} ponto>
+          <Selo tom={config.ia_ativa ? 'ok' : 'neutro'}>
             {config.ia_ativa ? `Ligada · ${PROVEDORES_IA[config.ia_provedor ?? 'anthropic']?.nome.split(' ')[0] ?? config.ia_provedor}` : 'Desligada'}
           </Selo>
         }
@@ -1120,13 +1121,13 @@ function PainelIA({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[13.5px] font-semibold text-ink">{PROVEDORES_IA[p.provedor]?.nome ?? p.provedor}</span>
-                            <span className="num block truncate text-[11.5px] text-ink-3">{p.modelo || 'modelo não definido na Tecnoar IA'}</span>
+                            <span className="num block truncate text-[12.5px] text-ink-3">{p.modelo || 'modelo não definido na Tecnoar IA'}</span>
                             {/* No celular a situação desce para baixo do nome, que precisa da largura. */}
-                            <span className={cn('block text-[11.5px] font-semibold sm:hidden', p.conectada ? 'text-ok-ink' : 'text-warn-ink')}>
+                            <span className={cn('block text-[12.5px] font-semibold sm:hidden', p.conectada ? 'text-ok-ink' : 'text-warn-ink')}>
                               {p.conectada ? 'Conectada' : 'Não testada'}
                             </span>
                           </span>
-                          <Selo tom={p.conectada ? 'ok' : 'atencao'} ponto className="hidden shrink-0 sm:inline-flex">
+                          <Selo tom={p.conectada ? 'ok' : 'atencao'} className="hidden shrink-0 sm:inline-flex">
                             {p.conectada ? 'Conectada' : 'Não testada'}
                           </Selo>
                         </button>
@@ -1134,7 +1135,7 @@ function PainelIA({
                     })}
                   </div>
                 )}
-                {erros.ia_provedor && <p className="text-[11.5px] font-medium text-crit-ink" role="alert">{erros.ia_provedor}</p>}
+                {erros.ia_provedor && <p className="text-[12.5px] font-medium text-crit-ink" role="alert">{erros.ia_provedor}</p>}
                 {chaveSalva && !form.ia_remover_chave && (
                   <Aviso
                     tom="atencao"
@@ -1357,7 +1358,7 @@ function PainelIA({
                   ['Tokens de saída', uso ? milhares(uso.tokens_saida) : '—', false],
                 ].map(([rotulo, valor, alerta]) => (
                   <div key={rotulo as string} className="min-w-0 bg-surface px-3 py-2.5">
-                    <dt className="truncate text-[11px] text-ink-3">{rotulo}</dt>
+                    <dt className="truncate text-[12.5px] text-ink-3">{rotulo}</dt>
                     <dd className={cn('num text-[16px] font-semibold', alerta ? 'text-crit-ink' : 'text-ink')}>{valor}</dd>
                   </div>
                 ))}
@@ -1449,7 +1450,7 @@ function OpcaoModo({ ativo, onClick, icone, titulo, texto }: { ativo: boolean; o
           {icone}
         </span>
         <span className="min-w-0 font-display text-[14px] leading-tight font-semibold text-ink">{titulo}</span>
-        {ativo && <span className="ml-auto shrink-0 text-[11px] font-semibold text-accent-ink">Em uso</span>}
+        {ativo && <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-accent-ink">Em uso</span>}
       </span>
       <span className="text-[12.5px] leading-relaxed text-ink-2">{texto}</span>
     </button>

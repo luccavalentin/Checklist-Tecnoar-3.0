@@ -141,7 +141,7 @@ export function Configuracoes() {
 
   return (
     <div className="flex max-w-4xl flex-col gap-5">
-      <CabecalhoPagina sobretitulo="Sistema" titulo="Configurações" />
+      <CabecalhoPagina titulo="Configurações" />
 
       <Painel semPadding>
         <CabecalhoPainel titulo="Seus dados" descricao="Aparecem no cabeçalho e nos registros do sistema." />
@@ -156,7 +156,7 @@ export function Configuracoes() {
             <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface-2 p-4">
               <span className="lbl">Foto do perfil</span>
               <div className="flex items-center gap-3 lg:flex-col lg:items-start">
-                <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-strong bg-surface font-display text-xl font-bold text-ink shadow-e1">
+                <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-strong bg-surface font-display text-[22px] leading-tight font-semibold text-ink shadow-e1">
                   {usuario?.avatar_url ? (
                     <img src={usuario.avatar_url} alt="" className="size-full object-cover" />
                   ) : usuario?.nome_completo ? (

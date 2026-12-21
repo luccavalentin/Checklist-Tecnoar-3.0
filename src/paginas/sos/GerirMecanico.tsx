@@ -192,7 +192,7 @@ export function IncluirMecanico({ aberto, aoFechar, jaNoSos }: { aberto: boolean
               <Avatar nome={u.nome_completo} url={u.avatar_url} tamanho="sm" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13.5px] font-medium text-ink">{u.nome_completo}</p>
-                <p className="truncate text-[11.5px] text-ink-3">{u.funcao?.nome ?? 'Sem função'}</p>
+                <p className="truncate text-[12.5px] text-ink-3">{u.funcao?.nome ?? 'Sem função'}</p>
               </div>
               <Botao tamanho="sm" variante="secundario" iconeInicio={<UserPlus />} carregando={incluir.isPending && incluir.variables === u.id} onClick={() => incluir.mutate(u.id)} className="shrink-0 max-sm:h-11">
                 Incluir
