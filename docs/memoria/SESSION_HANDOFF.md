@@ -10,8 +10,8 @@
 
 Visual novo do Checklist, módulo **Tarefas da equipe** (o Kanban) e módulo
 **Atendimento** (WhatsApp com vários números e IA) prontos e testados no ambiente
-local. Commit no ramo `visual-tarefas-atendimento`, junto com o trabalho anterior
-que estava solto na árvore. **Sem push e nada em produção.** O caminho para entrar no ar está em
+local e enviados à `main`, junto com o trabalho anterior que estava solto na
+árvore. **As migrações e funções novas não estão em produção.** O caminho para entrar no ar está em
 [CURRENT_TASK.md](CURRENT_TASK.md).
 
 ### O que foi efetivamente testado
@@ -121,39 +121,13 @@ os únicos lugares que carregam o caminho.
 <!-- CHECKPOINT:INICIO -->
 ## Checkpoint automático
 
-Gravado em **21/12/2026 16:35** antes de compactação automática. Só estado do Git; sem transcrição.
+Gravado em **21/12/2026 16:58** antes de compactação automática. Só estado do Git; sem transcrição.
 
 - Ramo: `main`
-- Último commit: `31f15d7 docs: memoria registra o commit anterior e o disparo real dos hooks`
-- Caminhos sujos: **212** (77 novos, 135 modificados)
+- Último commit: `bb96378 feat: visual novo, tarefas da equipe e atendimento por WhatsApp`
+- Caminhos sujos: **35** (35 novos, 0 modificados)
 
-### Arquivos modificados (rastreados)
-- `.claude/hooks/validar-memoria.mjs`
-- `.claude/launch.json`
-- `.gitignore`
-- `DESIGN.md`
-- `app/src/cliente/dados.ts`
-- `app/src/estilo.css`
-- `app/src/main.tsx`
-- `app/src/mecanico/dados.ts`
-- `docs/memoria/CHANGELOG.md`
-- `docs/memoria/CURRENT_TASK.md`
-- `docs/memoria/DECISIONS.md`
-- `docs/memoria/DESIGN_SYSTEM.md`
-- `docs/memoria/DEVELOPMENT_STATUS.md`
-- `docs/memoria/KNOWN_ISSUES.md`
-- `docs/memoria/SESSION_HANDOFF.md`
-- `package-lock.json`
-- `package.json`
-- `scripts/testes-sos/LEIA-ME.md`
-- `scripts/testes-sos/fluxos-sos.mjs`
-- `scripts/testes-sos/teste-sos.mjs`
-- `src/App.tsx`
-- `src/busca/registro.ts`
-- `src/componentes/BarreiraErro.tsx`
-- `src/componentes/padroes/CadastroSimples.tsx`
-- `src/componentes/padroes/ResumoCadastro.tsx`
-- _e mais 110._
+_Nenhum arquivo rastreado modificado._
 
 > Este bloco é reescrito por hook. O que foi decidido e por quê fica em
 > `DECISIONS.md` e `CURRENT_TASK.md`, escritos pelo Claude — o hook não

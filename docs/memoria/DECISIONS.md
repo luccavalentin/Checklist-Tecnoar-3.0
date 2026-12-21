@@ -47,3 +47,11 @@ Uma linha: data, a decisão em uma frase, e **o porquê** — o porquê é o que
 impede alguém de desfazer. Decisão de interface com diário mais longo vai para
 `DESIGN.md`; decisão de infraestrutura, para `docs/MIGRACAO-SUPABASE-VPS.md`.
 Aqui fica sempre o resumo com o link mental para o documento de origem.
+
+## Visual novo acrescenta, não tira (21/12/2026)
+
+O usuário recusou a Visão Geral sem os blocos antigos (ordens por status,
+garantias, financeiro e cadastros): repaginar é trocar a aparência e **somar**
+o que é novo. Bloco, tela ou mapa que já existe só sai com pedido dele.
+
+Também pediu trabalho direto na `main`, sem ramo.

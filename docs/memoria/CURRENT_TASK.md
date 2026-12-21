@@ -9,8 +9,8 @@
 
 Pedido: refazer o visual, trazer o Kanban e o CRM de WhatsApp para **dentro**
 deste sistema, e testar de ponta a ponta. Código pronto e testado no ambiente
-local (`scripts/banco-local/LEIA-ME.md`). Commit local no ramo `visual-tarefas-atendimento`,
-**sem push e sem nada em produção.**
+local (`scripts/banco-local/LEIA-ME.md`). Na `main`. **Banco e funções
+ainda não foram aplicados em produção.**
 
 Para entrar no ar, nesta ordem e só com pedido do usuário:
 
@@ -37,8 +37,7 @@ o Supabase hospedado `zdhebeqlhynffxfmedvj` continua sendo a produção.
 
 Nesta ordem, conforme [ROADMAP.md](ROADMAP.md):
 
-1. **Dar push** do ramo `visual-tarefas-atendimento` — o trabalho existe só neste
-   computador.
+1. Feito em 21/12/2026: commit e push na `main`.
 2. **Aplicar `20261009_conversa_completa.sql` e `20261024_chat_equipe_tecnoar.sql`**
    em produção, antes de clonar o banco (senão a cópia nasce com os mesmos dois
    defeitos).

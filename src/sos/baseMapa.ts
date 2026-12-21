@@ -147,27 +147,61 @@ const RESERVA: Record<TemaMapa, string> = {
     'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
 }
 
-/** Põe a base no mapa e devolve como tirar. */
+/** Espera curta antes da reserva: com o vetor em cache ela nem aparece. */
+const ESPERA_RESERVA = 600
+
+/**
+ * Põe a base no mapa e devolve como tirar.
+ *
+ * O vetor pesa e, na primeira abertura ou em rede ruim, leva segundos. Sem nada
+ * no lugar ficavam só os pinos num fundo vazio, como se o mapa não existisse.
+ * Por isso a reserva em imagem entra primeiro e só sai com o vetor desenhado;
+ * se ele nunca chegar, ela fica.
+ */
 export function montarBase(mapa: MapaLeaflet, tema: TemaMapa): () => void {
   let vivo = true
-  let camada: Layer | null = null
+  let vetor: Layer | null = null
+  let reserva: Layer | null = null
+  let pronto = false
+
+  const porReserva = async () => {
+    const L = (await import('leaflet')).default
+    if (!vivo || pronto || reserva) return
+    reserva = L.tileLayer(RESERVA[tema], { attribution: '&copy; Esri, OpenStreetMap', maxNativeZoom: tema === 'claro' ? 18 : 16, maxZoom: 19 }).addTo(mapa)
+  }
+  const espera = setTimeout(() => void porReserva(), ESPERA_RESERVA)
+
   criarBaseVetorial(tema)
-    .catch(async (erro) => {
-      console.warn('[mapa] base vetorial indisponível, usando a reserva', erro)
-      const L = (await import('leaflet')).default
-      return L.tileLayer(RESERVA[tema], { attribution: '&copy; Esri, OpenStreetMap', maxNativeZoom: tema === 'claro' ? 18 : 16, maxZoom: 19 }) as Layer
-    })
     .then((nova) => {
       if (!vivo) return
-      camada = nova.addTo(mapa)
+      vetor = nova.addTo(mapa)
+      const gl = nova as unknown as { getContainer: () => HTMLElement; getMaplibreMap: () => { once: (e: string, f: () => void) => void } }
+      // Escondido até desenhar: o fundo liso do vetor cobriria a reserva.
+      gl.getContainer().style.opacity = '0'
+      gl.getMaplibreMap().once('load', () => {
+        if (!vivo) return
+        pronto = true
+        clearTimeout(espera)
+        gl.getContainer().style.opacity = ''
+        reserva?.remove()
+        reserva = null
+      })
     })
+    .catch((erro) => {
+      console.warn('[mapa] base vetorial indisponível, usando a reserva', erro)
+      void porReserva()
+    })
+
   return () => {
     vivo = false
+    clearTimeout(espera)
     // O mapa pode já ter sido desmontado junto com a tela.
-    try {
-      camada?.remove()
-    } catch {
-      /* nada a limpar */
+    for (const camada of [vetor, reserva]) {
+      try {
+        camada?.remove()
+      } catch {
+        /* nada a limpar */
+      }
     }
   }
 }

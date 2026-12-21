@@ -72,3 +72,10 @@ a cópia nascer correta.
 Registradas em `DOCUMENTACAO-TECNICA.md` seção 5 ("Pendências de desempenho
 deliberadamente não resolvidas" e "Pendência conhecida"). **Não "corrigir" sem
 ler o motivo lá.**
+
+## Resolvido: mapa vazio na primeira abertura (21/12/2026)
+
+A base vetorial podia levar mais de 10 s e, até lá, sobravam só os pinos num
+fundo liso: o usuário entendeu que o mapa tinha sido retirado. `montarBase`
+(`src/sos/baseMapa.ts`) agora põe a imagem de reserva após 600 ms e só a tira
+com o vetor desenhado.

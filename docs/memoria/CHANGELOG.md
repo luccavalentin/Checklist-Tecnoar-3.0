@@ -3,7 +3,7 @@
 Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
 `DESIGN.md`; para a infraestrutura, `docs/MIGRACAO-SUPABASE-VPS.md` seção 0.
 
-## Sessão de 21/12/2026 (ramo `visual-tarefas-atendimento`)
+## Sessão de 21/12/2026
 
 - **Visual do Checklist** refeito sobre protótipo aprovado pelo cliente: tokens em
   `theme.css`, componentes de `ui/`, menu azul-marinho, barra de atalhos no

@@ -5,14 +5,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { moeda, numeroBR } from '@/lib/formatos'
+import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { Segmentado } from '@/componentes/ui/Campo'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { CabecalhoPagina, CabecalhoPainel, Painel } from '@/componentes/ui/Painel'
-import { EstadoCarregando, EstadoErro, EstadoVazio } from '@/componentes/ui/Estados'
+import { EstadoCarregando, EstadoErro } from '@/componentes/ui/Estados'
 import { Selo } from '@/componentes/ui/Selo'
-import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
+import { CLASSE_COR_STATUS, TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
 import { duracao, usePatio } from '@/paginas/operacao/patio/usePatio'
 import type { IndicadoresGestao, LinhaPatioVeiculo } from '@/tipos/db'
 
@@ -30,7 +31,39 @@ function quando(iso: string): string {
   return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}, ${hora}`
 }
 
+/** Todas as ordens, em lotes: a API devolve no máximo mil linhas por vez. */
+async function resumoDasOrdens() {
+  const status = new Map<string, { nome: string; cor: string; n: number }>()
+  let total = 0
+  let pago = 0
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await supabase
+      .from('ordens_servico')
+      .select('valor_total, valor_pago, status:status_os ( nome, cor )')
+      .order('id')
+      .range(de, de + 999)
+    if (error) throw error
+    for (const os of data) {
+      total += Number(os.valor_total ?? 0)
+      pago += Number(os.valor_pago ?? 0)
+      const nome = os.status?.nome ?? 'Sem status'
+      const s = status.get(nome) ?? { nome, cor: os.status?.cor ?? '', n: 0 }
+      s.n++
+      status.set(nome, s)
+    }
+    if (data.length < 1000) break
+  }
+  return { status: [...status.values()].sort((a, b) => b.n - a.n), total, pago, receber: total - pago }
+}
+
+async function contar(consulta: PromiseLike<{ count: number | null; error: unknown }>) {
+  const { count, error } = await consulta
+  if (error) throw error
+  return count ?? 0
+}
+
 export function VisaoGeral() {
+  const { usuario } = useAuth()
   const { pode, podeVer } = usePermissoes()
   const navegar = useNavigate()
   const [periodo, setPeriodo] = useState<Periodo>('30')
@@ -87,11 +120,41 @@ export function VisaoGeral() {
     },
   })
 
+  const ordens = useQuery({ queryKey: ['visao-geral-ordens'], enabled: veGestao, queryFn: resumoDasOrdens })
+
+  const garantias = useQuery({
+    queryKey: ['visao-geral-garantias'],
+    enabled: veGestao,
+    queryFn: async () => {
+      const da = (situacao: 'vigente' | 'expirada' | 'acionada') =>
+        contar(supabase.from('garantias').select('id', { count: 'exact', head: true }).eq('situacao', situacao))
+      const [vigentes, expiradas, acionadas] = await Promise.all([da('vigente'), da('expirada'), da('acionada')])
+      return { vigentes, expiradas, acionadas }
+    },
+  })
+
+  const cadastros = useQuery({
+    queryKey: ['visao-geral-cadastros'],
+    queryFn: async () => {
+      const [clientes, veiculos, usuarios] = await Promise.all([
+        contar(supabase.from('clientes').select('id', { count: 'exact', head: true })),
+        contar(supabase.from('veiculos').select('id', { count: 'exact', head: true })),
+        contar(supabase.from('usuarios').select('id', { count: 'exact', head: true }).eq('situacao', 'ativo')),
+      ])
+      return { clientes, veiculos, usuarios }
+    },
+  })
+
   const op = gestao.data
-  const atualizando = gestao.isFetching || patio.isFetching || agenda.isFetching || estoque.isFetching
+  const atualizando = gestao.isFetching || patio.isFetching || agenda.isFetching || estoque.isFetching || ordens.isFetching || garantias.isFetching || cadastros.isFetching
 
   function atualizar() {
-    if (veGestao) void gestao.refetch()
+    if (veGestao) {
+      void gestao.refetch()
+      void ordens.refetch()
+      void garantias.refetch()
+    }
+    void cadastros.refetch()
     if (vePatio) void patio.refetch()
     if (veAgenda) void agenda.refetch()
     if (veEstoque) void estoque.refetch()
@@ -103,7 +166,12 @@ export function VisaoGeral() {
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
         titulo="Visão geral"
-        meta={<p className="text-sm text-ink-3 first-letter:uppercase">{hoje}</p>}
+        meta={
+          <p className="text-sm text-ink-3">
+            {usuario?.nome_completo && <>Olá, <span className="font-medium text-ink">{usuario.nome_completo.split(' ')[0]}</span>. </>}
+            <span className="inline-block first-letter:uppercase">{hoje}</span>
+          </p>
+        }
         acoes={
           <>
             <BotaoIcone rotulo="Atualizar" onClick={atualizar} disabled={atualizando}>
@@ -174,6 +242,47 @@ export function VisaoGeral() {
               </dl>
             </Painel>
           )}
+
+          {veGestao && (
+            <>
+              <Bloco titulo="Ordens de serviço por status" rota="/operacao/ordens-de-servico" rotulo="Ver ordens">
+                <Situacao consulta={ordens}>
+                  {(r) => <Distribuicao vazio="Nenhuma ordem de serviço registrada." itens={r.status.map((x) => ({ rotulo: x.nome, n: x.n, cor: CLASSE_COR_STATUS[x.cor] ?? 'bg-ink-3' }))} />}
+                </Situacao>
+              </Bloco>
+
+              <div className="grid min-w-0 gap-5 md:grid-cols-2">
+                <Bloco titulo="Financeiro" rota={podeVer('financeiro') ? '/gestao/financeiro' : undefined} rotulo="Abrir">
+                  <Situacao consulta={ordens}>
+                    {(r) => (
+                      <dl className="flex flex-col gap-3.5 px-4 py-3.5 sm:px-5">
+                        <Numero rotulo="Total das ordens" valor={moeda(r.total)} />
+                        <div className="grid grid-cols-2 gap-4">
+                          <Numero rotulo="Recebido" valor={moeda(r.pago)} />
+                          <Numero rotulo="A receber" valor={moeda(r.receber)} />
+                        </div>
+                      </dl>
+                    )}
+                  </Situacao>
+                </Bloco>
+
+                <Bloco titulo="Garantias" rota={podeVer('garantias') ? '/operacao/garantias' : undefined} rotulo="Ver garantias">
+                  <Situacao consulta={garantias}>
+                    {(g) => (
+                      <Distribuicao
+                        vazio="Nenhuma garantia registrada."
+                        itens={[
+                          { rotulo: 'Vigentes', n: g.vigentes, cor: 'bg-ok' },
+                          { rotulo: 'Acionadas', n: g.acionadas, cor: 'bg-warn' },
+                          { rotulo: 'Expiradas', n: g.expiradas, cor: 'bg-ink-3' },
+                        ]}
+                      />
+                    )}
+                  </Situacao>
+                </Bloco>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="grid min-w-0 content-start gap-5 md:grid-cols-2 xl:grid-cols-1">
@@ -184,9 +293,22 @@ export function VisaoGeral() {
                 <Pendencia rota="/relacionamento/follow-up" rotulo="Retornos ao cliente atrasados" n={op.follow_ups_atrasados} />
                 <Pendencia rota="/operacao/pecas-em-teste" rotulo="Peças em teste com prazo vencido" n={op.pecas_teste_vencidas} />
                 <Pendencia rota="/operacao/patio" rotulo="Aguardando peça" n={op.aguardando_peca} />
+                <Pendencia rota="/operacao/pecas-em-teste" rotulo="Peças em teste" n={op.pecas_teste_abertas} />
               </ul>
             </Bloco>
           )}
+
+          <Bloco titulo="Cadastros">
+            <Situacao consulta={cadastros}>
+              {(c) => (
+                <ul>
+                  <Pendencia rota="/cadastros/clientes" rotulo="Clientes" n={c.clientes} neutro />
+                  <Pendencia rota="/cadastros/veiculos" rotulo="Veículos" n={c.veiculos} neutro />
+                  <Pendencia rota="/cadastros/usuarios" rotulo="Usuários ativos" n={c.usuarios} neutro />
+                </ul>
+              )}
+            </Situacao>
+          </Bloco>
 
           {veAgenda && (
             <Bloco titulo="Próximos contatos" rota="/relacionamento/follow-up" rotulo="Ver todos">
@@ -233,12 +355,6 @@ export function VisaoGeral() {
           )}
         </div>
       </div>
-
-      {!veGestao && !vePatio && !veAgenda && !veEstoque && (
-        <Painel>
-          <EstadoVazio titulo="Nada para mostrar aqui" descricao="Use o menu para abrir as áreas liberadas para o seu usuário." />
-        </Painel>
-      )}
     </div>
   )
 }
@@ -256,6 +372,44 @@ function Bloco({ titulo, rota, rotulo, children }: { titulo: string; rota?: stri
       </div>
       {children}
     </Painel>
+  )
+}
+
+/** O mesmo para uma consulta que devolve um resumo, não uma lista. */
+function Situacao<T>({
+  consulta,
+  children,
+}: {
+  consulta: { data: T | undefined; isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown }
+  children: (dados: T) => ReactNode
+}) {
+  if (consulta.isLoading) return <EstadoCarregando />
+  if (consulta.isError) {
+    return <EstadoErro descricao={mensagemErro(consulta.error)} aoTentarNovamente={() => void consulta.refetch()} />
+  }
+  return consulta.data ? <>{children(consulta.data)}</> : null
+}
+
+/** Quanto cada situação pesa no total: uma barra só e a conta de cada uma. */
+function Distribuicao({ itens, vazio }: { itens: Array<{ rotulo: string; n: number; cor: string }>; vazio: string }) {
+  const total = itens.reduce((soma, i) => soma + i.n, 0)
+  if (total === 0) return <p className="px-4 py-6 text-sm text-ink-3 sm:px-5">{vazio}</p>
+  return (
+    <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+      <div aria-hidden className="flex h-2 gap-px overflow-hidden rounded-sm bg-surface-2">
+        {itens.filter((i) => i.n > 0).map((i) => <span key={i.rotulo} className={i.cor} style={{ width: `${(i.n / total) * 100}%` }} />)}
+      </div>
+      <ul className="flex flex-col gap-2 text-sm">
+        {itens.map((i) => (
+          <li key={i.rotulo} className="flex items-center gap-2.5">
+            <span aria-hidden className={cn('size-2 shrink-0 rounded-sm', i.cor)} />
+            <span className="min-w-0 flex-1 truncate text-ink-2">{i.rotulo}</span>
+            <span className="num font-semibold text-ink">{i.n}</span>
+            <span className="num w-10 text-right text-ink-3">{Math.round((i.n / total) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -316,12 +470,12 @@ function Numero({ rotulo, valor }: { rotulo: string; valor: string | number | nu
   )
 }
 
-function Pendencia({ rota, rotulo, n }: { rota: string; rotulo: string; n: number }) {
+function Pendencia({ rota, rotulo, n, neutro }: { rota: string; rotulo: string; n: number; neutro?: boolean }) {
   return (
     <li className="border-t border-line first:border-t-0">
       <Link to={rota} className="flex min-h-12 items-center gap-3 px-4 text-sm transition-colors hover:bg-surface-2/60 sm:px-5">
         <span className="min-w-0 flex-1 text-ink-2">{rotulo}</span>
-        <span className={cn('num font-semibold', n > 0 ? 'text-accent-ink' : 'text-ink-3')}>{n}</span>
+        <span className={cn('num font-semibold', neutro ? 'text-ink' : n > 0 ? 'text-accent-ink' : 'text-ink-3')}>{n.toLocaleString('pt-BR')}</span>
         <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />
       </Link>
     </li>
