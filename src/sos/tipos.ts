@@ -346,6 +346,13 @@ export interface IaPublico {
   resumo: boolean
 }
 
+/** A escolha da pessoa sobre mandar dados ao provedor de IA em uso. */
+export interface PermissaoIa {
+  provedor: ProvedorIa
+  permitida: boolean
+  permitido_em: string | null
+}
+
 export type ProvedorIa = 'anthropic' | 'openai' | 'gemini'
 
 export interface MensagemIa {

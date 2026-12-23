@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useToast } from '@/componentes/ui/Toast'
 import { useInstalacao } from '@/layout/ConviteInstalacao'
+import { ehAppNativo } from '@/sos/geoNativo'
+import { consumirToque, EVENTO_AVISO, EVENTO_PERMISSAO, EVENTO_TOQUE, testarAvisoNativo, type DadosAvisoNativo } from '@/notificacoes/nativo'
 import { ativarNotificacoes, BADGE, mostrarNotificacao, permissaoAtual, suportado } from '@/notificacoes/sistema'
 import { useSessao } from '../sessao'
 import { ehUrgente, semMarcacao } from './avisos'
@@ -34,6 +36,7 @@ const DIAS_DE_PAUSA = 7
 
 function standalone(): boolean {
   return (
+    ehAppNativo() ||
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: minimal-ui)').matches ||
     (window.navigator as unknown as { standalone?: boolean }).standalone === true
@@ -70,9 +73,11 @@ export function usePermissaoNotificacao() {
     const reler = () => setPermissao(permissaoAtual())
     document.addEventListener('visibilitychange', reler)
     window.addEventListener('focus', reler)
+    window.addEventListener(EVENTO_PERMISSAO, reler)
     return () => {
       document.removeEventListener('visibilitychange', reler)
       window.removeEventListener('focus', reler)
+      window.removeEventListener(EVENTO_PERMISSAO, reler)
     }
   }, [])
   return [permissao, setPermissao] as const
@@ -95,11 +100,16 @@ function useAtivarNotificacoes(aoMudar: () => void) {
         return true
       }
       if (r === 'negada') toast.atencao('Notificações bloqueadas', 'Libere as notificações do SOS Tecnoar nas configurações do celular.')
+      else if (ehAppNativo()) toast.atencao('Avisos indisponíveis', 'Esta versão do app ainda não recebe avisos. Acompanhe pela tela do chamado.')
       else
         toast.atencao(
           'Instale o app primeiro',
           ehIOS() ? 'No iPhone, as notificações só funcionam com o app na Tela de Início.' : 'Este navegador não recebe notificações.',
         )
+      return false
+    } catch {
+      aoMudar()
+      toast.erro('Não foi possível ativar', 'Confira a internet e tente de novo.')
       return false
     } finally {
       setAtivando(false)
@@ -111,6 +121,7 @@ function useAtivarNotificacoes(aoMudar: () => void) {
 
 /** Notificação de teste, local: prova permissão, ícone e som do aparelho. */
 async function notificacaoDeTeste(): Promise<boolean> {
+  if (ehAppNativo()) return testarAvisoNativo()
   if (!suportado() || Notification.permission !== 'granted') return false
   const registro = await navigator.serviceWorker.getRegistration()
   if (!registro) return false
@@ -147,6 +158,8 @@ export function AvisosDoApp() {
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const caminho = useRef(pathname)
   caminho.current = pathname
+  const navegarRef = useRef(navegar)
+  navegarRef.current = navegar
 
   useEffect(() => {
     if (!usuarioId) return
@@ -196,9 +209,33 @@ export function AvisosDoApp() {
     }
     navigator.serviceWorker?.addEventListener('message', doServiceWorker)
 
+    // App da loja: o aviso chega pelo Firebase ou pela Apple.
+    function doNativo(evento: Event) {
+      const d = (evento as CustomEvent<DadosAvisoNativo>).detail
+      entregar({ id: d.id, titulo: d.titulo, urgente: d.urgente, mensagem: d.mensagem, link: d.link, criada_em: d.criada_em })
+    }
+    function doToque() {
+      const d = consumirToque()
+      if (!d) return
+      vistas.add(d.id)
+      setAviso(null)
+      void supabase
+        .from('notificacoes')
+        .update({ lida_em: new Date().toISOString() })
+        .eq('id', d.id)
+        .then(() => void qc.invalidateQueries({ queryKey: CHAVE_NOTIFICACOES }))
+      navegarRef.current(rotaInterna(d.link) ?? '/notificacoes')
+    }
+    window.addEventListener(EVENTO_AVISO, doNativo)
+    window.addEventListener(EVENTO_TOQUE, doToque)
+    // O toque que abriu o app fechado aconteceu antes desta tela existir.
+    doToque()
+
     return () => {
       void supabase.removeChannel(canal)
       navigator.serviceWorker?.removeEventListener('message', doServiceWorker)
+      window.removeEventListener(EVENTO_AVISO, doNativo)
+      window.removeEventListener(EVENTO_TOQUE, doToque)
     }
   }, [usuarioId, qc])
 
@@ -417,8 +454,8 @@ export function CartaoAparelho({ className, mostrarInstalacao = true }: { classN
 
   async function testar() {
     const ok = await notificacaoDeTeste()
-    if (ok) toast.ok('Notificação enviada', 'Confira na barra de notificações do celular.')
-    else toast.atencao('Não foi possível testar', 'Abra pelo app instalado e tente de novo.')
+    if (ok) toast.ok('Notificação enviada', ehAppNativo() ? 'Ela aparece aqui em instantes.' : 'Confira na barra de notificações do celular.')
+    else toast.atencao('Não foi possível testar', ehAppNativo() ? 'Confira a internet e tente de novo.' : 'Abra pelo app instalado e tente de novo.')
   }
 
   return (
@@ -457,7 +494,9 @@ export function CartaoAparelho({ className, mostrarInstalacao = true }: { classN
           icone={BellOff}
           tom="neutro"
           titulo="Notificações"
-          detalhe={ehIOS() ? 'No iPhone, instale o app para receber avisos.' : 'Este navegador não recebe notificações.'}
+          detalhe={
+            ehAppNativo() ? 'Esta versão do app ainda não recebe avisos.' : ehIOS() ? 'No iPhone, instale o app para receber avisos.' : 'Este navegador não recebe notificações.'
+          }
         />
       ) : (
         <Linha

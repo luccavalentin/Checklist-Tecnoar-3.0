@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
  * Nome e contatos da empresa vêm de `sos_info_publica` — nada fixo aqui.
  */
 
-export const VIGENCIA_LEGAL = '12 de setembro de 2026'
+export const VIGENCIA_LEGAL = '23 de dezembro de 2026'
 
 export type TipoDocumentoLegal = 'termos' | 'privacidade'
 
@@ -169,6 +169,8 @@ export function termosDeUso(ctx: ContextoLegal): DocumentoLegalDados {
               <li>Na dúvida ou em situação de risco, pare em local seguro e peça o SOS.</li>
               <li>Não use a TECNO IA enquanto dirige.</li>
               <li>Existe um limite diário de mensagens por conta. Sem internet ou com a IA indisponível, o app oferece um guia rápido que funciona no próprio aparelho, com as mesmas limitações.</li>
+              <li>A conversa só começa depois que você permite o envio dos dados ao provedor de IA. Dá para retirar a permissão em Conta → Dados enviados à Tecno IA.</li>
+              <li>Recebeu uma resposta errada, perigosa ou ofensiva? Toque em “Denunciar resposta”. A central da Tecnoar recebe e avalia.</li>
               <li>Não envie à IA dados de outras pessoas ou informações que não tenham relação com o veículo.</li>
             </Itens>
           </>
@@ -230,7 +232,8 @@ export function termosDeUso(ctx: ContextoLegal): DocumentoLegalDados {
         titulo: 'Exclusão e suspensão da conta',
         conteudo: (
           <P>
-            Você pode excluir sua conta a qualquer momento em <F>Perfil → Excluir minha conta</F> — exceto durante um socorro em andamento. A Tecnoar pode
+            Você pode excluir sua conta a qualquer momento em <F>Conta → Excluir minha conta</F> ou pela página <F>sos.tecnoarsistemas.com.br/excluir-conta</F>, sem precisar do
+            app instalado — exceto durante um socorro em andamento. A Tecnoar pode
             suspender contas usadas em desacordo com estes termos, informando o motivo.
           </P>
         ),
@@ -265,7 +268,7 @@ export function politicaDePrivacidade(ctx: ContextoLegal): DocumentoLegalDados {
       'Usamos seus dados para prestar o socorro, falar com você e manter o histórico do seu veículo.',
       'Sua localização só é usada durante um pedido de socorro. O trajeto registrado é apagado 30 dias depois que o chamado termina.',
       `Quem vê seus dados é a equipe da ${e} e o especialista que atende você. Nada é vendido nem usado para publicidade.`,
-      'Você vê, corrige e exclui sua conta pelo próprio app, em Perfil.',
+      'Você vê, corrige e exclui sua conta pelo próprio app, em Conta.',
     ],
     secoes: [
       {
@@ -310,12 +313,13 @@ export function politicaDePrivacidade(ctx: ContextoLegal): DocumentoLegalDados {
               agendamentos e lembretes de revisão calculados a partir do histórico do veículo.
             </li>
             <li>
-              <F>Conversas com a TECNO IA:</F> as mensagens que você escreve e as respostas da IA. Para responder melhor, a IA recebe também seu nome, os
-              dados do veículo principal e um resumo dos últimos serviços. Fotos enviadas à IA servem só para gerar a resposta e não ficam guardadas no app.
+              <F>Conversas com a TECNO IA:</F> as mensagens que você escreve e as respostas da IA. Para responder melhor, a IA recebe também seu
+              primeiro nome, os dados do veículo principal e um resumo dos últimos serviços. Nada é enviado antes de você permitir. Fotos enviadas à IA servem só
+              para gerar a resposta e não ficam guardadas no app. Se você denunciar uma resposta, guardamos a resposta, o motivo e o que você escreveu.
             </li>
             <li>
-              <F>Notificações:</F> se você permitir, o endereço técnico de entrega de notificações do seu aparelho (fornecido pelo navegador) e a
-              identificação do navegador — usados só para enviar os avisos do app.
+              <F>Notificações:</F> se você permitir, o endereço técnico de entrega de notificações do seu aparelho (fornecido pelo navegador ou
+              pelo sistema do celular) e a identificação do navegador ou do app — usados só para enviar os avisos do app.
             </li>
             <li>
               <F>Dados técnicos:</F> registros de acesso gerados pela infraestrutura (como data, hora e endereço IP), usados para segurança e para corrigir
@@ -423,7 +427,7 @@ export function politicaDePrivacidade(ctx: ContextoLegal): DocumentoLegalDados {
             </li>
             <li>
               <F>Conta do app:</F> enquanto ela existir. Ao excluir a conta, apagamos na hora o seu acesso (e-mail e senha), o vínculo da conta, todo o
-              trajeto de localização, as conversas com a TECNO IA e os links de acompanhamento ainda válidos.
+              trajeto de localização, as conversas com a TECNO IA, as denúncias de respostas e os links de acompanhamento ainda válidos.
             </li>
             <li>
               <F>Conversas com a TECNO IA:</F> enquanto a conta existir.
@@ -439,7 +443,7 @@ export function politicaDePrivacidade(ctx: ContextoLegal): DocumentoLegalDados {
               abaixo.
             </li>
             <li>
-              <F>Endereço de notificações:</F> até você desativar as notificações ou excluir a conta.
+              <F>Endereço de notificações:</F> até você sair da conta no app, desativar as notificações ou excluir a conta.
             </li>
           </Itens>
         ),
@@ -456,14 +460,15 @@ export function politicaDePrivacidade(ctx: ContextoLegal): DocumentoLegalDados {
                 cada atendimento fica disponível no chamado.
               </li>
               <li>
-                <F>Corrigir:</F> em Perfil → Editar (nome e celular). Para documento e veículos, fale com a Tecnoar.
+                <F>Corrigir:</F> em Conta → Editar (nome e celular). Para documento e veículos, fale com a Tecnoar.
               </li>
               <li>
-                <F>Excluir:</F> em Perfil → Excluir minha conta. A exclusão é imediata e não pode ser desfeita; não é possível excluir com um socorro em
+                <F>Excluir:</F> em Conta → Excluir minha conta, ou em sos.tecnoarsistemas.com.br/excluir-conta. A exclusão é imediata e não pode ser desfeita; não é possível excluir com um socorro em
                 andamento.
               </li>
               <li>
-                <F>Retirar consentimentos:</F> desligue localização, câmera, microfone ou notificações nas configurações do celular a qualquer momento. Sem a
+                <F>Retirar consentimentos:</F> desligue localização, câmera, microfone ou notificações nas configurações do celular a qualquer momento; a
+                permissão da TECNO IA, em Conta → Dados enviados à Tecno IA. Sem a
                 localização você ainda pode pedir socorro, marcando o local no mapa.
               </li>
               <li>

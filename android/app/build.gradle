@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Assinatura da Play Store. A chave e a senha ficam fora do repositório:
+// `android/keystore.properties` (ignorado pelo git) diz onde está o arquivo.
+// Sem ele, o pacote de release sai sem assinatura.
+def assinatura = new Properties()
+def arquivoAssinatura = rootProject.file('keystore.properties')
+if (arquivoAssinatura.exists()) {
+    arquivoAssinatura.withInputStream { assinatura.load(it) }
+}
+
 android {
     namespace = "br.com.tecnoarsistemas.sos"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +25,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (arquivoAssinatura.exists()) {
+            release {
+                storeFile file(assinatura['storeFile'])
+                storePassword assinatura['storePassword']
+                keyAlias assinatura['keyAlias']
+                keyPassword assinatura['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (arquivoAssinatura.exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

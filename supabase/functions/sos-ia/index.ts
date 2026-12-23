@@ -94,7 +94,8 @@ function extrairSugestoes(bruto: string) {
 
 function contextoCliente(home: any, historico: any[]): string {
   const l: string[] = ['CONTEXTO DO CLIENTE (dados reais do sistema da Tecnoar; use se ajudar, não repita tudo):']
-  if (home?.nome) l.push(`- Nome: ${home.nome}`)
+  // Só o primeiro nome: é o que a pessoa autorizou (app/src/comum/PermissaoIA.tsx).
+  if (home?.nome) l.push(`- Nome: ${String(home.nome).trim().split(/\s+/)[0]}`)
   const v = home?.veiculo
   if (v) l.push(`- Veículo principal: ${[v.placa, v.marca, v.modelo, v.ano, v.tipo].filter(Boolean).join(' · ')}${v.km_atual ? ` · ${v.km_atual} km` : ''}`)
   if (home?.ultimo_servico) {
@@ -109,14 +110,14 @@ function contextoCliente(home: any, historico: any[]): string {
   return l.join('\n')
 }
 
+/** Sem placa e sem endereço: não ajudam no diagnóstico e não precisam sair daqui. */
 function contextoChamado(det: any): string {
   const c = det?.chamado ?? {}
   const v = det?.veiculo
   const l: string[] = [`CHAMADO ${c.protocolo ?? ''} (dados reais do sistema):`]
   l.push(`- Problema relatado: ${c.ocorrencia_rotulo ?? c.tipo_ocorrencia ?? ''}${c.descricao ? ` — ${c.descricao}` : ''}`)
   l.push(`- Prioridade: ${c.prioridade ?? 'normal'} · etapa: ${c.status_rotulo ?? c.status ?? ''}`)
-  if (v) l.push(`- Veículo: ${[v.placa, v.marca, v.modelo, v.ano, v.tipo].filter(Boolean).join(' · ')}${v.km_atual ? ` · ${v.km_atual} km` : ''}`)
-  if (c.endereco) l.push(`- Local: ${c.endereco}`)
+  if (v) l.push(`- Veículo: ${[v.marca, v.modelo, v.ano, v.tipo].filter(Boolean).join(' · ')}${v.km_atual ? ` · ${v.km_atual} km` : ''}`)
   if (c.diagnostico) l.push(`- Diagnóstico até agora: ${c.diagnostico}`)
   if (c.servico_realizado) l.push(`- Serviço registrado: ${c.servico_realizado}`)
   const ia = c.contexto_ia
@@ -190,6 +191,14 @@ Deno.serve(async (req: Request) => {
     const tecnico = so(corpo.perfil) === 'tecnico'
     if (tecnico ? !ehMecanico && !ehEquipe : !ehCliente && !ehEquipe) {
       return resposta({ erro: tecnico ? 'A Tecno IA técnica é para o mecânico e a central.' : 'O atendimento pela IA é para clientes do app.' }, 403)
+    }
+
+    // Sem o "sim" da pessoa para ESTE provedor, nada sai daqui.
+    if (!tecnico && ehCliente) {
+      const { data: permissao } = await comoUsuario.rpc('sos_ia_permissao')
+      if (permissao?.permitida !== true) {
+        return resposta({ status: 'sem_permissao', erro: 'Falta a sua permissão para usar a Tecno IA. Se a pergunta não aparecer, feche e abra o app.' })
+      }
     }
 
     // Menos histórico = menos texto para o modelo processar antes de responder.

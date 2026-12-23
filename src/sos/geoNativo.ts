@@ -86,8 +86,8 @@ export function observarNativo(
             })
           },
         )
-        if (parado) void BackgroundGeolocation.removeWatcher({ id })
-        else parar = () => void BackgroundGeolocation.removeWatcher({ id })
+        if (parado) void BackgroundGeolocation.removeWatcher({ id }).catch(() => {})
+        else parar = () => void BackgroundGeolocation.removeWatcher({ id }).catch(() => {})
       } catch (e) {
         if (!parado) aoErro(converterErro(e))
       }
@@ -112,8 +112,8 @@ export function observarNativo(
             })
           },
         )
-        if (parado) void Geolocation.clearWatch({ id })
-        else parar = () => void Geolocation.clearWatch({ id })
+        if (parado) void Geolocation.clearWatch({ id }).catch(() => {})
+        else parar = () => void Geolocation.clearWatch({ id }).catch(() => {})
       } catch (e) {
         if (!parado) aoErro(converterErro(e))
       }

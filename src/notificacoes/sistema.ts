@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase'
+import { ehAppNativo } from '@/sos/geoNativo'
+import { avisosNativosPossiveis, inscreverAparelhoNativo, pedirPermissaoNativa, permissaoNativaDeAviso } from './nativo'
 
 /**
  * Notificações do sistema operacional — as do aparelho, não as da página.
@@ -13,6 +15,9 @@ import { supabase } from '@/lib/supabase'
  *   Funciona assim que a permissão é dada.
  * - Push: com o app fechado, o servidor envia pela inscrição salva em
  *   `push_inscricoes`. Depende da função de borda `push` publicada.
+ *
+ * No app instalado pela loja o caminho é outro (Firebase e Apple): ver
+ * `nativo.ts`. As funções daqui escolhem sozinhas.
  */
 
 export const ICONE = '/notificacao-192.png'
@@ -38,6 +43,7 @@ function pushSuportado(): boolean {
 }
 
 export function permissaoAtual(): NotificationPermission | 'indisponivel' {
+  if (ehAppNativo()) return avisosNativosPossiveis() ? permissaoNativaDeAviso() : 'indisponivel'
   return suportado() ? Notification.permission : 'indisponivel'
 }
 
@@ -60,6 +66,7 @@ function paraBytes(base64url: string): Uint8Array<ArrayBuffer> {
  * e uma inscrição velha no banco é notificação que nunca chega.
  */
 export async function inscreverAparelho(usuarioId: string): Promise<void> {
+  if (ehAppNativo()) return avisosNativosPossiveis() ? inscreverAparelhoNativo() : undefined
   if (!pushSuportado() || Notification.permission !== 'granted') return
   const chave = await obterChavePublica()
   if (!chave) return
@@ -96,6 +103,13 @@ export async function inscreverAparelho(usuarioId: string): Promise<void> {
 export async function ativarNotificacoes(
   usuarioId: string,
 ): Promise<'ativadas' | 'negada' | 'indisponivel'> {
+  if (ehAppNativo()) {
+    if (!avisosNativosPossiveis()) return 'indisponivel'
+    if ((await pedirPermissaoNativa()) !== 'granted') return 'negada'
+    // Aqui não há segunda camada: sem o registro, nada chega. O erro sobe.
+    await inscreverAparelhoNativo()
+    return 'ativadas'
+  }
   if (!suportado()) return 'indisponivel'
   const resposta = await Notification.requestPermission()
   if (resposta !== 'granted') return 'negada'

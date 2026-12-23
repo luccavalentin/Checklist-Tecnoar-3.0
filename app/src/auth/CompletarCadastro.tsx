@@ -85,7 +85,7 @@ export function CompletarCadastro() {
 
   async function pedirAvisos() {
     if (!usuarioId) return
-    const r = await ativarNotificacoes(usuarioId)
+    const r = await ativarNotificacoes(usuarioId).catch(() => 'indisponivel' as const)
     setAvisos(r === 'ativadas' ? 'ok' : 'negado')
   }
 

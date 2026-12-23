@@ -11,6 +11,7 @@ import { CHAVES_SOS } from '@/sos/tempoReal'
 import type { AnexoSOS, DetalheChamado, IaKit, IaResumo, ItemCatalogo } from '@/sos/tipos'
 import { BotaoM, FolhaM } from './ui'
 import { useOnline } from './dados'
+import { DenunciarResposta, useGarantirPermissaoIa } from '../comum/PermissaoIA'
 
 /**
  * A IA do SOS no app do especialista: kit do que levar, texto do atendimento e
@@ -62,12 +63,14 @@ export function KitIa({ d, podeLancar, compacto }: { d: DetalheChamado; podeLanc
   const ligada = useIaLigada('kit')
   const online = useOnline()
   const gerar = useGerarKit(d.chamado.id)
+  const { garantir, folha } = useGarantirPermissaoIa()
   const [aberta, setAberta] = useState(false)
   const kit = d.chamado.ia_kit ?? null
   if (!ligada) return null
 
   const botaoGerar = (
     <div className="flex flex-col gap-1.5">
+      {folha}
       <BotaoM
         variante="escuro"
         tamanho="lg"
@@ -75,7 +78,7 @@ export function KitIa({ d, podeLancar, compacto }: { d: DetalheChamado; podeLanc
         icone={kit ? RotateCw : Brain}
         carregando={gerar.isPending}
         disabled={!online}
-        onClick={() => gerar.mutate()}
+        onClick={() => garantir(() => gerar.mutate())}
       >
         {gerar.isPending ? 'Montando o kit…' : kit ? 'Gerar de novo' : 'Gerar kit com a Tecno IA'}
       </BotaoM>
@@ -287,6 +290,7 @@ function ConteudoKit({ d, kit, podeLancar }: { d: DetalheChamado; kit: IaKit; po
       )}
 
       <p className="text-[11.5px] text-ink-3">Sugestão da IA às {horaCurta(kit.gerado_em)} — confira no local antes de usar.</p>
+      <DenunciarResposta resposta={[kit.resumo, ...kit.hipoteses, ...kit.ferramentas, ...kit.cuidados].join('\n')} className="-mt-3" />
     </div>
   )
 }
@@ -314,6 +318,7 @@ export function BotaoEscreverIa({
   const online = useOnline()
   const toast = useToast()
   const [previa, setPrevia] = useState<IaResumo | null>(null)
+  const { garantir, folha } = useGarantirPermissaoIa()
   const escrever = useMutation({
     mutationFn: () => sosIaResumo(chamadoId),
     onSuccess: ({ resumo }) => {
@@ -329,7 +334,7 @@ export function BotaoEscreverIa({
     <>
       <button
         type="button"
-        onClick={() => escrever.mutate()}
+        onClick={() => garantir(() => escrever.mutate())}
         disabled={!online || escrever.isPending}
         title={!online ? 'A IA precisa de internet' : undefined}
         className={cn(
@@ -340,6 +345,7 @@ export function BotaoEscreverIa({
         {escrever.isPending ? <Loader2 className="size-4 animate-spin" /> : <Brain className="size-4" />}
         {escrever.isPending ? 'Escrevendo…' : online ? 'Escrever com a Tecno IA' : 'IA sem internet'}
       </button>
+      {folha}
 
       <FolhaM
         aberta={!!previa}
@@ -371,6 +377,7 @@ export function BotaoEscreverIa({
             <TextoPrevia titulo="Diagnóstico" texto={previa.diagnostico} />
             <TextoPrevia titulo="Serviço realizado" texto={previa.servico_realizado} />
             <TextoPrevia titulo="Observações" texto={previa.observacoes} />
+            <DenunciarResposta resposta={[previa.diagnostico, previa.servico_realizado, previa.observacoes].join('\n')} />
           </div>
         )}
       </FolhaM>
@@ -452,6 +459,7 @@ function FotoIa({ chamadoId, foto, url, analise }: { chamadoId: string; foto: An
   const online = useOnline()
   const [texto, setTexto] = useState<string | null>(null)
   const [inteiro, setInteiro] = useState(false)
+  const { garantir, folha } = useGarantirPermissaoIa()
   const analisar = useMutation({
     mutationFn: () => sosIaFoto(chamadoId, foto.caminho),
     onSuccess: (r) => {
@@ -463,6 +471,7 @@ function FotoIa({ chamadoId, foto, url, analise }: { chamadoId: string; foto: An
 
   return (
     <li className="rounded-xl border border-line bg-surface-2 p-2.5">
+      {folha}
       <div className="flex items-center gap-3">
         <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-2">
           {url ? <img src={url} alt="" className="size-full object-cover" loading="lazy" /> : <ImageOff className="size-5 text-ink-3" />}
@@ -477,7 +486,7 @@ function FotoIa({ chamadoId, foto, url, analise }: { chamadoId: string; foto: An
         {!resultado && (
           <button
             type="button"
-            onClick={() => analisar.mutate()}
+            onClick={() => garantir(() => analisar.mutate())}
             disabled={!online || analisar.isPending}
             className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-cyan px-3 text-[13px] font-bold text-white active:scale-[0.97] disabled:opacity-50"
           >
@@ -495,7 +504,7 @@ function FotoIa({ chamadoId, foto, url, analise }: { chamadoId: string; foto: An
             {analisar.isSuccess ? null : (
               <button
                 type="button"
-                onClick={() => analisar.mutate()}
+                onClick={() => garantir(() => analisar.mutate())}
                 disabled={!online || analisar.isPending}
                 className="-my-1 flex min-h-11 items-center gap-1 px-1 text-[12.5px] font-semibold text-ink-2 disabled:opacity-50"
               >
@@ -509,6 +518,7 @@ function FotoIa({ chamadoId, foto, url, analise }: { chamadoId: string; foto: An
               Ler tudo
             </button>
           )}
+          <DenunciarResposta resposta={resultado} />
         </div>
       )}
     </li>

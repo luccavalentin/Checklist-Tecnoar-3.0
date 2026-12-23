@@ -14,7 +14,7 @@ Detalhe em `DOCUMENTACAO-TECNICA.md` seções 7 e 8. Dicionário de campos Omie 
 | `admin-usuarios` | operações de administração de conta (exigem chave de serviço) |
 | `ia`, `ia-modelos` | IA técnica do Checklist |
 | `sos-ia` | IA do SOS |
-| `push` | notificações push (chaves VAPID) |
+| `push` | notificações push: navegador por VAPID, app das lojas por Firebase e APNs (`docs/PUBLICACAO-LOJAS.md`) |
 | `placa` | consulta de placa |
 | `_compartilhado/` | código comum, incluindo `mapa.ts` (campos Tecnoar ↔ Omie) |
 

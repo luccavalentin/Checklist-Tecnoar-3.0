@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { esquecerAparelhoNativo } from '@/notificacoes/nativo'
 import { sosMeuPapel } from '@/sos/api'
 import { CHAVES_SOS } from '@/sos/tempoReal'
 import type { MeuPapelSOS } from '@/sos/tipos'
@@ -210,6 +211,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   }, [])
 
   const sair = useCallback(async () => {
+    // Antes de encerrar: o banco só aceita tirar o aparelho com a sessão aberta.
+    await esquecerAparelhoNativo()
     await supabase.auth.signOut()
     limparDadosLocais({ manterFilaDoMecanico: true })
     setModo('mecanico')

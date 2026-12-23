@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { Camera, ImageOff, Loader2, RotateCw, Send, ShieldAlert, Brain, Trash2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -6,6 +7,7 @@ import { ErroIa, blobParaBase64, sosIaTecnica } from '@/sos/api'
 import { reduzirImagem } from '@/sos/componentes'
 import type { DetalheChamado, MensagemIa } from '@/sos/tipos'
 import { useAlturaTeclado, useDetalheChamado, useHomeMecanico, useOnline } from './dados'
+import { DenunciarResposta, PortaoIA } from '../comum/PermissaoIA'
 import { useIaPublico } from './Ia'
 import { modeloVeiculo } from './PecasAtendimento'
 import { Placa } from './pecas'
@@ -22,6 +24,7 @@ import { IconeM3D } from './ArteMecanico'
 
 /** Rota /tecno-ia: usa o chamado atual, se houver. */
 export function TelaTecnoIA() {
+  const navegar = useNavigate()
   const home = useHomeMecanico()
   const atual = home.data?.chamado_atual ?? null
   const detalhe = useDetalheChamado(atual?.id)
@@ -33,7 +36,9 @@ export function TelaTecnoIA() {
           <EsqueletoM className="h-24" />
         </div>
       ) : (
-        <ConversaTecnica chamado={detalhe.data ?? null} chaveConversa={atual?.id ?? 'geral'} />
+        <PortaoIA publico="mecanico" aoRecusar={() => navegar('/')}>
+          <ConversaTecnica chamado={detalhe.data ?? null} chaveConversa={atual?.id ?? 'geral'} />
+        </PortaoIA>
       )}
     </div>
   )
@@ -205,6 +210,7 @@ export function ConversaTecnica({ chamado, chaveConversa, topo }: { chamado: Det
                     <Brain className="size-3.5" /> Tecno IA
                   </p>
                   <TextoIa texto={m.texto} />
+                  <DenunciarResposta resposta={m.texto} className="mt-1 -mb-1" />
                 </div>
               ),
             )}

@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, FileText, PhoneCall, UserPlus } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { esquecerAparelhoNativo } from '@/notificacoes/nativo'
 import { linkTelefone } from '@/sos/rotulos'
 import { BotaoApp, LogoSOS } from '../comum/ui'
 import { limparDadosLocais } from '../sessao'
@@ -32,6 +33,7 @@ export function ContaExcluida() {
       qc.clear()
       // Nada da pessoa fica no aparelho: papel, pedido pendente, rascunhos, IA.
       limparDadosLocais({ manterFilaDoMecanico: false })
+      await esquecerAparelhoNativo()
       // Este aparelho não deve mais receber avisos de uma conta que não existe.
       try {
         const registro = await navigator.serviceWorker?.getRegistration?.()

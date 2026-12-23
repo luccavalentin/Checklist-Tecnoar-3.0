@@ -13,12 +13,18 @@
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Aviso com o app fechado: ícone, cor e canal quando o envio não diz outro. -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_aviso" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/laranja_tecnoar" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="avisos" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

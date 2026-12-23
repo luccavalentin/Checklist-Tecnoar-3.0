@@ -290,6 +290,7 @@ export function Folha({
   children,
   rodape,
   fecharFora = true,
+  porCima = false,
 }: {
   aberta: boolean
   aoFechar: () => void
@@ -298,12 +299,14 @@ export function Folha({
   children?: ReactNode
   rodape?: ReactNode
   fecharFora?: boolean
+  /** Pode abrir a partir de outra janela (inclusive a do mecânico, que fica acima desta). */
+  porCima?: boolean
 }) {
   const painel = useDialogo(aberta, aoFechar)
 
   if (!aberta) return null
   return createPortal(
-    <div className="fixed inset-0 z-[80] sos-dialogo-central flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={typeof titulo === 'string' ? titulo : undefined}>
+    <div className={cn('sos-dialogo-central fixed inset-0 flex items-center justify-center p-3 sm:p-6', porCima ? 'z-[95]' : 'z-[80]')} role="dialog" aria-modal="true" aria-label={typeof titulo === 'string' ? titulo : undefined}>
       <div className="sos-motion-backdrop absolute inset-0 bg-[#0D1C33]/45" onClick={fecharFora ? aoFechar : undefined} aria-hidden />
       <div ref={painel} tabIndex={-1} className="sos-sheet sos-dialogo-painel relative flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-[1.5rem] text-ink outline-none">
         <div className="sos-dialogo-marca flex items-center justify-between border-b border-line px-5 py-3"><img className="sos-dialogo-logo h-7 w-auto" src="/brand/tecnoar-positivo.svg" alt="Tecnoar" /><img className="sos-dialogo-logo-negativo hidden h-7 w-auto" src="/brand/tecnoar-negativo.svg" alt="Tecnoar" /><span className="text-[10px] font-semibold tracking-wide text-ink-3">SOS TECNOAR</span></div>

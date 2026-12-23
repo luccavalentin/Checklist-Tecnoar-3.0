@@ -20,6 +20,7 @@ import type {
   ContratoSOS,
   IaKit,
   IaPublico,
+  PermissaoIa,
   IaResumo,
   MensagemIa,
   RespostaIaAtendimento,
@@ -660,6 +661,14 @@ export const sosExcluirMinhaConta = (confirmacao: string) =>
 /* ── IA do SOS (função `sos-ia`) ────────────────────────────────────────── */
 
 export const sosIaPublico = () => rpc<IaPublico>('sos_ia_publico')
+
+export const sosIaPermissao = () => rpc<PermissaoIa>('sos_ia_permissao')
+export const sosIaPermitir = (permitir: boolean) => rpc<PermissaoIa>('sos_ia_permitir', { p_permitir: permitir })
+
+export type MotivoDenunciaIa = 'errada' | 'perigosa' | 'ofensiva' | 'outro'
+export const sosIaDenunciar = (resposta: string, motivo: MotivoDenunciaIa, detalhe: string) =>
+  rpc<void>('sos_ia_denunciar', { p_resposta: resposta.slice(0, 4000), p_motivo: motivo, p_detalhe: detalhe.trim() || null })
+export const sosIaResolverDenuncia = (id: string) => rpc<void>('sos_ia_denuncia_resolver', { p_id: id })
 
 /** Erro de negócio da IA (desligada, sem chave, limite do dia…). */
 export class ErroIa extends Error {

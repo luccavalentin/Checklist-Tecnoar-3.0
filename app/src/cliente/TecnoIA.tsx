@@ -3,6 +3,7 @@ import { Info, ListChecks, MessageSquarePlus, PhoneCall, RotateCcw, Brain, WifiO
 import { linkTelefone } from '@/sos/rotulos'
 import { useCliente } from '../sessao'
 import { Esqueleto, Faixa } from '../comum/ui'
+import { PortaoIA } from '../comum/PermissaoIA'
 import { useOnline } from '../comum/Pwa'
 import { chaveConversaIA, useIaPublico, useInfoPublica } from './dados'
 import { ChatIA, type MotivoGuia } from './tecnoIA/ChatIA'
@@ -136,7 +137,9 @@ export function TecnoIA() {
           <Esqueleto className="h-14 w-3/5" />
         </div>
       ) : modo === 'ia' ? (
-        <ChatIA key={versaoChat} aoUsarGuia={(m) => mudar('guia', m)} aoEstado={setChat} />
+        <PortaoIA publico="cliente" aoRecusar={() => mudar('guia')}>
+          <ChatIA key={versaoChat} aoUsarGuia={(m) => mudar('guia', m)} aoEstado={setChat} />
+        </PortaoIA>
       ) : (
         <GuiaRapido
           key={versaoGuia}

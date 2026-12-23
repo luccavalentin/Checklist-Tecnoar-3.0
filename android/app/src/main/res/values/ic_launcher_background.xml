@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Laranja do logo: tinge o ícone na barra de avisos. -->
+    <color name="laranja_tecnoar">#FF6600</color>
 </resources>

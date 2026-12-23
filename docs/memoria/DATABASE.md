@@ -119,3 +119,9 @@ CBS) e `tributos_itens_sem_classificacao`. Mudar regime, opção, classificaçã
 o dado fiscal de peça e serviço recalcula as OS não pagas. Os três primeiros
 dígitos do cClassTrib têm de ser o CST (restrição em `produtos` e `servicos`).
 
+
+## App nas lojas
+
+`20261228_app_nas_lojas.sql`, **ainda não aplicada na VPS**: `push_inscricoes.plataforma`,
+`sos_ia_permissoes` e `sos_ia_denuncias`. As duas tabelas novas só se escrevem pelas
+funções `sos_ia_permitir`, `sos_ia_denunciar` e `sos_ia_denuncia_resolver`.

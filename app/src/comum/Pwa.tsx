@@ -89,11 +89,10 @@ export function ConviteApp() {
   // Telas cheias sem a barra inferior: o convite cobriria o campo de
   // mensagem da TECNO IA; na despedida, a conta acabou de ser apagada.
   const semConvite = telaCritica(pathname) || pathname.startsWith('/acompanhar') || /^\/(tecno-ia|conta-excluida)(\/|$)/.test(pathname)
-  // Instalado pela loja: não há o que instalar, e o aviso do navegador não existe lá.
-  if (ehAppNativo()) return null
   return (
     <>
-      {!semConvite && <ConviteInstalacao />}
+      {/* Instalado pela loja: não há o que instalar. */}
+      {!semConvite && !ehAppNativo() && <ConviteInstalacao />}
       {/* Instalado e logado: a vez de pedir as notificações (nunca no meio de um SOS). */}
       <ConviteNotificacoesApp bloqueado={semConvite} />
     </>

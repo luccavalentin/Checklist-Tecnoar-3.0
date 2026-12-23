@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, BellOff, BellRing, CheckCheck } from 'lucide-react'
@@ -6,6 +6,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { ativarNotificacoes, atualizarContadorDoIcone, inscreverAparelho, permissaoAtual } from '@/notificacoes/sistema'
+import { EVENTO_PERMISSAO } from '@/notificacoes/nativo'
+import { ehAppNativo } from '@/sos/geoNativo'
 import { useToast } from '@/componentes/ui/Toast'
 import { haQuanto } from '@/sos/rotulos'
 import { useSessao } from '../sessao'
@@ -64,7 +66,15 @@ export function useNaoLidasApp(usuarioId: string | null) {
 
   // Aparelho com permissão já dada: renova a inscrição de push a cada entrada.
   useEffect(() => {
-    if (usuarioId && permissaoAtual() === 'granted') void inscreverAparelho(usuarioId).catch(() => {})
+    if (!usuarioId) return
+    const renovar = () => {
+      if (permissaoAtual() === 'granted') void inscreverAparelho(usuarioId).catch(() => {})
+    }
+    renovar()
+    // No app da loja a permissão é lida logo depois da abertura e a cada volta
+    // ao app: se o registro falhou por falta de sinal, tenta de novo aqui.
+    window.addEventListener(EVENTO_PERMISSAO, renovar)
+    return () => window.removeEventListener(EVENTO_PERMISSAO, renovar)
   }, [usuarioId])
 
   return consulta.data ?? 0
@@ -86,7 +96,12 @@ export function Notificacoes() {
   const qc = useQueryClient()
   const toast = useToast()
   const navegar = useNavigate()
-  const permissao = permissaoAtual()
+  const [permissao, setPermissao] = useState(permissaoAtual)
+  useEffect(() => {
+    const reler = () => setPermissao(permissaoAtual())
+    window.addEventListener(EVENTO_PERMISSAO, reler)
+    return () => window.removeEventListener(EVENTO_PERMISSAO, reler)
+  }, [])
 
   const lista = useQuery({
     queryKey: [...CHAVE_NOTIFICACOES, 'lista', usuarioId],
@@ -122,9 +137,12 @@ export function Notificacoes() {
 
   async function ativar() {
     if (!usuarioId) return
-    const r = await ativarNotificacoes(usuarioId)
+    const r = await ativarNotificacoes(usuarioId).catch(() => null)
+    setPermissao(permissaoAtual())
+    if (!r) return toast.erro('Não foi possível ativar', 'Confira a internet e tente de novo.')
     if (r === 'ativadas') toast.ok('Notificações ativadas', 'Você será avisado mesmo com o app fechado.')
     else if (r === 'negada') toast.atencao('Notificações bloqueadas', 'Libere as notificações do SOS Tecnoar nas configurações do aparelho.')
+    else if (ehAppNativo()) toast.atencao('Avisos indisponíveis', 'Esta versão do app ainda não recebe avisos.')
     else toast.atencao('Indisponível', 'Instale o app na tela de início para receber avisos.')
   }
 

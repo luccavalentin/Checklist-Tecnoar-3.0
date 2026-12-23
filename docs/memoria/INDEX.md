@@ -50,6 +50,7 @@ Projeto: **Sistema Operacional Tecnoar 3.0** (`tecnoar-os`) · raiz:
 | `docs/MIGRACAO-SUPABASE-VPS.md` | plano e diário da autohospedagem |
 | `docs/CHAT-TECNOAR-ATIVACAO.md` | passo a passo para ativar o Chat Tecnoar (aplicar **só** `20261024`) |
 | `docs/produtos-sos/` | capacidades do SOS cliente/plataforma |
+| `docs/PUBLICACAO-LOJAS.md` | o que falta para o app SOS entrar na Play Store e na App Store |
 | `docs/manual/` | capturas do manual do usuário (geradas por `scripts/manual/`) |
 | `deploy/README.md` | infraestrutura da VPS — **nunca foi lido pela memória** |
 | `supabase/functions/_dicionario-omie.md` | mapa de campos Tecnoar ↔ Omie |

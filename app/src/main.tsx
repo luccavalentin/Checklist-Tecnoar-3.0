@@ -14,6 +14,7 @@ import { ARTE3D, ARTE_MOBILE, PECA_SINTOMA } from './comum/kit3d'
 import { ProvedorToast } from '@/componentes/ui/Toast'
 import { BarreiraErro } from '@/componentes/BarreiraErro'
 import { destravarNoPrimeiroToque } from '@/sos/alerta'
+import { prepararAvisosNativos } from '@/notificacoes/nativo'
 import { ProvedorSessao } from './sessao'
 import { AppSOS } from './AppSOS'
 import { AtualizadorApp, ConviteApp, StatusRede, registrarServiceWorker } from './comum/Pwa'
@@ -46,6 +47,9 @@ const cliente = new QueryClient({
 // Service worker do app: instalação, esqueleto offline e push.
 // A versão nova entra sozinha, mas nunca no meio de um pedido de socorro.
 registrarServiceWorker()
+
+// App da loja: os avisos vêm do Firebase ou da Apple. No site, não faz nada.
+void prepararAvisosNativos().catch(() => {})
 
 // Sem um toque na página, nenhum navegador toca som. O primeiro toque em
 // qualquer lugar já deixa o alerta de SOS pronto.

@@ -105,3 +105,16 @@ errado, e a regra geral da lei é a tributação integral.
 Desconto e acréscimo da OS são rateados entre os itens, e a soma dos itens fecha
 com o total. OS paga não muda, mesmo que o regime ou a regra mudem depois.
 
+## App das lojas: avisos e Tecno IA (23/12/2026)
+
+- **O código do aparelho fica em `push_inscricoes.endpoint`**, com `plataforma`,
+  e só se grava por `push_registrar_aparelho`. **Por quê:** quando outra conta
+  entra no mesmo celular a linha ainda é da anterior, e a RLS barraria a troca.
+- **O app pergunta ao build se há Firebase** (`VITE_AVISOS_ANDROID`). **Por
+  quê:** pedir o registro sem `google-services.json` derruba o app.
+- **404 do Firebase só apaga o aparelho com `UNREGISTERED`.** **Por quê:** 404
+  puro é projeto errado e apagaria todos os aparelhos.
+- **A permissão da IA vale para o provedor em uso**, e a função `sos-ia` recusa
+  o cliente sem ela. **Por quê:** a pessoa autoriza uma empresa, não a IA em
+  geral, e a tela não é camada de segurança. Placa e endereço do chamado e o
+  sobrenome do cliente deixaram de ir ao provedor.

@@ -9,6 +9,7 @@ import { OCORRENCIAS, PRIORIDADES, linkTelefone } from '@/sos/rotulos'
 import type { MensagemIa, SugestaoAgendamentoIa, SugestaoSosIa, TipoAgendamento } from '@/sos/tipos'
 import { useCliente } from '../../sessao'
 import { BotaoApp } from '../../comum/ui'
+import { CHAVE_PERMISSAO, DenunciarResposta } from '../../comum/PermissaoIA'
 import { useOnline } from '../../comum/Pwa'
 import { CHAVE_IA_PUBLICO, chaveConversaIA, primeiroNome, useAlturaTeclado, useHomeCliente, useInfoPublica, type EstadoAgendar, type EstadoFluxoSOS } from '../dados'
 import { IconeOcorrencia } from '../pecas'
@@ -272,6 +273,10 @@ export function ChatIA({
         void qc.invalidateQueries({ queryKey: CHAVE_IA_PUBLICO })
         setMensagens((atual) => atual.map((m) => (m.id === msg.id ? { ...m, falhou: true, erro: mensagem } : m)))
         aoUsarGuia('desligada')
+      } else if (status === 'sem_permissao') {
+        // Retirada em outro aparelho, ou a central trocou o provedor: pergunta de novo.
+        setMensagens((atual) => atual.map((m) => (m.id === msg.id ? { ...m, falhou: true, erro: mensagem } : m)))
+        void qc.invalidateQueries({ queryKey: CHAVE_PERMISSAO })
       } else if (status === 'limite') {
         setLimite(mensagem)
         setMensagens((atual) => atual.map((m) => (m.id === msg.id ? { ...m, falhou: true, erro: null } : m)))
@@ -398,6 +403,7 @@ export function ChatIA({
                 <BalaoIA>
                   <TextoIA texto={m.texto} />
                 </BalaoIA>
+                <DenunciarResposta resposta={m.texto} className="-mt-2 ml-11" />
                 {m.sos && <CartaoSugestaoSOS sugestao={m.sos} ativo={ativo} aoPedir={() => pedirSOS(m.sos!)} />}
                 {m.agenda && <CartaoSugestaoAgenda sugestao={m.agenda} aoAgendar={() => agendar(m.agenda!)} />}
               </div>

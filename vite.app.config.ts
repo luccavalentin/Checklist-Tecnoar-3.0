@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -38,7 +38,15 @@ function notificacoesDoSOS(): Plugin {
   }
 }
 
+/**
+ * O Firebase entra no pacote do Android por `android/app/google-services.json`.
+ * Sem o arquivo, pedir os avisos derrubaria o app: o app pergunta aqui antes
+ * (src/notificacoes/nativo.ts).
+ */
+const temFirebase = existsSync(fileURLToPath(new URL('./android/app/google-services.json', import.meta.url)))
+
 export default defineConfig({
+  define: { 'import.meta.env.VITE_AVISOS_ANDROID': JSON.stringify(temFirebase ? '1' : '') },
   root: fileURLToPath(new URL('./app', import.meta.url)),
   base: '/',
   envDir: raiz,

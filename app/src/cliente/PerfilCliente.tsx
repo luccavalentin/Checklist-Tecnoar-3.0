@@ -1,5 +1,5 @@
-import { useState, type ComponentType, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type ComponentType, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Archive,
@@ -27,6 +27,7 @@ import { sosAtualizarConta, sosExcluirMinhaConta } from '@/sos/api'
 import { CHAVES_SOS } from '@/sos/tempoReal'
 import { aplicarTema, lerTema, useCliente } from '../sessao'
 import { Avatar, BotaoApp, CabecalhoTela, CampoApp, Faixa, Folha, Tela } from '../comum/ui'
+import { LinhaPermissaoIa } from '../comum/PermissaoIA'
 import { useOnline } from '../comum/Pwa'
 import { Arte } from '../comum/Arte'
 import { ARTE3D, ARTE_MOBILE, VEICULO_MOBILE, sumirSeFalhar } from '../comum/kit3d'
@@ -54,7 +55,12 @@ export function PerfilCliente() {
   const [tema, setTema] = useState<Tema>(lerTema())
   const [confirmarSaida, setConfirmarSaida] = useState(false)
   const [saindo, setSaindo] = useState(false)
-  const [excluindo, setExcluindo] = useState(false)
+  // `/excluir-conta` (página pública) manda para cá com `?excluir=1`.
+  const [parametros, setParametros] = useSearchParams()
+  const [excluindo, setExcluindo] = useState(() => parametros.get('excluir') === '1')
+  useEffect(() => {
+    if (parametros.has('excluir')) setParametros({}, { replace: true })
+  }, [parametros, setParametros])
 
   const salvar = useMutation({
     mutationFn: () => sosAtualizarConta({ nome: nome.trim(), telefone: telefone.trim() }),
@@ -175,6 +181,7 @@ export function PerfilCliente() {
         <GrupoLista rotulo="Privacidade e termos">
           <LinhaLista para="/privacidade" icone={ShieldCheck} peca={ARTE3D.seguranca} titulo="Política de privacidade" />
           <LinhaLista para="/termos" icone={ScrollText} peca={ARTE_MOBILE.termos} titulo="Termos de uso" />
+          <LinhaPermissaoIa publico="cliente" />
         </GrupoLista>
 
         <BotaoApp variante="perigo" tamanho="lg" largo onClick={() => setConfirmarSaida(true)}>

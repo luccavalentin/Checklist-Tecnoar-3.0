@@ -18,6 +18,11 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: 'never',
   },
+  plugins: {
+    // Com o app aberto, quem mostra o aviso é o próprio app (Aparelho.tsx);
+    // o do sistema apareceria em dobro.
+    PushNotifications: { presentationOptions: [] },
+  },
   server: {
     androidScheme: 'https',
     iosScheme: 'capacitor',

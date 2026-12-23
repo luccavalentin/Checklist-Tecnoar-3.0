@@ -22,6 +22,7 @@ const TelaEquipe = lazy(() => import('./comum/TelaEquipe').then((m) => ({ defaul
 const Acompanhar = lazy(() => import('./comum/Acompanhar').then((m) => ({ default: m.Acompanhar })))
 const Notificacoes = lazy(() => import('./comum/Notificacoes').then((m) => ({ default: m.Notificacoes })))
 const PaginaLegal = lazy(() => import('./cliente/legal/DocumentoLegal').then((m) => ({ default: m.PaginaLegal })))
+const ExcluirConta = lazy(() => import('./cliente/ExcluirConta').then((m) => ({ default: m.ExcluirConta })))
 const ContaExcluida = lazy(() => import('./cliente/ContaExcluida').then((m) => ({ default: m.ContaExcluida })))
 
 // Cliente
@@ -60,6 +61,8 @@ export function AppSOS() {
         {/* LGPD: termos e política abrem antes do cadastro; a despedida, depois da conta apagada. */}
         <Route path="/termos" element={<PaginaLegal tipo="termos" />} />
         <Route path="/privacidade" element={<PaginaLegal tipo="privacidade" />} />
+        {/* Endereço informado à Play Store: excluir sem ter o app. */}
+        <Route path="/excluir-conta" element={<ExcluirConta />} />
         <Route path="/conta-excluida" element={<ContaExcluida />} />
 
         {/* Duas portas: cliente e mecânico têm telas de entrada diferentes. */}

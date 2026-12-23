@@ -16,8 +16,9 @@
     "test:sos": "node scripts/testes-sos/teste-sos.mjs && node scripts/testes-sos/impressao.mjs",
     "test:checklist": "node scripts/testes-checklist/teste-checklist.mjs",
     "test:modulos": "node scripts/testes-checklist/teste-fiscal.mjs && node scripts/testes-checklist/teste-tarefas.mjs && node scripts/testes-checklist/teste-atendimento.mjs && node scripts/testes-checklist/teste-atendimento-funcoes.mjs",
+    "test:lojas": "node scripts/testes-push/teste-push.mjs && node scripts/testes-push/teste-funcoes.mjs",
     "test:pendentes": "node scripts/testes-checklist/_pendentes.mjs",
-    "test": "npm run test:checklist && npm run test:modulos && npm run test:sos",
+    "test": "npm run test:checklist && npm run test:modulos && npm run test:sos && npm run test:lojas",
     "omie:estoque": "node ferramentas/omie-estoque/estoque.mjs"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "@capacitor/core": "^8.5.2",
     "@capacitor/geolocation": "^8.2.2",
     "@capacitor/ios": "^8.5.2",
+    "@capacitor/push-notifications": "^8.1.4",
     "@hookform/resolvers": "^3.9.1",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@supabase/supabase-js": "^2.47.10",

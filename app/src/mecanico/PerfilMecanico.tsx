@@ -14,6 +14,7 @@ import { useMecanico } from '../sessao'
 import { CartaoModoApp } from '../ModoApp'
 import { Avatar } from '../comum/ui'
 import { CartaoAparelho } from '../comum/Aparelho'
+import { LinhaPermissaoIa } from '../comum/PermissaoIA'
 import { IconeM3D } from './ArteMecanico'
 import { ARTE_MOBILE, VEICULO_MOBILE } from '../comum/kit3d'
 import { atualizarFicha, temaEscuroAgora, useHomeMecanico } from './dados'
@@ -198,6 +199,16 @@ export function PerfilMecanico() {
                 <span className="block text-[15px] font-semibold text-ink">Avisos recebidos</span>
                 <span className="block text-[13px] leading-snug text-ink-3">Chamados, mensagens e mudanças de atendimento.</span>
               </span>
+              <ChevronRight className="size-5 text-ink-3" />
+            </Link>
+          </div>
+        </SecaoM>
+
+        <SecaoM titulo="Privacidade">
+          <div className="sos-premium-list flex flex-col divide-y divide-line">
+            <LinhaPermissaoIa publico="mecanico" />
+            <Link to="/privacidade" className="flex min-h-14 items-center gap-3 px-4 py-3 text-[15px] font-semibold text-ink">
+              <span className="min-w-0 flex-1">Política de privacidade</span>
               <ChevronRight className="size-5 text-ink-3" />
             </Link>
           </div>

@@ -21,6 +21,11 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   borda; clique com resposta em botões, abas, linhas e menus.
 - Responsividade medida de 320 a 2560 px: corrigidas Tarefas em notebook,
   Contratos em tablet, Performance, busca e caminho do veículo em 320 px.
+- App SOS: só na vertical, ícone do iPhone sem transparência; situação das
+  lojas em `docs/PUBLICACAO-LOJAS.md`.
+- App SOS pronto para as lojas no código: aviso nativo, `/excluir-conta`,
+  denúncia e permissão da Tecno IA. Migração `20261228_app_nas_lojas` e funções
+  `push` e `sos-ia` **ainda não publicadas**.
 - Corrigido: contadores de Peças em Teste ignoravam peça recebida e reprovada.
 
 ## Sessão de 23/12/2026 — tela de acesso nova

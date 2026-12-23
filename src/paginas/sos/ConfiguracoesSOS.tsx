@@ -47,6 +47,7 @@ import { ErroIa, sosCatalogo, sosGerarLembretes, sosIaTestar, sosSalvarConfig } 
 import { CHAVES_SOS } from '@/sos/tempoReal'
 import { STATUS_SOS, WHATSAPP_SOS_PADRAO, linkTelefone, linkWhatsApp } from '@/sos/rotulos'
 import type { ConfigSOS, ProvedorIa, StatusSOS } from '@/sos/tipos'
+import { DenunciasIA } from './DenunciasIA'
 import { ALVO_ALTERNADOR, CHAVE_IA_PUBLICO, ErroSOS, LinhaAlternador, haQuantoSegundos, lerNumero, saudeVigia, useAgora, useConfigSOS, useVigiaSOS } from './comum'
 
 /**
@@ -222,6 +223,7 @@ const SECOES = [
   ['cfg-lembretes', 'Lembretes'],
   ['cfg-whatsapp', 'WhatsApp'],
   ['cfg-ia', 'Inteligência artificial'],
+  ['cfg-denuncias', 'Respostas denunciadas'],
 ] as const
 
 /**
@@ -681,6 +683,10 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
           config={config.data}
           iaAlterada={iaAlterada}
         />
+      </Secao>
+
+      <Secao id="cfg-denuncias">
+        <DenunciasIA />
       </Secao>
 
       {/* Barra de salvar: presa ao rodapé no celular, onde o formulário é longo. */}

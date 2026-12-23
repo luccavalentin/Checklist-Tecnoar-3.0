@@ -1883,4 +1883,89 @@ await etapa('A16: chamado encerrado fecha a conversa', async () => {
   return erro
 })
 
+// ── lojas: aparelho com o app instalado, permissão e denúncia da Tecno IA
+
+const APARELHO = 'aparelho-de-teste-0123456789-0123456789'
+const recusa = async (nome, uid, sqlTxt, padrao) => {
+  const erro = await comoPapel(uid, sqlTxt).then(() => null, (e) => e.message)
+  if (!erro || !padrao.test(erro)) throw new Error(`${nome}: esperava recusa, veio ${erro}`)
+  return erro
+}
+
+// Existe no banco real desde 20260911_notificacoes_push.sql, que é anterior ao SOS e este teste não carrega.
+await db.exec(`create unique index if not exists push_inscricoes_endpoint_key on public.push_inscricoes (endpoint)`)
+
+await etapa('LOJAS: aparelho nativo entra sem as chaves do navegador', async () => {
+  await comoPapel(ids.cliente, `select public.push_registrar_aparelho('${APARELHO}', 'android', 'teste')`)
+  const [a] = await como(null, `select usuario_id, plataforma, p256dh from public.push_inscricoes where endpoint = '${APARELHO}'`)
+  if (a?.usuario_id !== ids.cliente || a.plataforma !== 'android' || a.p256dh !== null) throw new Error(JSON.stringify(a))
+  return a.plataforma
+})
+
+await etapa('LOJAS: navegador sem chave continua recusado', async () => {
+  const erro = await db
+    .query(`insert into public.push_inscricoes (usuario_id, endpoint) values ('${ids.cliente}', 'https://sem-chave')`)
+    .then(() => null, (e) => e.message)
+  if (!erro) throw new Error('aceitou inscrição de navegador sem chave')
+  return erro
+})
+
+await etapa('LOJAS: outra conta no mesmo celular fica com o aparelho', async () => {
+  await comoPapel(ids.mec2, `select public.push_registrar_aparelho('${APARELHO}', 'android')`)
+  // A conta anterior não consegue mais tirar o que já não é dela.
+  await comoPapel(ids.cliente, `select public.push_esquecer_aparelho('${APARELHO}')`)
+  const linhas = await como(null, `select usuario_id from public.push_inscricoes where endpoint = '${APARELHO}'`)
+  if (linhas.length !== 1 || linhas[0].usuario_id !== ids.mec2) throw new Error(JSON.stringify(linhas))
+  await comoPapel(ids.mec2, `select public.push_esquecer_aparelho('${APARELHO}')`)
+  const resto = await um(null, `select count(*)::int from public.push_inscricoes where endpoint = '${APARELHO}'`)
+  if (resto !== 0) throw new Error('sair da conta não tirou o aparelho')
+  return { passouParaASegunda: true, saiuAoSair: true }
+})
+
+await etapa('LOJAS: código curto, plataforma estranha e visitante são recusados', async () => ({
+  curto: await recusa('curto', ids.cliente, `select public.push_registrar_aparelho('abc', 'android')`, /inválido/i),
+  plataforma: await recusa('plataforma', ids.cliente, `select public.push_registrar_aparelho('${APARELHO}', 'web')`, /inválida/i),
+  visitante: await recusa('visitante', null, `select public.push_registrar_aparelho('${APARELHO}', 'ios')`, /Entre na sua conta/i),
+}))
+
+await etapa('LOJAS: a permissão da IA nasce negada e vale só para o provedor em uso', async () => {
+  const ler = async () => (await comoPapel(ids.cliente, `select public.sos_ia_permissao() as p`))[0].p
+  if ((await ler()).permitida !== false) throw new Error('nasceu permitida')
+  await comoPapel(ids.cliente, `select public.sos_ia_permitir(true)`)
+  const sim = await ler()
+  if (sim.permitida !== true) throw new Error('não gravou o sim')
+  await db.exec(`update public.sos_config set ia_provedor = '${sim.provedor === 'openai' ? 'gemini' : 'openai'}' where singleton`)
+  const trocado = await ler()
+  if (trocado.permitida !== false) throw new Error('o sim de um provedor valeu para outro')
+  await db.exec(`update public.sos_config set ia_provedor = '${sim.provedor}' where singleton`)
+  await comoPapel(ids.cliente, `select public.sos_ia_permitir(false)`)
+  if ((await ler()).permitida !== false) throw new Error('não retirou')
+  return { provedor: sim.provedor, trocouPerguntaDeNovo: true, retirou: true }
+})
+
+await etapa('LOJAS: ninguém grava permissão ou denúncia direto na tabela', async () => ({
+  permissao: await recusa('permissão', ids.cliente, `insert into public.sos_ia_permissoes (usuario_id, provedor) values ('${ids.cliente}', 'gemini')`, /permission denied/i),
+  denuncia: await recusa('denúncia', ids.cliente, `insert into public.sos_ia_denuncias (usuario_id, motivo, resposta) values ('${ids.cliente}', 'outro', 'x')`, /permission denied/i),
+}))
+
+await etapa('LOJAS: denúncia chega à central, o cliente não lê e só a central resolve', async () => {
+  const antes = await um(null, `select count(*)::int from public.notificacoes where titulo ilike '%IA denunciada%'`)
+  await comoPapel(ids.cliente, `select public.sos_ia_denunciar('Pode seguir viagem sem freio.', 'perigosa', 'isso é perigoso')`)
+  const avisos = (await um(null, `select count(*)::int from public.notificacoes where titulo ilike '%IA denunciada%'`)) - antes
+  if (avisos < 1) throw new Error('a central não foi avisada')
+  if ((await comoPapel(ids.cliente, `select id from public.sos_ia_denuncias`)).length !== 0) throw new Error('o cliente leu a lista da central')
+  const [d] = await comoPapel(ids.admin, `select id, detalhe from public.sos_ia_denuncias where resolvida_em is null`)
+  if (d?.detalhe !== 'isso é perigoso') throw new Error('a central não viu a denúncia')
+  await recusa('resolver', ids.cliente, `select public.sos_ia_denuncia_resolver('${d.id}')`, /não permite/i)
+  await comoPapel(ids.admin, `select public.sos_ia_denuncia_resolver('${d.id}')`)
+  if (!(await um(null, `select resolvida_em from public.sos_ia_denuncias where id = '${d.id}'`))) throw new Error('não resolveu')
+  return { avisos }
+})
+
+await etapa('LOJAS: denúncia sem motivo válido e acima de 20 por dia é recusada', async () => {
+  const motivo = await recusa('motivo', ids.mec2, `select public.sos_ia_denunciar('x', 'nada')`, /motivo/i)
+  for (let i = 0; i < 20; i++) await comoPapel(ids.mec2, `select public.sos_ia_denunciar('resposta ${i}', 'errada')`)
+  return { motivo, limite: await recusa('limite', ids.mec2, `select public.sos_ia_denunciar('mais uma', 'errada')`, /muitas denúncias/i) }
+})
+
 console.log(`\nTUDO CERTO — ${passos} etapas.`)
