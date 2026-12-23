@@ -10,6 +10,7 @@ import { Grade, Secao } from '@/componentes/ui/Secao'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
 import { useInvalidarOS } from '../useOS'
+import { TributosDaOS } from '../TributosDaOS'
 import type { FormaPagamento, OSListada } from '@/tipos/db'
 
 const FORMAS: Array<{ valor: FormaPagamento; rotulo: string; parcelavel: boolean }> = [
@@ -111,6 +112,9 @@ export function AbaPagamento({
           tom={saldo > 0.005 ? 'aberto' : 'ok'}
         />
       </div>
+
+      {/* O tributo vem do banco e fica ao lado do total, nunca dentro dele. */}
+      <TributosDaOS ordem={ordem} />
 
       {ordem.pago_em && (
         <Aviso tom="ok" titulo="Pagamento quitado">

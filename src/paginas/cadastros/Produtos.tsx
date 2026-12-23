@@ -21,6 +21,8 @@ import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
 import type { ProdutoListado, SituacaoRegistro } from '@/tipos/db'
+import { validarCamposFiscais } from '@/fiscal/campos'
+import type { CamposFiscaisItem } from '@/tipos/fiscal'
 
 /**
  * Cadastro de produtos.
@@ -52,6 +54,8 @@ interface FormProduto {
   familia: string
   unidade: string
   ncm: string
+  cst: string
+  classificacao_tributaria: string
   preco_venda: string
   preco_custo: string
   estoque_minimo: string
@@ -76,6 +80,8 @@ const VAZIO: FormProduto = {
   familia: '',
   unidade: 'UN',
   ncm: '',
+  cst: '',
+  classificacao_tributaria: '',
   preco_venda: '',
   preco_custo: '',
   estoque_minimo: '',
@@ -90,7 +96,7 @@ const VAZIO: FormProduto = {
 }
 
 const SELECT_LISTA =
-  'id, codigo, descricao, referencia, ean, marca, familia, unidade, ncm, ' +
+  'id, codigo, descricao, referencia, ean, marca, familia, unidade, ncm, cst, classificacao_tributaria, ' +
   'preco_venda, preco_custo, custo_medio, estoque_minimo, saldo, reservado, ' +
   'situacao, origem, omie_id, omie_erro, fornecedor_id, fornecedor:fornecedores ( id, descricao )'
 
@@ -193,6 +199,8 @@ export function Produtos() {
         familia: editando.familia ?? '',
         unidade: editando.unidade,
         ncm: editando.ncm ?? '',
+        cst: (editando as ProdutoListado & CamposFiscaisItem).cst ?? '',
+        classificacao_tributaria: (editando as ProdutoListado & CamposFiscaisItem).classificacao_tributaria ?? '',
         preco_venda: paraCampo(editando.preco_venda),
         preco_custo: paraCampo(editando.preco_custo),
         estoque_minimo: paraCampo(editando.estoque_minimo),
@@ -220,6 +228,7 @@ export function Produtos() {
       if (d.descricao.trim().length < 2) throw new Error('Informe a descrição.')
 
       const texto = (v: string) => v.trim() || null
+      const fiscal = validarCamposFiscais(d.cst, d.classificacao_tributaria)
       const payload = {
         codigo,
         descricao: d.descricao.trim(),
@@ -243,9 +252,12 @@ export function Produtos() {
         situacao: d.situacao,
         ...(saldoVemDaOmie ? {} : { saldo: paraNumero(d.saldo) ?? 0 }),
       }
+      /* As colunas fiscais ainda não estão em `src/tipos/supabase.ts` (ver
+         `src/tipos/fiscal.ts`); vão no mesmo envio, por fora do tipo gerado. */
+      const envio = { ...payload, ...fiscal } as typeof payload
       const r = editando
-        ? await supabase.from('produtos').update(payload).eq('id', editando.id)
-        : await supabase.from('produtos').insert(payload)
+        ? await supabase.from('produtos').update(envio).eq('id', editando.id)
+        : await supabase.from('produtos').insert(envio)
       if (r.error) throw r.error
     },
     onSuccess: () => {
@@ -658,7 +670,24 @@ export function Produtos() {
             </Grade>
           </Secao>
 
-          <Secao numero="02" titulo="Preço e custo" descricao="Preço unitário é venda. Custo médio é contábil e vem da Omie.">
+          <Secao
+            numero="02"
+            titulo="Fiscal"
+            descricao="Sem NCM e classificação tributária a NF-e não é autorizada a partir de 01/01/2027."
+          >
+            <Grade>
+              <Campo className="sm:col-span-6" rotulo="CST do IBS e CBS" dica="3 dígitos">
+                {(p) => <Entrada {...p} mono inputMode="numeric" maxLength={3} {...form.register('cst')} />}
+              </Campo>
+              <Campo className="sm:col-span-6" rotulo="Classificação tributária" dica="cClassTrib, 6 dígitos">
+                {(p) => (
+                  <Entrada {...p} mono inputMode="numeric" maxLength={6} {...form.register('classificacao_tributaria')} />
+                )}
+              </Campo>
+            </Grade>
+          </Secao>
+
+          <Secao numero="03" titulo="Preço e custo" descricao="Preço unitário é venda. Custo médio é contábil e vem da Omie.">
             <Grade>
               <Campo className="sm:col-span-4" rotulo="Preço unitário" obrigatorio dica="Omie: valor_unitario — preço de venda">
                 {(p) => <Entrada {...p} mono {...form.register('preco_venda')} placeholder="0,00" />}
@@ -680,7 +709,7 @@ export function Produtos() {
             </Grade>
           </Secao>
 
-          <Secao numero="03" titulo="Estoque" descricao="Posição de estoque da Omie (ListarPosEstoque).">
+          <Secao numero="04" titulo="Estoque" descricao="Posição de estoque da Omie (ListarPosEstoque).">
             <Grade>
               <Campo className="sm:col-span-3" rotulo="Estoque mínimo" dica="Omie: estoque_minimo">
                 {(p) => <Entrada {...p} mono {...form.register('estoque_minimo')} placeholder="0" />}
@@ -716,7 +745,7 @@ export function Produtos() {
             </Grade>
           </Secao>
 
-          <Secao numero="04" titulo="Descrições">
+          <Secao numero="05" titulo="Descrições">
             <Grade>
               <Campo className="sm:col-span-12" rotulo="Descrição detalhada" dica="Omie: descr_detalhada">
                 {(p) => <AreaTexto {...p} rows={2} {...form.register('descricao_detalhada')} />}

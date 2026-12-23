@@ -3,6 +3,24 @@
 Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
 `DESIGN.md`; para a infraestrutura, `docs/MIGRACAO-SUPABASE-VPS.md` seção 0.
 
+## Sessão de 23/12/2026 — reforma tributária (IBS e CBS)
+
+- Migração `20261224_reforma_tributaria_2027` **aplicada na VPS** (backup antes
+  em `/opt/backups/supabase/antes-reforma-20261223/`). Alíquotas por vigência,
+  identidade fiscal da Tecnoar, regime do cliente, CST e cClassTrib em produto e
+  serviço, código da NFS-e no serviço, IBS e CBS por fora na OS e vista de
+  débitos por competência.
+- Blindagem: colunas fiscais só o banco escreve, apuração fechada para contas
+  logadas, débitos e alíquotas exigem `fiscal:visualizar`, formatos conferidos
+  por restrição, data fiscal no horário de Brasília.
+- Telas: Identidade Fiscal (`/sistema/identidade-fiscal`), Débitos de IBS e CBS
+  (`/gestao/debitos-fiscais`), destaque na aba Pagamento da OS e campos fiscais
+  nos cadastros de cliente, produto e serviço.
+- `src/tipos/supabase.ts` **não** foi regerado: ele é também o esqueleto dos
+  testes de banco. Os campos fiscais têm tipos à mão em `src/tipos/fiscal.ts`.
+- Testes: `teste-fiscal.mjs` (32 etapas, entra no `npm test`) e percurso
+  `scripts/banco-local/percorrer_fiscal.py` (9 etapas).
+
 ## Sessão de 21/12/2026
 
 - **Visual do Checklist** refeito sobre protótipo aprovado pelo cliente: tokens em

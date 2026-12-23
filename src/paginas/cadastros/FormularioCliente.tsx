@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { ROTULOS_REGIME, type CamposFiscaisCliente, type RegimeTributario } from '@/tipos/fiscal'
 import { mensagemErro, cn } from '@/lib/utils'
 import {
   mascaraCEP,
@@ -39,6 +40,7 @@ export interface FormCliente {
   documento: string
   nascimento_fundacao: string
   inscricao_estadual: string
+  regime_tributario: '' | RegimeTributario
   email: string
   celular: string
   telefone: string
@@ -75,6 +77,7 @@ export const CLIENTE_VAZIO: FormCliente = {
   documento: '',
   nascimento_fundacao: '',
   inscricao_estadual: '',
+  regime_tributario: '',
   email: '',
   celular: '',
   telefone: '',
@@ -113,6 +116,7 @@ function paraFormulario(c: Cliente, contatos: ClienteContato[], tags: string[]):
     documento: mascaraDocumento(c.documento ?? ''),
     nascimento_fundacao: c.nascimento_fundacao ?? '',
     inscricao_estadual: c.inscricao_estadual ?? '',
+    regime_tributario: (c as typeof c & CamposFiscaisCliente).regime_tributario ?? '',
     email: c.email ?? '',
     celular: c.celular ?? '',
     telefone: c.telefone ?? '',
@@ -310,13 +314,16 @@ export function FormularioCliente({
         observacoes: d.observacoes.trim() || null,
         situacao: d.situacao,
       }
+      /* O regime ainda não está em `src/tipos/supabase.ts` (ver
+         `src/tipos/fiscal.ts`); vai no mesmo envio, por fora do tipo gerado. */
+      const envio = { ...payload, regime_tributario: d.regime_tributario || null } as typeof payload
 
       let id = clienteId
       if (id) {
-        const { error } = await supabase.from('clientes').update(payload).eq('id', id)
+        const { error } = await supabase.from('clientes').update(envio).eq('id', id)
         if (error) throw error
       } else {
-        const { data, error } = await supabase.from('clientes').insert(payload).select('id').single()
+        const { data, error } = await supabase.from('clientes').insert(envio).select('id').single()
         if (error) throw error
         id = data.id
       }
@@ -460,6 +467,26 @@ export function FormularioCliente({
                         <Selecao {...p} {...form.register('situacao')}>
                           <option value="ativo">Ativo</option>
                           <option value="inativo">Inativo</option>
+                        </Selecao>
+                      )}
+                    </Campo>
+                  </LinhaCampos>
+
+                  {/* O regime do cliente decide quanto a nota da Tecnoar vale de
+                      crédito para ele a partir de 2027. Em branco, não se supõe. */}
+                  <LinhaCampos>
+                    <Campo
+                      rotulo="Regime tributário"
+                      dica="Decide o crédito de IBS e CBS que o cliente aproveita a partir de 2027."
+                    >
+                      {(p) => (
+                        <Selecao {...p} {...form.register('regime_tributario')}>
+                          <option value="">Não informado</option>
+                          {(Object.keys(ROTULOS_REGIME) as RegimeTributario[]).map((r) => (
+                            <option key={r} value={r}>
+                              {ROTULOS_REGIME[r]}
+                            </option>
+                          ))}
                         </Selecao>
                       )}
                     </Campo>

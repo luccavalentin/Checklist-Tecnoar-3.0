@@ -15,7 +15,7 @@
     "nativo:ios": "npm run nativo && cap open ios",
     "test:sos": "node scripts/testes-sos/teste-sos.mjs && node scripts/testes-sos/impressao.mjs",
     "test:checklist": "node scripts/testes-checklist/teste-checklist.mjs",
-    "test:modulos": "node scripts/testes-checklist/teste-tarefas.mjs && node scripts/testes-checklist/teste-atendimento.mjs && node scripts/testes-checklist/teste-atendimento-funcoes.mjs",
+    "test:modulos": "node scripts/testes-checklist/teste-fiscal.mjs && node scripts/testes-checklist/teste-tarefas.mjs && node scripts/testes-checklist/teste-atendimento.mjs && node scripts/testes-checklist/teste-atendimento-funcoes.mjs",
     "test:pendentes": "node scripts/testes-checklist/_pendentes.mjs",
     "test": "npm run test:checklist && npm run test:modulos && npm run test:sos",
     "omie:estoque": "node ferramentas/omie-estoque/estoque.mjs"

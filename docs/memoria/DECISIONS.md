@@ -62,3 +62,20 @@ Também pediu trabalho direto na `main`, sem ramo.
 Checklist, por caminho, com prioridade no Traefik. Não depende de DNS nem expõe o
 painel. `SUPABASE_URL` nas funções é interno; para o que o WhatsApp precisa
 alcançar, usar `enderecoPublico()`.
+
+## IBS e CBS: o banco calcula, ninguém escreve (23/12/2026)
+
+As colunas `base_fiscal`, `valor_ibs`, `valor_cbs`, `valor_com_tributos` e
+`tributos_apurados_em` só mudam pela `calcular_tributos_os`, que roda nos
+gatilhos. Escrita vinda da API (`anon`, `authenticated`) é desfeita pelo gatilho
+`*_fiscal_somente_banco`. **Por quê:** quem edita OS conseguiria mandar um
+`update` direto e gravar um valor de CBS qualquer, que sairia no documento.
+Pelo mesmo motivo `calcular_tributos_os` não é executável por conta logada.
+
+A data fiscal é a de Brasília (`at time zone 'America/Sao_Paulo'`). **Por quê:**
+em UTC, uma OS aberta às 22h de 31/12/2026 já pegaria a alíquota de 2027.
+
+`valor_total` segue sendo a base comercial: toda tela, PDF e carga da Omie lê o
+mesmo número de antes. Sem alíquota para a data, as colunas ficam nulas, nunca
+zero. IBS e CBS nunca se somam numa coluna só (LC 214/2025, art. 47, § 1º, I).
+

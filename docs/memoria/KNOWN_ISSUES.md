@@ -87,3 +87,20 @@ com o vetor desenhado.
 em `auth.users` e a publicação do tempo real, e 191 funções nasciam executáveis
 sem login pelo padrão do destino. **Não usar esse script.** Refazer com
 `/opt/supabase/virada/refazer.sh` e conferir com `prova.sh`, na mesma pasta.
+
+## `src/tipos/supabase.ts` é também o esqueleto dos testes (23/12/2026)
+
+Os testes de banco geram o Postgres local a partir deste arquivo e aplicam as
+migrações por cima. Regerá-lo do banco atual muda a base de todos os testes, e
+apaga o bloco escrito à mão no fim (`Visoes`, `AnexoIA`, `RespostaEstruturada`),
+quebrando `src/tipos/db.ts`. `npx tsc --noEmit -p .` não pega isso; use
+`npm run typecheck` (`tsc -b`). Tabela nova sem tipo gerado: tipo à mão, como em
+`src/tipos/fiscal.ts` e `src/sos/tipos.ts`.
+
+## Várias sessões na mesma pasta (23/12/2026)
+
+Com mais de uma sessão na mesma pasta, uma pode desfazer o trabalho da outra
+com `git checkout` ou apagando arquivo. Já aconteceu com os arquivos fiscais.
+Commitar cedo protege, e `deploy/publicar.sh` empacota a pasta, não o commit:
+publique de um `git archive HEAD`.
+

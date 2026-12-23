@@ -4,7 +4,63 @@
 > **Escrito pelo Claude** ao final de uma etapa (`/memoria-salvar`); a seção
 > "Checkpoint automático" é reescrita por hook e não deve ser editada à mão.
 
-## Último handoff — 21/12/2026
+## Último handoff — 23/12/2026
+
+### Onde paramos
+
+**Reforma tributária de 2027: pronta, testada, commitada e no ar.** Migração
+`20261224_reforma_tributaria_2027.sql` aplicada na VPS (backup em
+`/opt/backups/supabase/antes-reforma-20261223/`), telas fiscais e campos nos
+cadastros publicados. Os tipos fiscais são escritos à mão em `src/tipos/fiscal.ts`.
+
+**Incidente:** às 00:49 de 23/12, outra sessão apagou quatro arquivos fiscais da
+pasta e voltou `App.tsx`, `navegacao.ts` e `Pagamento.tsx` ao commit. Restaurei
+tudo nesta sessão antes do commit.
+
+**Design:** saiu desta sessão. Outra sessão ("Checklist Tecnoar 3.0 —
+refatoração de design") cuida do visual, começando pela entrada. Os arquivos de
+`src/paginas/auth/` com a terceira versão do login e os protótipos são dela e
+**não** entraram no commit nem na publicação: o site foi publicado a partir do
+commit, não da pasta.
+
+### O que foi efetivamente testado
+
+- `teste-fiscal.mjs`, 32 etapas: cálculo, nulo em vez de zero, desconto, item
+  recusado, virada do ano em Brasília, 200 itens numa OS, e as tentativas de
+  burlar (gravar CBS pela API, inserir item com IBS inventado, chamar a apuração,
+  ler débitos sem permissão, alíquota fora de faixa, injeção pelo texto).
+- `percorrer_fiscal.py`, 9 etapas no navegador contra o banco local: identidade
+  fiscal grava e volta, CNPJ errado não grava, recepção não vê o menu e cai em
+  "Acesso restrito", cadastros recusam CST e cClassTrib errados, sem rolagem
+  lateral em 390 e 1366 px, claro e escuro.
+- API de produção sem login: leitura fiscal volta vazia, escrita e funções dão
+  `permission denied`.
+- `npm test` inteiro, `npm run typecheck` e `conferir-cores`.
+
+### O que NÃO foi testado
+
+- Conta real logada no ar (não uso senha de ninguém).
+- OS de verdade em 2027: a produção não tem nenhuma OS lançada ainda.
+- Emissão de nota: o sistema não emite NF-e nem NFS-e.
+
+### Armadilhas que já custaram tempo
+
+- Os gatilhos fiscais escutam **só as colunas de origem**. `calcular_tributos_os`
+  escreve nas mesmas tabelas que o disparam; escutar `update` inteiro causa
+  recursão infinita (`ERRORDATA_STACK_SIZE exceeded`).
+- No percurso, `get_by_label("Descrição", exact=True)` não acha campo
+  obrigatório: o asterisco entra no rótulo. Use expressão regular.
+- A guarda de rota mostra "Acesso restrito" antes da própria tela; o aviso de
+  permissão da página fiscal só aparece se a rota deixar passar.
+- `deploy/publicar.sh` empacota a **pasta**, não o commit. Com outra sessão
+  editando, publique de uma cópia do commit (`git archive HEAD`) mais o `.env`.
+
+### Pendências a decidir com o Lucca
+
+- Quem na Tecnoar preenche a Identidade Fiscal e o regime dos clientes.
+- `tmp/` e `.codex-remote-attachments/` seguem soltos e não rastreados.
+
+## Handoff anterior — 21/12/2026
 
 ### Onde paramos
 
@@ -122,10 +178,10 @@ os únicos lugares que carregam o caminho.
 <!-- CHECKPOINT:INICIO -->
 ## Checkpoint automático
 
-Gravado em **21/12/2026 16:58** antes de compactação automática. Só estado do Git; sem transcrição.
+Gravado em **21/12/2026 18:21** antes de compactação automática. Só estado do Git; sem transcrição.
 
 - Ramo: `main`
-- Último commit: `bb96378 feat: visual novo, tarefas da equipe e atendimento por WhatsApp`
+- Último commit: `69a4a6e feat: banco de produção na VPS e conversa do SOS só com login`
 - Caminhos sujos: **35** (35 novos, 0 modificados)
 
 _Nenhum arquivo rastreado modificado._

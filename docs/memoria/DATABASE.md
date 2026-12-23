@@ -86,3 +86,22 @@ Aplicadas em produção em 21/12/2026, com `20261009`, `20261024` e `20261223`
 
 O segredo do servidor da Evolution e o token de cada número só são lidos pelas
 funções do servidor; nenhuma política os entrega à tela.
+
+## Reforma tributária (23/12/2026)
+
+Migração `20261224_reforma_tributaria_2027.sql`, aplicada na VPS como `postgres`.
+Recurso de permissão `fiscal` (`visualizar`, `configurar`), dado a Administrador
+e Gestão. Tabelas `tributos_vigencia` (alíquota é dado com fonte, nunca código:
+o Senado fixa a CBS todo ano) e `empresa_fiscal` (linha única). Colunas fiscais
+em `clientes`, `produtos`, `servicos`, `ordens_servico`, `os_produtos` e
+`os_servicos`. Vista `debitos_fiscais_mensal` (`security_invoker`, filtra por
+`fiscal:visualizar`). 2027: IBS 0,1% e CBS 10,4%. 2028: CBS ainda não fixada,
+então não apura. Para cadastrar a CBS de 2028 basta preencher a linha de 2028.
+
+Tipos: `src/tipos/supabase.ts` **não** foi regerado. Os testes de banco
+(`_banco.mjs`, `esqueleto.mjs`) montam o esqueleto a partir dele, como retrato do
+banco antes das migrações, e ele tem um bloco escrito à mão no fim (`Visoes`,
+`AnexoIA`, `RespostaEstruturada`, as `Linha*`). Dá para gerar os tipos do banco
+atual pelo `supabase-meta` da VPS (`/generators/typescript`, PostgREST 14.18),
+mas trocar o arquivo exige antes separar esqueleto de teste e tipos de tela.
+

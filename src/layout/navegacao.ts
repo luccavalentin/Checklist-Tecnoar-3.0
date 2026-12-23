@@ -1,4 +1,5 @@
 import {
+  BadgePercent,
   BarChart3,
   Blocks,
   BookOpen,
@@ -30,6 +31,7 @@ import {
   PackageSearch,
   PhoneCall,
   Radius,
+  Receipt,
   ScrollText,
   Sunrise,
   Sunset,
@@ -214,6 +216,15 @@ export const NAVEGACAO: GrupoMenu[] = [
         recursosAlternativos: ['indicadores'],
       },
       { rotulo: 'Indicadores', rota: '/gestao/indicadores', icone: Gauge, etapa: 13, recurso: 'indicadores' },
+      /* Débito do período, não apuração: o crédito vem de nota de entrada, que
+         o sistema ainda não guarda. A tela diz isso em cima. */
+      {
+        rotulo: 'Débitos de IBS e CBS',
+        rota: '/gestao/debitos-fiscais',
+        icone: BadgePercent,
+        etapa: 18,
+        recurso: 'fiscal',
+      },
       { rotulo: 'Performance', rota: '/gestao/performance', icone: TrendingUp, etapa: 13, recurso: 'performance' },
       {
         rotulo: 'Checklist de Abertura e Fechamento',
@@ -244,6 +255,9 @@ export const NAVEGACAO: GrupoMenu[] = [
       { rotulo: 'Integrações', rota: '/sistema/integracoes', icone: Cog, etapa: 5, recurso: 'integracoes' },
       { rotulo: 'Perfis e Permissões', rota: '/sistema/perfis-e-permissoes', icone: Shield, etapa: 2, recurso: 'perfis_permissoes' },
       { rotulo: 'Dados da Empresa', rota: '/sistema/dados-da-empresa', icone: Building2, etapa: 1, recurso: 'dados_empresa' },
+      /* Identidade fiscal fica ao lado dos dados da empresa, mas em recurso
+         próprio: quem cuida do timbre não é quem responde pelo regime. */
+      { rotulo: 'Identidade Fiscal', rota: '/sistema/identidade-fiscal', icone: Receipt, etapa: 18, recurso: 'fiscal' },
       { rotulo: 'Configurações', rota: '/sistema/configuracoes', icone: Settings2, etapa: 1, recurso: null },
     ],
   },

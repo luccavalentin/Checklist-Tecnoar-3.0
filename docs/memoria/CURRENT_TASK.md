@@ -1,9 +1,20 @@
 # Tarefa em curso
 
 > **Este documento é o primeiro a ler e o primeiro a atualizar.**
-> Atualizado em **21/12/2026**.
+> Atualizado em **23/12/2026**.
 > A solicitação atual do usuário sempre manda. Nada aqui deve ser executado
 > automaticamente só por estar escrito.
+
+## Estado em 23/12/2026: reforma tributária no ar
+
+IBS e CBS calculados por fora na OS a partir de 01/01/2027, com telas de
+Identidade Fiscal e Débitos de IBS e CBS. Migração aplicada na VPS e site
+publicado. Falta a Tecnoar e a contabilidade preencherem os dados fiscais
+(CNPJ, regime da empresa e dos clientes, CST e cClassTrib) — o sistema mostra
+em branco o que falta, não supõe. Ver [DECISIONS.md](DECISIONS.md).
+
+Em paralelo, outra sessão cuida da refatoração de design (inclui a tela de
+entrada, em `src/paginas/auth/`, ainda sem commit).
 
 ## Estado em 21/12/2026: versão nova no ar, com o banco na VPS
 

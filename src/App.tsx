@@ -27,6 +27,12 @@ const Configuracoes = lazy(() =>
 const DadosEmpresa = lazy(() =>
   import('@/paginas/sistema/DadosEmpresa').then((m) => ({ default: m.DadosEmpresa })),
 )
+const IdentidadeFiscal = lazy(() =>
+  import('@/paginas/sistema/IdentidadeFiscal').then((m) => ({ default: m.IdentidadeFiscal })),
+)
+const DebitosFiscais = lazy(() =>
+  import('@/paginas/gestao/DebitosFiscais').then((m) => ({ default: m.DebitosFiscais })),
+)
 const PerfisPermissoes = lazy(() =>
   import('@/paginas/sistema/PerfisPermissoes').then((m) => ({ default: m.PerfisPermissoes })),
 )
@@ -104,6 +110,7 @@ const TELAS: Record<string, ComponentType> = {
   '/cadastros/status-os': StatusOS,
   '/sistema/configuracoes': Configuracoes,
   '/sistema/dados-da-empresa': DadosEmpresa,
+  '/sistema/identidade-fiscal': IdentidadeFiscal,
   '/sistema/perfis-e-permissoes': PerfisPermissoes,
   '/sistema/integracoes': Integracoes,
   '/operacao/recepcao': Recepcao,
@@ -125,6 +132,7 @@ const TELAS: Record<string, ComponentType> = {
   '/comercial/estoque': Estoque,
   '/gestao/financeiro': Financeiro,
   '/gestao/indicadores': Indicadores,
+  '/gestao/debitos-fiscais': DebitosFiscais,
   '/gestao/performance': Performance,
   '/inteligencia/tecnoar-ia': TecnoarIA,
   '/inteligencia/base-tecnica': BaseTecnica,

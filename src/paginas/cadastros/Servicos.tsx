@@ -21,6 +21,8 @@ import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
 import type { ServicoListado, SituacaoRegistro } from '@/tipos/db'
+import { validarCamposFiscais } from '@/fiscal/campos'
+import type { CamposFiscaisServico } from '@/tipos/fiscal'
 
 interface FormServico {
   codigo: string
@@ -30,6 +32,9 @@ interface FormServico {
   especialidade_id: string
   observacoes: string
   situacao: SituacaoRegistro
+  codigo_servico: string
+  cst: string
+  classificacao_tributaria: string
 }
 
 const VAZIO: FormServico = {
@@ -40,10 +45,14 @@ const VAZIO: FormServico = {
   especialidade_id: '',
   observacoes: '',
   situacao: 'ativo',
+  codigo_servico: '',
+  cst: '',
+  classificacao_tributaria: '',
 }
 
 const SELECT_LISTA =
-  'id, codigo, descricao, valor_padrao, tempo_estimado_min, situacao, origem, especialidade_id, ' +
+  'id, codigo, descricao, valor_padrao, tempo_estimado_min, situacao, origem, especialidade_id, observacoes, ' +
+  'codigo_servico, cst, classificacao_tributaria, ' +
   'especialidade:especialidades ( id, nome )'
 
 export function Servicos() {
@@ -114,6 +123,9 @@ export function Servicos() {
         especialidade_id: editando.especialidade_id ?? '',
         observacoes: editando.observacoes ?? '',
         situacao: editando.situacao,
+        codigo_servico: (editando as ServicoListado & CamposFiscaisServico).codigo_servico ?? '',
+        cst: (editando as ServicoListado & CamposFiscaisServico).cst ?? '',
+        classificacao_tributaria: (editando as ServicoListado & CamposFiscaisServico).classificacao_tributaria ?? '',
       })
     } else if (criando) form.reset(VAZIO)
     setErro(null)
@@ -123,6 +135,7 @@ export function Servicos() {
     mutationFn: async (d: FormServico) => {
       if (!d.codigo.trim()) throw new Error('Informe o código do serviço.')
       if (d.descricao.trim().length < 2) throw new Error('Informe a descrição.')
+      const fiscal = validarCamposFiscais(d.cst, d.classificacao_tributaria)
       const payload = {
         codigo: d.codigo.trim(),
         descricao: d.descricao.trim(),
@@ -132,9 +145,12 @@ export function Servicos() {
         observacoes: d.observacoes.trim() || null,
         situacao: d.situacao,
       }
+      /* As colunas fiscais ainda não estão em `src/tipos/supabase.ts` (ver
+         `src/tipos/fiscal.ts`); vão no mesmo envio, por fora do tipo gerado. */
+      const envio = { ...payload, ...fiscal, codigo_servico: d.codigo_servico.trim() || null } as typeof payload
       const r = editando
-        ? await supabase.from('servicos').update(payload).eq('id', editando.id)
-        : await supabase.from('servicos').insert(payload)
+        ? await supabase.from('servicos').update(envio).eq('id', editando.id)
+        : await supabase.from('servicos').insert(envio)
       if (r.error) throw r.error
     },
     onSuccess: () => {
@@ -317,6 +333,26 @@ export function Servicos() {
               </Campo>
               <Campo className="sm:col-span-12" rotulo="Observações">
                 {(p) => <AreaTexto {...p} {...form.register('observacoes')} rows={3} />}
+              </Campo>
+            </Grade>
+          </Secao>
+
+          <Secao
+            numero="02"
+            titulo="Fiscal"
+            descricao="Saem na NFS-e nacional a partir de 01/01/2027. Em branco até a contabilidade informar."
+          >
+            <Grade>
+              <Campo className="sm:col-span-4" rotulo="Código do serviço" dica="Código na NFS-e nacional">
+                {(p) => <Entrada {...p} mono maxLength={20} {...form.register('codigo_servico')} />}
+              </Campo>
+              <Campo className="sm:col-span-4" rotulo="CST do IBS e CBS" dica="3 dígitos">
+                {(p) => <Entrada {...p} mono inputMode="numeric" maxLength={3} {...form.register('cst')} />}
+              </Campo>
+              <Campo className="sm:col-span-4" rotulo="Classificação tributária" dica="cClassTrib, 6 dígitos">
+                {(p) => (
+                  <Entrada {...p} mono inputMode="numeric" maxLength={6} {...form.register('classificacao_tributaria')} />
+                )}
               </Campo>
             </Grade>
           </Secao>
