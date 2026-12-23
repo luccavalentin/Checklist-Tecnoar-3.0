@@ -140,7 +140,7 @@ export function Modal({
         <div className={cn('flex items-start justify-between gap-4 border-b border-line bg-surface pt-5 pb-4', MEDIANIZ)}>
           <div className="flex min-w-0 flex-col gap-1">
             <MarcaPopup />
-            <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+            <h2 className="estreita font-display text-[21px] leading-tight font-semibold text-ink">{titulo}</h2>
             {descricao && <p className="text-sm leading-relaxed text-ink-2">{descricao}</p>}
           </div>
           <BotaoIcone rotulo="Fechar" tamanho="sm" onClick={aoFechar} className="shrink-0 max-lg:-mt-1.5 max-lg:-mr-2 max-lg:size-11">
@@ -215,7 +215,7 @@ export function PainelLateral({
         <div className={cn('flex shrink-0 items-start justify-between gap-4 border-b border-line bg-surface pt-5 pb-4', MEDIANIZ)}>
           <div className="flex min-w-0 flex-col gap-1">
             <MarcaPopup />
-            <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+            <h2 className="estreita font-display text-[21px] leading-tight font-semibold text-ink">{titulo}</h2>
             {descricao && <p className="text-sm leading-relaxed text-ink-2">{descricao}</p>}
           </div>
           <BotaoIcone rotulo="Fechar" tamanho="sm" onClick={aoFechar} className="shrink-0 max-lg:-mt-1.5 max-lg:-mr-2 max-lg:size-11">
@@ -277,7 +277,7 @@ export function Confirmacao({
         <div className="flex items-start gap-3.5">
           <div className="flex flex-col gap-1.5">
             <MarcaPopup />
-            <h2 className="font-display text-[17px] font-semibold text-ink">{titulo}</h2>
+            <h2 className="estreita font-display text-[21px] leading-tight font-semibold text-ink">{titulo}</h2>
             <div className="text-sm leading-relaxed text-ink-2">{descricao}</div>
           </div>
         </div>

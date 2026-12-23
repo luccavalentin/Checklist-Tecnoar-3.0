@@ -21,6 +21,33 @@ import { Placa, useChamadosAtivos, useIndicadoresSOS, useSomLiberado } from '@/p
  * celular. O som depende de um toque prévio na página (regra dos
  * navegadores); enquanto não houver, o cartão oferece "Ativar som".
  */
+/**
+ * SOS esperando mecânico, no cabeçalho de todas as telas.
+ *
+ * Fica ao lado da busca, onde o olho já passa, em vez de um botão vermelho
+ * flutuando por cima do conteúdo e cobrindo a paginação e os formulários.
+ */
+export function IndicadorSOS() {
+  const { podeVer, carregando } = usePermissoes()
+  const navegar = useNavigate()
+  const indicadores = useIndicadoresSOS(!carregando && podeVer('sos'))
+  const aguardando = indicadores.data && indicadores.data.ok !== false ? indicadores.data.aguardando ?? 0 : 0
+  if (carregando || !podeVer('sos') || aguardando <= 0) return null
+  return (
+    <button
+      type="button"
+      onClick={() => navegar('/sos')}
+      aria-label={`${aguardando} SOS aguardando mecânico. Abrir a central.`}
+      className="flex h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-sm font-semibold text-crit-ink transition-colors duration-150 hover:bg-crit-soft max-lg:h-11"
+    >
+      <span aria-hidden className="size-2 rounded-full bg-crit shadow-[0_0_0_3px_var(--c-crit-soft)]" />
+      <span className="num">{aguardando}</span>
+      <span className="max-sm:hidden">SOS aguardando</span>
+      <span className="sm:hidden">SOS</span>
+    </button>
+  )
+}
+
 export function AlertaSOS() {
   const { podeVer, carregando } = usePermissoes()
   if (carregando || !podeVer('sos')) return null
@@ -141,7 +168,6 @@ function AlertaSOSAtivo() {
     }
   }
 
-  const aguardando = indicadores.data?.ok === false ? 0 : indicadores.data?.aguardando ?? 0
   const naCentral = pathname === '/sos' || pathname.startsWith('/sos/')
   const atual = fila[0]
 
@@ -164,25 +190,7 @@ function AlertaSOSAtivo() {
         />
       )}
 
-      {/* Lembrete discreto fora da central: a fila não pode ser esquecida. No celular
-          quem lembra é o contador do atalho SOS, para nada cobrir os botões. Fica
-          abaixo dos modais (z-50) para nunca cobrir o botão de salvar de um formulário. */}
-      {!atual && !naCentral && aguardando > 0 && (
-        <button
-          type="button"
-          onClick={() => navegar('/sos')}
-          style={{ animation: 'tec-surgir .25s ease-out both' }}
-          className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 hidden lg:flex min-h-11 items-center gap-2.5 rounded-full border border-crit/40 bg-crit py-2 pr-4 pl-3 text-white shadow-e3 transition-transform hover:-translate-y-0.5"
-          aria-label={`${aguardando} SOS aguardando mecânico. Abrir a central.`}
-        >
-          <span className="relative flex size-6 items-center justify-center">
-            <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-white/40" />
-            <Siren aria-hidden className="relative size-4" />
-          </span>
-          <span className="num text-[13px] font-semibold">{aguardando}</span>
-          <span className="text-[12.5px] font-medium">SOS aguardando</span>
-        </button>
-      )}
+      {/* O lembrete da fila fica no cabeçalho (IndicadorSOS), não flutuando sobre a tela. */}
     </>
   )
 }
@@ -237,7 +245,6 @@ function CartaoAlerta({
       >
         <span aria-hidden className={cn('sos-piscar absolute inset-x-0 top-0 h-1', emergencia ? 'bg-[#f0483e]' : 'bg-[#ff6a00]')} />
         {/* Brilho vermelho no canto: o cartão precisa gritar sem virar poluição. */}
-        <span aria-hidden className={cn('absolute -top-16 -left-16 size-44 rounded-full blur-3xl', emergencia ? 'bg-[#f0483e]/35' : 'bg-[#ff6a00]/30')} />
 
         <div className="relative flex justify-center pt-4"><img src="/brand/tecnoar-negativo.svg" alt="Tecnoar" className="h-10 w-auto" /></div>
         <div className="relative flex items-start gap-3 px-4 pt-4 sm:px-5">
@@ -246,7 +253,7 @@ function CartaoAlerta({
             <Siren aria-hidden className="relative size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p id="alerta-sos-titulo" className="font-display text-[14px] font-bold tracking-[0.06em] uppercase sm:text-[16px] sm:tracking-[0.08em]">
+            <p id="alerta-sos-titulo" className="estreita font-display text-[17px] font-bold sm:text-[19px]">
               {alerta.escalado ? `Sem mecânico há ${minutosDesde(c.recebido_em)} min` : 'Novo SOS Tecnoar'}
             </p>
             {alerta.escalado && (

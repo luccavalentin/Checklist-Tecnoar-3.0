@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Esqueleto } from './Estados'
 
@@ -46,7 +46,55 @@ export function ehMedida(valor: ReactNode): boolean {
   return /^[\s]*[-+]?(R\$\s*)?\d/.test(valor)
 }
 
-export function Metrica({
+/**
+ * Como a faixa desenha os números.
+ *
+ * `linha` é o padrão: uma régua de leitura, número e rótulo lado a lado, sem
+ * uma fileira de cartões iguais. `faixa` fica para as telas em que o número
+ * decide o dia (Visão geral, Financeiro, Indicadores, Pátio, Modo TV,
+ * Relatórios do SOS).
+ */
+export type ModoMetricas = 'linha' | 'faixa'
+const ModoContexto = createContext<ModoMetricas>('faixa')
+
+export function Metrica(props: MetricaProps) {
+  const modo = useContext(ModoContexto)
+  return modo === 'linha' ? <MetricaLinha {...props} /> : <MetricaFaixa {...props} />
+}
+
+function MetricaLinha({ rotulo, valor, glosa, tom = 'neutro', alerta, carregando, onClick, ativo, className }: MetricaProps) {
+  const Elemento = onClick ? 'button' : 'div'
+  const medida = ehMedida(valor)
+  return (
+    <Elemento
+      {...(onClick ? { type: 'button' as const, onClick } : {})}
+      aria-pressed={onClick ? ativo : undefined}
+      title={typeof glosa === 'string' ? glosa : undefined}
+      className={cn(
+        'relative flex min-h-11 min-w-0 items-baseline gap-2 px-4 py-2.5 text-left',
+        onClick && 'cursor-pointer transition-colors duration-150 hover:bg-surface-2',
+        ativo && 'bg-surface-2 after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-accent',
+        className,
+      )}
+    >
+      {carregando ? (
+        <Esqueleto className="h-4 self-center" largura="2rem" />
+      ) : medida ? (
+        <span className={cn('num text-[15.5px] leading-none font-semibold whitespace-nowrap', alerta ? NUMERO[tom] : 'text-ink')}>
+          {valor}
+        </span>
+      ) : null}
+      <span className="text-[14px] leading-snug text-ink-2">
+        {rotulo}
+        {!carregando && !medida && <span className="text-ink-3">: {valor}</span>}
+      </span>
+      {glosa && typeof glosa !== 'string' && <span className="text-[13px] text-ink-3">{glosa}</span>}
+      {glosa && typeof glosa === 'string' && <span className="sr-only">, {glosa}</span>}
+    </Elemento>
+  )
+}
+
+function MetricaFaixa({
   rotulo,
   valor,
   glosa,
@@ -100,12 +148,31 @@ export function Metrica({
 export function GradeMetricas({
   children,
   colunas = 4,
+  modo = 'linha',
   className,
 }: {
   children: ReactNode
   colunas?: 2 | 3 | 4 | 5
+  modo?: ModoMetricas
   className?: string
 }) {
+  if (modo === 'linha') {
+    return (
+      <ModoContexto.Provider value="linha">
+        <div
+          className={cn(
+            'flex flex-wrap overflow-hidden rounded-lg border border-line bg-surface',
+            /* Divisória vertical entre leituras; quando quebra de linha, a de baixo também. */
+            '*:shadow-[1px_0_0_var(--c-line),0_1px_0_var(--c-line)] max-sm:*:basis-1/2',
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </ModoContexto.Provider>
+    )
+  }
+
   const grades = {
     2: 'grid-cols-2',
     3: 'grid-cols-2 lg:grid-cols-3',
@@ -114,6 +181,7 @@ export function GradeMetricas({
   } as const
 
   return (
+    <ModoContexto.Provider value="faixa">
     <div
       className={cn(
         'grid overflow-hidden rounded-lg border border-line bg-surface',
@@ -128,5 +196,6 @@ export function GradeMetricas({
     >
       {children}
     </div>
+    </ModoContexto.Provider>
   )
 }

@@ -9,9 +9,9 @@ const VARIANTES: Record<VarianteBotao, string> = {
   primario:
     'bg-accent text-on-accent border border-transparent font-semibold hover:bg-accent-hover',
   secundario:
-    'bg-surface text-cyan-ink border border-line-strong hover:bg-cyan-soft',
+    'bg-surface text-ink border border-line-strong hover:bg-surface-2 hover:border-ink-3',
   neutro:
-    'bg-surface text-ink border border-line-strong hover:bg-surface-2',
+    'bg-surface text-ink border border-line-strong hover:bg-surface-2 hover:border-ink-3',
   destrutivo:
     'bg-surface text-crit-ink border border-crit/45 hover:bg-crit-soft',
   fantasma: 'bg-transparent text-ink-2 border border-transparent hover:bg-surface-2 hover:text-ink',
@@ -19,7 +19,7 @@ const VARIANTES: Record<VarianteBotao, string> = {
 
 const TAMANHOS: Record<TamanhoBotao, string> = {
   sm: 'h-8 px-3 text-[13px] gap-1.5 max-lg:min-h-10',
-  md: 'h-[38px] px-4 text-sm gap-2 max-lg:min-h-11',
+  md: 'h-10 px-4 text-sm gap-2 max-lg:min-h-11',
   lg: 'h-12 px-6 text-[15px] gap-2.5',
 }
 
@@ -56,8 +56,9 @@ export const Botao = forwardRef<HTMLButtonElement, BotaoProps>(function Botao(
       aria-busy={carregando || undefined}
       className={cn(
         'inline-flex items-center justify-center rounded-md font-medium',
-        'transition-colors duration-150 select-none whitespace-nowrap',
-        'disabled:cursor-not-allowed disabled:opacity-45',
+        /* Ao pressionar, encolhe 3%: o dedo sente que pegou. */
+        'transition-[background-color,border-color,color,transform] duration-150 ease-out select-none whitespace-nowrap',
+        'active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
         VARIANTES[variante],
         TAMANHOS[tamanho],
         larguraTotal && 'w-full',
@@ -95,10 +96,10 @@ export const BotaoIcone = forwardRef<HTMLButtonElement, BotaoIconeProps>(functio
       title={rotulo}
       aria-label={rotulo}
       className={cn(
-        'inline-flex items-center justify-center rounded-md transition-colors duration-150',
-        'disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex items-center justify-center rounded-md transition-[background-color,border-color,color,transform] duration-150 ease-out',
+        'active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
         variante === 'fantasma'
-          ? 'text-ink-2 hover:bg-surface-2 hover:text-ink border border-transparent'
+          ? 'text-ink-3 hover:bg-surface-2 hover:text-ink border border-transparent'
           : VARIANTES[variante],
         dim,
         '[&_svg]:size-[1.05rem]',

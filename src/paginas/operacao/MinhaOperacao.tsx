@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  Gauge,
   Hand,
   Pause,
   Play,
@@ -28,6 +27,8 @@ import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
 import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
 import type { MinhaTarefa } from '@/tipos/db'
+import { Placa } from '@/componentes/ui/Placa'
+import { EstadoVazio } from '@/componentes/ui/Estados'
 
 /* ═══════════════════════════════════════════════════════════════
    COLUNAS DO QUADRO — cores semânticas do sistema, não decorativas:
@@ -155,7 +156,7 @@ function CardTarefa({
               <Truck aria-hidden className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="num truncate text-[14px] font-semibold text-ink">{tarefa.placa}</p>
+              <p><Placa placa={tarefa.placa} /></p>
               <p className="truncate text-[12.5px] text-ink-3">{tarefa.cliente_nome}</p>
             </div>
           </div>
@@ -437,6 +438,23 @@ export function MinhaOperacao() {
 
       {/* Quadro */}
       <div className="relative flex-1">
+        {/* Sem tarefa, o aviso vem acima do quadro, numa linha: antes ele
+            flutuava por cima das colunas e cobria os títulos. */}
+        {minhas.isSuccess && total === 0 && (
+          <EstadoVazio
+            compacto
+            className="mb-3.5"
+            titulo="Nenhuma tarefa atribuída"
+            descricao="Quando uma OS for atribuída a você, aparece aqui."
+            acao={
+              ehMecanico ? (
+                <Botao variante="primario" iconeInicio={<Hand />} onClick={() => navegar('/operacao/patio')}>
+                  Ver pátio
+                </Botao>
+              ) : undefined
+            }
+          />
+        )}
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-4">
           {COLUNAS.map((coluna) => (
             <ColunaQuadro
@@ -450,24 +468,6 @@ export function MinhaOperacao() {
           ))}
         </div>
 
-        {minhas.isSuccess && total === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-line bg-surface px-10 py-12">
-              <span className="flex size-14 items-center justify-center rounded-lg border border-dashed border-line text-ink-3">
-                <Gauge className="size-6" />
-              </span>
-              <div className="text-center">
-                <p className="text-[14px] font-medium text-ink">Nenhuma tarefa atribuída</p>
-                <p className="mt-1 text-[12.5px] text-ink-3">Quando uma OS for atribuída a você, aparece aqui.</p>
-              </div>
-              {ehMecanico && (
-                <Botao variante="primario" iconeInicio={<Hand />} onClick={() => navegar('/operacao/patio')}>
-                  Ver pátio
-                </Botao>
-              )}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Modals */}

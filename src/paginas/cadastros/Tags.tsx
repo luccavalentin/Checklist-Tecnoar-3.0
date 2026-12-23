@@ -24,6 +24,7 @@ import { Confirmacao, PainelLateral } from '@/componentes/ui/Sobreposicoes'
 import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { LinhaTag, SituacaoRegistro } from '@/tipos/supabase'
 
 // Tipos de entidade que podem ter tags
@@ -304,14 +305,17 @@ export function Tags() {
         </div>
 
         {/* Filtro por tipo de entidade */}
-        <div className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 p-1">
+        {/* Seleção em marinho claro, não em laranja: o laranja é da ação principal.
+            No celular o rótulo continua: só o ícone não diz qual filtro é. */}
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1 [scrollbar-width:none]">
           <button
+            aria-pressed={filtroEntidade === 'todas'}
             onClick={() => setFiltroEntidade('todas')}
             className={cn(
-              'flex items-center gap-1.5 min-h-8 rounded-md px-3 py-1.5 text-[12.5px] max-lg:min-h-10 font-medium transition-colors',
+              'flex shrink-0 items-center gap-1.5 min-h-9 rounded-md px-3 py-1.5 text-[13.5px] max-lg:min-h-10 font-medium transition-colors',
               filtroEntidade === 'todas'
-                ? 'bg-accent text-on-accent'
-                : 'text-ink-3 hover:bg-surface',
+                ? 'bg-surface text-ink shadow-[0_0_0_1px_var(--c-line-strong)]'
+                : 'text-ink-2 hover:bg-surface hover:text-ink',
             )}
           >
             Todas
@@ -319,17 +323,18 @@ export function Tags() {
           {(Object.keys(ICONES_ENTIDADE) as EntidadeTag[]).map((entidade) => (
             <button
               key={entidade}
+              aria-pressed={filtroEntidade === entidade}
               onClick={() => setFiltroEntidade(entidade)}
               className={cn(
-                'flex items-center gap-1 min-h-8 rounded-md px-2 py-1.5 text-[12.5px] max-lg:min-h-10 font-medium transition-colors',
+                'flex shrink-0 items-center gap-1.5 min-h-9 rounded-md px-2.5 py-1.5 text-[13.5px] max-lg:min-h-10 font-medium transition-colors',
                 filtroEntidade === entidade
-                  ? 'bg-accent text-on-accent'
-                  : 'text-ink-3 hover:bg-surface',
+                  ? 'bg-surface text-ink shadow-[0_0_0_1px_var(--c-line-strong)]'
+                  : 'text-ink-2 hover:bg-surface hover:text-ink',
               )}
               title={ICONES_ENTIDADE[entidade].label}
             >
               {ICONES_ENTIDADE[entidade].icon}
-              <span className="hidden sm:inline">{ICONES_ENTIDADE[entidade].label.split(' ')[0]}</span>
+              <span>{ICONES_ENTIDADE[entidade].label.split(' ')[0]}</span>
             </button>
           ))}
         </div>
@@ -377,31 +382,21 @@ export function Tags() {
                   style={{ backgroundColor: tag.cor ?? '#3B82F6' }}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-ink">{tag.nome}</p>
-                  <p className="truncate text-[12.5px] text-ink-3">
-                    {tag.descricao ? `${tag.descricao} · ` : ''}
+                  <p className="truncate text-[14px] font-medium text-ink">{tag.nome}</p>
+                  <p className="truncate text-[13px] text-ink-3">
+                    {tag.descricao ? `${tag.descricao}, ` : ''}
                     {total === 0 ? 'sem uso' : total === 1 ? '1 registro' : `${total} registros`}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                {podeEditar && (
-                  <button
-                    onClick={() => abrirEdicao(tag)}
-                    className="flex size-7 items-center justify-center rounded text-ink-3 hover:bg-surface-2 hover:text-ink"
-                  >
-                    <Edit3 className="size-3.5" />
-                  </button>
-                )}
-                {podeExcluir && (
-                  <button
-                    onClick={() => setExcluindoTag(tag)}
-                    className="flex size-7 items-center justify-center rounded text-ink-3 hover:bg-crit-soft/50 hover:text-crit"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                )}
-              </div>
+              {/* Visível sempre: botão que só surge no hover some no toque do celular. */}
+              <MenuAcoes
+                rotulo={`Ações da tag ${tag.nome}`}
+                acoes={[
+                  { rotulo: 'Editar', icone: <Edit3 />, aoClicar: () => abrirEdicao(tag), visivel: podeEditar },
+                  { rotulo: 'Excluir', icone: <Trash2 />, aoClicar: () => setExcluindoTag(tag), visivel: podeExcluir, perigo: true },
+                ]}
+              />
             </div>
           ))}
         </div>

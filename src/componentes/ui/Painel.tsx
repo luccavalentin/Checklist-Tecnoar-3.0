@@ -37,8 +37,8 @@ export function CabecalhoPainel({
   return (
     <div className={cn('flex flex-wrap items-start justify-between gap-4 border-b border-line px-5 py-3.5', className)}>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="font-display text-[15px] font-semibold text-ink">{titulo}</h2>
-        {descricao && <p className="text-[13px] text-ink-3">{descricao}</p>}
+        <h2 className="text-[15px] font-semibold text-ink">{titulo}</h2>
+        {descricao && <p className="text-[13.5px] text-ink-3">{descricao}</p>}
       </div>
       {/* pode encolher e quebrar: em telas estreitas os botões descem de linha */}
       {acao && <div className="min-w-0">{acao}</div>}
@@ -61,7 +61,7 @@ export function CabecalhoPagina({
     <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-3', className)}>
       <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">
+          <h1 className="estreita font-display text-[26px] leading-[1.08] font-semibold text-ink sm:text-[30px]">
             {titulo}
           </h1>
           {meta}

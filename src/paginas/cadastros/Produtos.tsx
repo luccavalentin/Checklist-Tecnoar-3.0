@@ -11,7 +11,7 @@ import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
-import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
+import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade, Secao } from '@/componentes/ui/Secao'
 import { Paginacao, Tabela, type Coluna } from '@/componentes/ui/Tabela'
@@ -21,6 +21,7 @@ import { Selo } from '@/componentes/ui/Selo'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { ProdutoListado, SituacaoRegistro } from '@/tipos/db'
 import { validarCamposFiscais } from '@/fiscal/campos'
 import type { CamposFiscaisItem } from '@/tipos/fiscal'
@@ -429,30 +430,17 @@ export function Produtos() {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '118px',
+      largura: '64px',
       alinhamento: 'direita',
       celula: (p) => (
-        <div className="flex justify-end gap-0.5">
-          {podeEditar && (
-            <BotaoIcone rotulo={`Editar ${p.descricao}`} tamanho="sm" onClick={() => setEditando(p)}>
-              <Pencil />
-            </BotaoIcone>
-          )}
-          {podeInativar && (
-            <BotaoIcone
-              rotulo={`${p.situacao === 'ativo' ? 'Inativar' : 'Reativar'} ${p.descricao}`}
-              tamanho="sm"
-              onClick={() => setAlvo(p)}
-            >
-              {p.situacao === 'ativo' ? <Ban /> : <RotateCcw />}
-            </BotaoIcone>
-          )}
-          {podeInativar && (
-            <BotaoIcone rotulo={`Excluir ${p.descricao}`} tamanho="sm" onClick={() => exclusao.pedir(p.id)}>
-              <Trash2 />
-            </BotaoIcone>
-          )}
-        </div>
+        <MenuAcoes
+          rotulo={`Ações de ${p.descricao}`}
+          acoes={[
+            { rotulo: 'Editar', icone: <Pencil />, aoClicar: () => setEditando(p), visivel: podeEditar },
+            { rotulo: p.situacao === 'ativo' ? 'Inativar' : 'Reativar', icone: p.situacao === 'ativo' ? <Ban /> : <RotateCcw />, aoClicar: () => setAlvo(p), visivel: podeInativar },
+            { rotulo: 'Excluir', icone: <Trash2 />, aoClicar: () => exclusao.pedir(p.id), visivel: podeInativar, perigo: true },
+          ]}
+        />
       ),
     },
   ]

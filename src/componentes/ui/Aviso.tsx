@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 export type TomAviso = 'info' | 'ok' | 'atencao' | 'critico'
 
 const TONS: Record<TomAviso, { borda: string; fundo: string; icone: ReactNode; cor: string }> = {
-  info: { borda: 'border-cyan/35', fundo: 'bg-cyan-soft', icone: <Info />, cor: 'text-cyan' },
+  /* Informação é legenda, não faixa: sem caixa colorida disputando com o dado. */
+  info: { borda: 'border-transparent px-0! py-1!', fundo: 'bg-transparent', icone: <Info />, cor: 'text-ink-3' },
   ok: { borda: 'border-ok/35', fundo: 'bg-ok-soft', icone: <CheckCircle2 />, cor: 'text-ok' },
   atencao: { borda: 'border-warn/35', fundo: 'bg-warn-soft', icone: <AlertTriangle />, cor: 'text-warn' },
   critico: { borda: 'border-crit/35', fundo: 'bg-crit-soft', icone: <XCircle />, cor: 'text-crit' },

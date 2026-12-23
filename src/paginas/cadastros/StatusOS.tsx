@@ -15,6 +15,7 @@ import { Selo } from '@/componentes/ui/Selo'
 import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { CategoriaStatusOS, SituacaoRegistro, StatusOS as Status } from '@/tipos/db'
 
 /** Cores disponíveis para o status — presas aos tokens do design system. */
@@ -294,20 +295,17 @@ export function StatusOS() {
                   </div>
                 )}
 
-                <div className="flex shrink-0 gap-1">
-                  {podeEditar && <Botao tamanho="sm" variante="fantasma" onClick={() => setEditando(s)}>Editar</Botao>}
-                  {podeInativar && !s.is_system && (
-                    <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvo(s)}>
-                      {s.situacao === 'ativo' ? 'Inativar' : 'Reativar'}
-                    </Botao>
-                  )}
-                  {/* Status de sistema sustenta o fluxo da oficina: some o
-                      Excluir junto com o Inativar, pela mesma razão. */}
-                  {podeInativar && !s.is_system && (
-                    <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(s.id)}>
-                      Excluir
-                    </Botao>
-                  )}
+                {/* Status de sistema sustenta o fluxo da oficina: Inativar e
+                    Excluir não aparecem para ele, pela mesma razão. */}
+                <div className="flex shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <MenuAcoes
+                    rotulo={`Ações do status ${s.nome}`}
+                    acoes={[
+                      { rotulo: 'Editar', aoClicar: () => setEditando(s), visivel: podeEditar },
+                      { rotulo: s.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => setAlvo(s), visivel: podeInativar && !s.is_system },
+                      { rotulo: 'Excluir', aoClicar: () => exclusao.pedir(s.id), visivel: podeInativar && !s.is_system, perigo: true },
+                    ]}
+                  />
                 </div>
               </div>
             ))}

@@ -65,7 +65,9 @@
 /* ══ Profundidade ═════════════════════════════════════════════════════════
    Os planos andam em velocidades diferentes com o ponteiro (variáveis de
    `usePalcoVivo`; sem elas, ficam no lugar). Quanto mais longe, mais anda.
-   O conteúdo, que é alvo de clique, quase não se move — e no toque, nada. */
+   O conteúdo — logo, cartão, formulário — NÃO anda: alvo de clique que se
+   mexe sozinho atrapalha quem mira e impede o clique dos testes automáticos,
+   que esperam o botão ficar parado. */
 
 .acesso-fundo {
   transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -32px), 0);
@@ -73,14 +75,6 @@
 
 .acesso-circuito {
   transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px), 0) scale(1.04);
-}
-
-.acesso-conteudo {
-  transform: translate3d(
-    calc(var(--px, 0) * var(--pc, 0) * 4px),
-    calc(var(--py, 0) * var(--pc, 0) * 3px),
-    0
-  );
 }
 
 /* ── lavagens de luz ──────────────────────────────────────────────────────

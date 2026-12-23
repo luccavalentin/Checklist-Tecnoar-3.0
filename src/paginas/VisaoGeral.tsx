@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { moeda, numeroBR } from '@/lib/formatos'
-import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { Segmentado } from '@/componentes/ui/Campo'
@@ -63,7 +62,6 @@ async function contar(consulta: PromiseLike<{ count: number | null; error: unkno
 }
 
 export function VisaoGeral() {
-  const { usuario } = useAuth()
   const { pode, podeVer } = usePermissoes()
   const navegar = useNavigate()
   const [periodo, setPeriodo] = useState<Periodo>('30')
@@ -168,7 +166,6 @@ export function VisaoGeral() {
         titulo="Visão geral"
         meta={
           <p className="text-sm text-ink-3">
-            {usuario?.nome_completo && <>Olá, <span className="font-medium text-ink">{usuario.nome_completo.split(' ')[0]}</span>. </>}
             <span className="inline-block first-letter:uppercase">{hoje}</span>
           </p>
         }
@@ -198,7 +195,7 @@ export function VisaoGeral() {
       )}
 
       {veGestao && !gestao.isError && (
-        <GradeMetricas>
+        <GradeMetricas modo="faixa">
           <Metrica rotulo="Veículos no pátio" tom="neutro" valor={op?.veiculos_patio ?? '—'} glosa="agora" carregando={gestao.isLoading} onClick={() => navegar('/operacao/patio')} />
           <Metrica rotulo="Ordens em aberto" tom="neutro" valor={op?.os_abertas ?? '—'} glosa="todas as etapas" carregando={gestao.isLoading} onClick={() => navegar('/operacao/ordens-de-servico')} />
           <Metrica rotulo="Aguardando aprovação" tom="accent" alerta={(op?.aguardando_aprovacao ?? 0) > 0} valor={op?.aguardando_aprovacao ?? '—'} glosa="orçamentos com o cliente" carregando={gestao.isLoading} onClick={() => navegar('/operacao/patio')} />

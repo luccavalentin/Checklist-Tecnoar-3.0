@@ -12,6 +12,9 @@ import {
   Search,
   User,
   X,
+  Pencil,
+  Power,
+  Trash2,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { ROTULO_FILTRO_FISCAL, useFiltroFiscalPendente } from '@/fiscal/useFiltroPendente'
@@ -22,6 +25,8 @@ import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
+import { MenuAcoes, type AcaoMenu } from '@/componentes/ui/MenuAcoes'
+import { Selo } from '@/componentes/ui/Selo'
 import { Paginacao } from '@/componentes/ui/Tabela'
 import { Confirmacao, Modal } from '@/componentes/ui/Sobreposicoes'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
@@ -39,15 +44,9 @@ const SELECT_LISTA =
    ═══════════════════════════════════════════════════════════════ */
 function TipoBadge({ tipo }: { tipo: TipoPessoa }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium',
-        tipo === 'fisica'
-          ? 'bg-cyan/10 text-cyan border border-cyan/20'
-          : 'bg-purple/10 text-purple border border-purple/20'
-      )}
-    >
-      {tipo === 'fisica' ? 'PF' : 'PJ'}
+    /* Texto, não pastilha colorida: o tipo é dado de consulta, não alerta. */
+    <span className="text-[13.5px] text-ink-2" title={tipo === 'fisica' ? 'Pessoa física' : 'Pessoa jurídica'}>
+      {tipo === 'fisica' ? 'Física' : 'Jurídica'}
     </span>
   )
 }
@@ -57,25 +56,9 @@ function TipoBadge({ tipo }: { tipo: TipoPessoa }) {
    ═══════════════════════════════════════════════════════════════ */
 function StatusBadge({ status, origem }: { status: SituacaoRegistro; origem?: string }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <span
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold',
-          status === 'ativo'
-            ? 'bg-ok/10 text-ok border border-ok/20'
-            : 'bg-surface-2 text-ink-3 border border-line'
-        )}
-      >
-        <span
-          className={cn('h-1.5 w-1.5 rounded-full', status === 'ativo' ? 'bg-ok animate-pulse' : 'bg-ink-3')}
-        />
-        {status === 'ativo' ? 'Ativo' : 'Inativo'}
-      </span>
-      {origem === 'omie' && (
-        <span className="rounded bg-blue/10 px-1.5 py-0.5 text-[12px] font-medium text-blue border border-blue/20">
-          Omie
-        </span>
-      )}
+    <div className="flex items-center gap-2">
+      <Selo tom={status === 'ativo' ? 'ok' : 'neutro'}>{status === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>
+      {origem === 'omie' && <span className="text-[13px] text-ink-3">do Omie</span>}
     </div>
   )
 }
@@ -88,14 +71,8 @@ function TagBadge({ tag }: { tag: TagTipo }) {
      null e a pastilha ficava transparente sobre o fundo. */
   const cor = tag.cor ?? 'var(--c-ink-3)'
   return (
-    <span
-      className="inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium"
-      style={{
-        backgroundColor: `color-mix(in srgb, ${cor} 12%, transparent)`,
-        color: cor,
-        border: `1px solid color-mix(in srgb, ${cor} 25%, transparent)`,
-      }}
-    >
+    <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
+      <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: cor }} />
       {tag.nome}
     </span>
   )
@@ -426,6 +403,24 @@ function ModalExport({
   )
 }
 
+function acoesCliente(
+  cliente: ClienteListado,
+  onEdit?: () => void,
+  onSituacao?: () => void,
+  onExcluir?: () => void,
+): AcaoMenu[] {
+  return [
+    { rotulo: 'Abrir cadastro', icone: <Pencil />, aoClicar: () => onEdit?.(), visivel: Boolean(onEdit) },
+    {
+      rotulo: cliente.situacao === 'ativo' ? 'Inativar' : 'Reativar',
+      icone: <Power />,
+      aoClicar: () => onSituacao?.(),
+      visivel: Boolean(onSituacao),
+    },
+    { rotulo: 'Excluir', icone: <Trash2 />, aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+  ]
+}
+
 /* ═══════════════════════════════════════════════════════════════
    LINHA DA TABELA
    ═══════════════════════════════════════════════════════════════ */
@@ -450,36 +445,34 @@ function ClienteRow({
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       className={cn(
-        'border-b border-line/60 transition-all duration-150',
+        'border-b border-line transition-colors duration-150 last:border-b-0',
         onEdit && 'cursor-pointer',
-        hover && 'bg-accent/[0.04]'
+        hover && 'bg-surface-2'
       )}
     >
       <td className="px-2.5 py-3.5 2xl:px-4">
-        <span className="num text-[12.5px] font-medium text-ink-3">#{String(cliente.codigo).padStart(4, '0')}</span>
+        <span className="num font-mono text-[13px] text-ink-3">{String(cliente.codigo).padStart(4, '0')}</span>
       </td>
       <td className="px-2.5 py-3.5 2xl:px-4">
-        <p className="text-[13px] font-semibold text-ink max-w-[200px] truncate">{cliente.nome_razao}</p>
+        <p className="max-w-[240px] truncate text-[14px] font-medium text-ink">{cliente.nome_razao}</p>
         {cliente.nome_fantasia && cliente.nome_fantasia.trim() !== cliente.nome_razao.trim() && (
-          <p className="text-[12.5px] text-ink-3 max-w-[200px] truncate">{cliente.nome_fantasia}</p>
+          <p className="max-w-[240px] truncate text-[13px] text-ink-3">{cliente.nome_fantasia}</p>
         )}
       </td>
       <td className="px-2.5 py-3.5 2xl:px-4"><TipoBadge tipo={cliente.tipo_pessoa} /></td>
       <td className="px-2.5 py-3.5 2xl:px-4">
-        <span className="num text-[12.5px] text-ink-2">
+        <span className="num font-mono text-[13px] text-ink-2">
           {cliente.documento ? mascaraDocumento(cliente.documento) : '—'}
         </span>
       </td>
       <td className="px-2.5 py-3.5 2xl:px-4">
-        {cliente.celular && <p className="num text-[12.5px] text-ink">{cliente.celular}</p>}
-        {cliente.email && <p className="text-[12px] text-ink-3 max-w-[140px] truncate">{cliente.email}</p>}
-        {!cliente.celular && !cliente.email && <span className="text-[12.5px] text-ink-3">—</span>}
+        {cliente.celular && <p className="num text-[13.5px] text-ink">{cliente.celular}</p>}
+        {cliente.email && <p className="max-w-[160px] truncate text-[13px] text-ink-3">{cliente.email}</p>}
+        {!cliente.celular && !cliente.email && <span className="text-[13px] text-ink-3">—</span>}
       </td>
       <td className="px-2.5 py-3.5 2xl:px-4">
         {cliente.uf ? (
-          <span className="inline-flex items-center rounded bg-surface-2 px-2 py-0.5 text-[12.5px] font-bold text-ink border border-line">
-            {cliente.uf}
-          </span>
+          <span className="text-[13.5px] text-ink-2">{cliente.uf}</span>
         ) : (
           <span className="text-[12.5px] text-ink-3">—</span>
         )}
@@ -496,29 +489,13 @@ function ClienteRow({
         </div>
       </td>
       <td className="px-2.5 py-3.5 2xl:px-4"><StatusBadge status={cliente.situacao} origem={cliente.origem} /></td>
-      <td className="px-2.5 py-3.5 2xl:px-4 text-right">
-        <div className="flex justify-end gap-1">
-          {onSituacao && (
-            <Botao
-              tamanho="sm"
-              variante="fantasma"
-              onClick={(e) => { e.stopPropagation(); onSituacao() }}
-            >
-              {cliente.situacao === 'ativo' ? 'Inativar' : 'Ativar'}
-            </Botao>
-          )}
-          {onExcluir && (
-            <Botao
-              tamanho="sm"
-              variante="fantasma"
-              /* A linha inteira abre o cliente; sem isto o clique em excluir
-                 abriria o cadastro por baixo da confirmação. */
-              onClick={(e) => { e.stopPropagation(); onExcluir() }}
-            >
-              Excluir
-            </Botao>
-          )}
-        </div>
+      <td className="px-2.5 py-3.5 text-right 2xl:px-4">
+        {/* O menu para o clique: a linha inteira abre o cliente e não pode
+            abrir o cadastro por baixo da confirmação. */}
+        <MenuAcoes
+          rotulo={`Ações de ${cliente.nome_razao}`}
+          acoes={acoesCliente(cliente, onEdit, onSituacao, onExcluir)}
+        />
       </td>
     </tr>
   )
@@ -558,13 +535,11 @@ function ClienteCartao({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
-        <span className="num text-[12.5px] text-ink-3">#{String(cliente.codigo).padStart(4, '0')}</span>
+        <span className="num text-[13px] text-ink-3">{String(cliente.codigo).padStart(4, '0')}</span>
         <TipoBadge tipo={cliente.tipo_pessoa} />
         {cliente.documento && <span className="num text-[12.5px]">{mascaraDocumento(cliente.documento)}</span>}
         {cliente.uf && (
-          <span className="inline-flex items-center rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[12px] font-bold text-ink">
-            {cliente.uf}
-          </span>
+          <span className="text-[13px] text-ink-2">{cliente.uf}</span>
         )}
       </div>
 
@@ -586,16 +561,10 @@ function ClienteCartao({
             )}
           </div>
           <div className="ml-auto flex gap-1">
-            {onSituacao && (
-              <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); onSituacao() }}>
-                {cliente.situacao === 'ativo' ? 'Inativar' : 'Ativar'}
-              </Botao>
-            )}
-            {onExcluir && (
-              <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); onExcluir() }}>
-                Excluir
-              </Botao>
-            )}
+            <MenuAcoes
+              rotulo={`Ações de ${cliente.nome_razao}`}
+              acoes={acoesCliente(cliente, onEdit, onSituacao, onExcluir)}
+            />
           </div>
         </div>
       )}

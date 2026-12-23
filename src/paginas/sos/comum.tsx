@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react'
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { MessageCircle, Phone, RefreshCw, Siren } from 'lucide-react'
+import { Placa as PlacaDesenhada } from '@/componentes/ui/Placa'
 import { cn, iniciais, mensagemErro } from '@/lib/utils'
 import { Botao } from '@/componentes/ui/Botao'
 import { Alternador } from '@/componentes/ui/Campo'
@@ -450,14 +451,9 @@ export function ContatoRapido({ telefone, mensagem, compacto }: { telefone: stri
   )
 }
 
+/** A placa desenhada é a mesma do Checklist inteiro. */
 export function Placa({ placa, className }: { placa: string | null | undefined; className?: string }) {
-  if (!placa) return null
-  const p = placa.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  return (
-    <span className={cn('num inline-flex shrink-0 items-center rounded-[4px] border border-ink/70 bg-surface px-1.5 text-[12.5px] leading-[18px] font-semibold tracking-wider whitespace-nowrap text-ink', className)}>
-      {p.length === 7 ? `${p.slice(0, 3)}-${p.slice(3)}` : p}
-    </span>
-  )
+  return <PlacaDesenhada placa={placa} tamanho="sm" className={className} />
 }
 
 /** Mensagens da central no chat — o tom de quem está coordenando, não dirigindo. */

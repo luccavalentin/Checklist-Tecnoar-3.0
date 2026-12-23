@@ -87,8 +87,8 @@ const BASE_CONTROLE =
   'focus:outline-none focus-visible:outline-none'
 
 const ESTADO_CONTROLE =
-  'border-line-strong focus:border-cyan focus:ring-1 focus:ring-cyan ' +
-  'aria-[invalid=true]:border-crit aria-[invalid=true]:focus:ring-crit'
+  'border-line-strong hover:border-ink-3 focus:border-cyan focus:ring-3 focus:ring-cyan/20 ' +
+  'aria-[invalid=true]:border-crit aria-[invalid=true]:focus:ring-crit/20'
 
 export interface EntradaProps extends InputHTMLAttributes<HTMLInputElement> {
   iconeInicio?: ReactNode

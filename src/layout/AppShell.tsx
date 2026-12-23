@@ -13,7 +13,7 @@ import { MenuConta } from './MenuConta'
 import { PainelNotificacoes, useNaoLidas } from './PainelNotificacoes'
 import { IndicadorOffline } from './StatusApp'
 import { EnviosPendentes } from './EnviosPendentes'
-import { AlertaSOS } from './AlertaSOS'
+import { AlertaSOS, IndicadorSOS } from './AlertaSOS'
 import { ConviteNotificacoes, useNotificacoesDoAparelho } from '@/notificacoes/NotificacoesDoAparelho'
 import '@/busca/fonteNavegacao'
 
@@ -126,12 +126,12 @@ export function AppShell() {
             onClick={() => setBuscaAberta(true)}
             className={cn(
               'flex h-[38px] min-w-0 flex-1 items-center gap-2.5 rounded-md border border-line-strong bg-inset px-3 text-left max-lg:h-11',
-              'transition-colors hover:border-ink-3 sm:max-w-md',
+              'transition-colors hover:border-ink-3 sm:max-w-xl',
             )}
           >
             <Search aria-hidden className="size-[15px] shrink-0 text-ink-3" />
             <span className="hidden truncate text-sm text-ink-3 sm:block">
-              Buscar cliente, placa, OS, produto, protocolo…
+              Buscar placa, OS, cliente ou produto
             </span>
             <span className="truncate text-sm text-ink-3 sm:hidden">Buscar…</span>
             <kbd className="num ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[12.5px] text-ink-3 sm:block">
@@ -141,6 +141,7 @@ export function AppShell() {
 
           <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
             <IndicadorOffline />
+            {usuario && <IndicadorSOS />}
 
             <div className="relative">
               <BotaoIcone rotulo="Notificações" onClick={() => setNotificacoesAbertas(true)}>

@@ -27,6 +27,7 @@ import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { Confirmacao, Modal, PainelLateral } from '@/componentes/ui/Sobreposicoes'
 import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { Fornecedor, SituacaoRegistro, TipoPessoa } from '@/tipos/db'
 
 /* ═══════════════════════════════════════════════════════════════
@@ -493,28 +494,13 @@ function FornecedorRow({
         <StatusBadge status={fornecedor.situacao} origem={fornecedor.origem} />
       </td>
       <td className="px-4 py-3.5 text-right">
-        <div className="flex justify-end gap-1">
-          {onSituacao && (
-            <Botao
-              tamanho="sm"
-              variante="fantasma"
-              onClick={(e) => { e.stopPropagation(); onSituacao() }}
-            >
-              {fornecedor.situacao === 'ativo' ? 'Inativar' : 'Ativar'}
-            </Botao>
-          )}
-          {onExcluir && (
-            <Botao
-              tamanho="sm"
-              variante="fantasma"
-              /* A linha inteira abre o fornecedor: o clique em excluir para
-                 aqui, senão o cadastro abriria por baixo da confirmação. */
-              onClick={(e) => { e.stopPropagation(); onExcluir() }}
-            >
-              Excluir
-            </Botao>
-          )}
-        </div>
+        <MenuAcoes
+          rotulo={`Ações de ${fornecedor.descricao}`}
+          acoes={[
+            { rotulo: fornecedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
+            { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+          ]}
+        />
       </td>
     </tr>
   )
@@ -575,17 +561,14 @@ function FornecedorCartao({
       )}
 
       {(onSituacao || onExcluir) && (
-        <div className="flex justify-end gap-1">
-          {onSituacao && (
-            <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); onSituacao() }}>
-              {fornecedor.situacao === 'ativo' ? 'Inativar' : 'Ativar'}
-            </Botao>
-          )}
-          {onExcluir && (
-            <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); onExcluir() }}>
-              Excluir
-            </Botao>
-          )}
+        <div className="flex justify-end">
+          <MenuAcoes
+            rotulo={`Ações de ${fornecedor.descricao}`}
+            acoes={[
+              { rotulo: fornecedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
+              { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+            ]}
+          />
         </div>
       )}
     </article>
@@ -1175,8 +1158,10 @@ export function Fornecedores() {
           )}
 
           {lista.estado === 'vazio' && (
-            <div className="py-16">
+            <div className="px-4 py-3">
               <EstadoVazio
+                compacto
+                className="rounded-none border-0 bg-transparent px-0"
                 icone={<Building2 />}
                 titulo={ctrl.busca || temFiltros ? 'Nenhum resultado' : 'Nenhum fornecedor cadastrado'}
                 descricao={

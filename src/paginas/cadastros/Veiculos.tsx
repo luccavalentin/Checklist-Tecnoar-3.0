@@ -20,6 +20,8 @@ import { Selo } from '@/componentes/ui/Selo'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
+import { Placa } from '@/componentes/ui/Placa'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { FormularioCliente } from './FormularioCliente'
 import type { SituacaoRegistro, TipoVeiculo, VeiculoListado } from '@/tipos/db'
 
@@ -280,13 +282,23 @@ export function Veiculos() {
 
   const colunas: Array<Coluna<VeiculoListado>> = [
     { chave: 'codigo', cabecalho: 'ID', largura: '80px', classeResponsiva: 'hidden sm:table-cell', celula: (v) => <span className="num text-ink-3">{String(v.codigo).padStart(5, '0')}</span> },
-    { chave: 'placa', cabecalho: 'Placa', largura: '120px', celula: (v) => <span className="num text-[15px] font-semibold tracking-wide text-ink">{v.placa}</span> },
+    { chave: 'placa', cabecalho: 'Placa', largura: '120px', celula: (v) => <Placa placa={v.placa} /> },
     { chave: 'descricao', cabecalho: 'Descrição', celula: (v) => <div className="flex min-w-0 flex-col"><span className="truncate text-ink">{v.descricao}</span><span className="truncate text-[12px] text-ink-3">{[v.tipo ? ROTULO_TIPO_VEICULO[v.tipo] : null, v.marca, v.modelo, v.ano].filter(Boolean).join(' · ') || '—'}</span></div> },
     { chave: 'cliente', cabecalho: 'Cliente', largura: '220px', classeResponsiva: 'hidden lg:table-cell', celula: (v) => v.cliente ? <span className="truncate">{v.cliente.nome_razao}</span> : <span className="text-ink-3">Sem proprietário</span> },
     { chave: 'municipio', cabecalho: 'Município', largura: '150px', classeResponsiva: 'hidden 2xl:table-cell', celula: (v) => v.municipio ?? <span className="text-ink-3">—</span> },
     { chave: 'uf', cabecalho: 'UF', largura: '60px', classeResponsiva: 'hidden 2xl:table-cell', celula: (v) => <span className="num">{v.uf ?? '—'}</span> },
     { chave: 'situacao', cabecalho: 'Situação', largura: '130px', celula: (v) => <div className="flex flex-wrap items-center gap-1.5"><Selo tom={v.situacao === 'ativo' ? 'ok' : 'neutro'}>{v.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>{v.alerta_operador && <Selo tom="atencao">Alerta</Selo>}</div> },
-    { chave: 'acoes', cabecalho: '', largura: '350px', alinhamento: 'direita', celula: (v) => <div className="flex justify-end gap-1"><Botao tamanho="sm" variante="fantasma" iconeInicio={<History />} onClick={() => setVerHistorico(v)}>Histórico</Botao>{podeEditar && <Botao tamanho="sm" variante="fantasma" onClick={() => setEditando(v)}>Editar</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvo(v)}>{v.situacao === 'ativo' ? 'Inativar' : 'Reativar'}</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(v.id)}>Excluir</Botao>}</div> },
+    { chave: 'acoes', cabecalho: '', largura: '64px', alinhamento: 'direita', celula: (v) => (
+      <MenuAcoes
+        rotulo={`Ações do veículo ${v.placa}`}
+        acoes={[
+          { rotulo: 'Histórico', icone: <History />, aoClicar: () => setVerHistorico(v) },
+          { rotulo: 'Editar', aoClicar: () => setEditando(v), visivel: podeEditar },
+          { rotulo: v.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => setAlvo(v), visivel: podeInativar },
+          { rotulo: 'Excluir', aoClicar: () => exclusao.pedir(v.id), visivel: podeInativar, perigo: true },
+        ]}
+      />
+    ) },
   ]
 
   return (

@@ -52,29 +52,38 @@ function Moldura({
   compacto?: boolean
   className?: string
 }) {
+  /*
+   * O vazio é uma linha da própria lista, alinhada à esquerda, com o caminho
+   * ao lado. Sem caixa tracejada nem ícone grande no meio da tela: quem abriu
+   * a lista quer saber o que fazer, não ver um desenho de caixa vazia.
+   * O ícone só aparece no erro, pequeno, junto do título.
+   */
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-8 text-center',
-        compacto ? 'min-h-40' : 'min-h-64',
-        tom === 'critico' ? 'border-crit/40 bg-crit-soft/40' : 'border-line-strong',
+        'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-surface text-left',
+        compacto ? 'px-4 py-3.5' : 'px-5 py-5',
+        tom === 'critico' && 'border-crit/35',
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          'flex items-center justify-center [&_svg]:size-6 [&_svg]:stroke-[1.5]',
-          tom === 'critico' ? 'text-crit' : 'text-ink-3',
-        )}
-      >
-        {icone}
-      </span>
-      <div className="flex flex-col gap-1.5">
-        <p className="font-display text-[15px] font-semibold text-ink">{titulo}</p>
-        {descricao && <p className="max-w-sm text-sm leading-relaxed text-ink-3">{descricao}</p>}
+      <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+        <p
+          className={cn(
+            'flex items-center gap-2 text-[15px] font-semibold',
+            tom === 'critico' ? 'text-crit-ink' : 'text-ink',
+          )}
+        >
+          {tom === 'critico' && (
+            <span aria-hidden className="flex shrink-0 [&_svg]:size-4">
+              {icone}
+            </span>
+          )}
+          {titulo}
+        </p>
+        {descricao && <p className="max-w-prose text-sm leading-relaxed text-ink-2">{descricao}</p>}
       </div>
-      {acao}
+      {acao && <div className="flex shrink-0 flex-wrap gap-2">{acao}</div>}
     </div>
   )
 }
@@ -171,13 +180,16 @@ export function EstadoSemPermissao({
 
 export function EstadoCarregando({ rotulo = 'Carregando…', className }: { rotulo?: string; className?: string }) {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={cn('flex min-h-64 flex-col items-center justify-center gap-3 text-ink-3', className)}
-    >
-      <Loader2 aria-hidden className="size-6 animate-spin text-cyan" />
-      <span className="text-[13px]">{rotulo}</span>
+    <div role="status" aria-live="polite" className={cn('flex flex-col gap-4 px-1 py-4', className)}>
+      {/* Esqueleto no formato de linhas: a tela já mostra onde o dado vai cair. */}
+      {[0, 1, 2].map((i) => (
+        <span key={i} aria-hidden className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-4">
+          <Esqueleto className="h-2.5" />
+          <Esqueleto className="h-2.5" largura={LARGURAS_ESQUELETO[i + 1]} />
+          <Esqueleto className="h-2.5" largura={LARGURAS_ESQUELETO[i + 3]} />
+        </span>
+      ))}
+      <span className="sr-only">{rotulo}</span>
     </div>
   )
 }

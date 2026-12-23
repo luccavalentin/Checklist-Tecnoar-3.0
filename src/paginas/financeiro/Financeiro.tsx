@@ -173,7 +173,7 @@ function VisaoGeralFinanceira() {
         </Aviso>
       )}
 
-      <GradeMetricas>
+      <GradeMetricas modo="faixa">
         <CartaoValor
           rotulo="A receber"
           valor={totalAberto}
@@ -558,7 +558,7 @@ function Recebido() {
     <div className="flex flex-col gap-5">
       <FiltroPeriodo de={de} ate={ate} aoMudarDe={setDe} aoMudarAte={setAte} />
 
-      <GradeMetricas colunas={3}>
+      <GradeMetricas colunas={3} modo="faixa">
         <CartaoValor rotulo="Total recebido" valor={totalParcelas + totalOS} detalhe="no período" carregando={carregando} />
         <CartaoValor rotulo="Em parcelas" valor={totalParcelas} detalhe={`${(parcelas.data ?? []).length} baixa(s)`} carregando={carregando} />
         <CartaoValor rotulo="À vista na OS" valor={totalOS} detalhe={`${(naOS.data ?? []).length} OS`} carregando={carregando} />
@@ -673,7 +673,7 @@ function Faturamento() {
     <div className="flex flex-col gap-5">
       <FiltroPeriodo de={de} ate={ate} aoMudarDe={setDe} aoMudarAte={setAte} />
 
-      <GradeMetricas colunas={3}>
+      <GradeMetricas colunas={3} modo="faixa">
         <CartaoValor rotulo="Faturado" valor={total} detalhe="no período" carregando={consulta.isLoading} />
         <CartaoValor rotulo="Ticket médio" valor={ticket} detalhe={`${qtd} fatura(s)`} carregando={consulta.isLoading} />
         <CartaoValor rotulo="Faturas" valor={qtd} detalhe="emitidas" carregando={consulta.isLoading} formato="numero" />

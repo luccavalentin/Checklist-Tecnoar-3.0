@@ -21,6 +21,7 @@ import { Selo } from '@/componentes/ui/Selo'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { ServicoListado, SituacaoRegistro } from '@/tipos/db'
 import { validarCamposFiscais } from '@/fiscal/campos'
 import type { CamposFiscaisServico } from '@/tipos/fiscal'
@@ -204,7 +205,16 @@ export function Servicos() {
     { chave: 'tempo', cabecalho: 'Tempo', largura: '100px', alinhamento: 'direita', classeResponsiva: 'hidden xl:table-cell', celula: (s) => s.tempo_estimado_min ? <span className="num text-[12.5px] text-ink-2">{s.tempo_estimado_min} min</span> : <span className="text-ink-3">—</span> },
     { chave: 'valor', cabecalho: 'Valor padrão', largura: '115px', alinhamento: 'direita', celula: (s) => <span className="num whitespace-nowrap text-[13px] text-ink">{moeda(s.valor_padrao)}</span> },
     { chave: 'situacao', cabecalho: 'Situação', largura: '190px', celula: (s) => <div className="flex flex-wrap items-center gap-1.5"><Selo tom={s.situacao === 'ativo' ? 'ok' : 'neutro'}>{s.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>{s.origem === 'omie' && <Selo tom="info">Omie</Selo>}</div> },
-    { chave: 'acoes', cabecalho: '', largura: '246px', alinhamento: 'direita', celula: (s) => <div className="flex justify-end gap-1.5">{podeEditar && <Botao tamanho="sm" variante="fantasma" onClick={() => setEditando(s)}>Editar</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvo(s)}>{s.situacao === 'ativo' ? 'Inativar' : 'Reativar'}</Botao>}{podeInativar && <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(s.id)}>Excluir</Botao>}</div> },
+    { chave: 'acoes', cabecalho: '', largura: '64px', alinhamento: 'direita', celula: (s) => (
+      <MenuAcoes
+        rotulo={`Ações de ${s.descricao}`}
+        acoes={[
+          { rotulo: 'Editar', aoClicar: () => setEditando(s), visivel: podeEditar },
+          { rotulo: s.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => setAlvo(s), visivel: podeInativar },
+          { rotulo: 'Excluir', aoClicar: () => exclusao.pedir(s.id), visivel: podeInativar, perigo: true },
+        ]}
+      />
+    ) },
   ]
 
   return (

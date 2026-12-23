@@ -26,6 +26,7 @@ import {
   usePatio,
 } from './patio/usePatio'
 import type { LinhaPatioVeiculo } from '@/tipos/db'
+import { Placa } from '@/componentes/ui/Placa'
 
 export function PainelPatio() {
   const { pode } = usePermissoes()
@@ -171,7 +172,7 @@ export function PainelPatio() {
       {indicadores.isError ? (
         <EstadoErro descricao={mensagemErro(indicadores.error)} aoTentarNovamente={() => void indicadores.refetch()} compacto />
       ) : (
-        <GradeMetricas colunas={5}>
+        <GradeMetricas colunas={5} modo="faixa">
           {KPIS.map((k) => (
             <Metrica
               key={k.rotulo}
@@ -380,7 +381,7 @@ export function CartaoPatio({
         className="flex w-full flex-col gap-2 p-3 pl-3.5 text-left"
       >
       <div className="flex items-center justify-between gap-2">
-        <span className="num text-[15px] font-semibold tracking-wide text-ink">{v.placa}</span>
+        <Placa placa={v.placa} />
         <span
           className={cn(
             'num text-[12.5px]',

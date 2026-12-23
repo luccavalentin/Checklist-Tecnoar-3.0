@@ -26,6 +26,7 @@ import { Abas } from '@/componentes/ui/Abas'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { ExcecoesUsuario } from '@/paginas/sistema/ExcecoesUsuario'
 import type { Especialidade, Funcao, PerfilAcesso, SituacaoUsuario, UsuarioListado } from '@/tipos/db'
 
@@ -422,21 +423,16 @@ export function Usuarios() {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '170px',
+      largura: '96px',
       alinhamento: 'direita',
       celula: (u) => (
-        <div className="flex justify-end gap-1.5">
-          {podeEditar && (
-            <Botao tamanho="sm" variante="fantasma" onClick={() => setEmEdicao(u)}>
-              Editar
-            </Botao>
-          )}
-          {podeInativar && u.id !== eu?.id && (
-            <Botao tamanho="sm" variante="fantasma" onClick={() => setAlvoSituacao(u)}>
-              {u.situacao === 'ativo' ? 'Inativar' : 'Ativar'}
-            </Botao>
-          )}
-        </div>
+        <MenuAcoes
+          rotulo={`Ações de ${u.email ?? 'usuário'}`}
+          acoes={[
+            { rotulo: 'Editar', aoClicar: () => setEmEdicao(u), visivel: podeEditar },
+            { rotulo: u.situacao === 'ativo' ? 'Inativar' : 'Ativar', aoClicar: () => setAlvoSituacao(u), visivel: podeInativar && u.id !== eu?.id, perigo: u.situacao === 'ativo' },
+          ]}
+        />
       ),
     },
   ]

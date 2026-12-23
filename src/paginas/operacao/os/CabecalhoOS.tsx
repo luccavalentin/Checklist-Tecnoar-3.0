@@ -16,6 +16,9 @@ import { cn } from '@/lib/utils'
 import { numeroBR } from '@/lib/formatos'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { Selo } from '@/componentes/ui/Selo'
+import { Placa } from '@/componentes/ui/Placa'
+import { TrilhoOS } from '@/componentes/ui/TrilhoOS'
+import { useStatusOS } from './useOS'
 import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
 import type { OSListada } from '@/tipos/db'
 
@@ -65,6 +68,7 @@ export function CabecalhoOS({
 }) {
   const encerrada = Boolean(ordem.encerrada_em)
   const barra = useRef<HTMLDivElement>(null)
+  const etapas = useStatusOS().data ?? []
 
   /*
    * Publica a altura da barra de ações numa variável do documento.
@@ -101,13 +105,17 @@ export function CabecalhoOS({
 
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="num text-[19px] leading-none font-bold text-ink sm:text-[22px]">
-                OS {String(ordem.numero).padStart(5, '0')}
+              <h1 className="estreita font-display text-[24px] leading-none font-semibold text-ink sm:text-[28px]">
+                OS <span className="num">{String(ordem.numero).padStart(5, '0')}</span>
               </h1>
               {ordem.status && (
-                <Selo tom={TOM_COR_STATUS[ordem.status.cor] ?? 'neutro'}>
-                  {ordem.status.nome}
-                </Selo>
+                <TrilhoOS
+                  atual={etapas.findIndex((s) => s.id === ordem.status!.id) + 1}
+                  total={etapas.length}
+                  tom={TOM_COR_STATUS[ordem.status.cor] ?? 'neutro'}
+                  rotulo={ordem.status.nome}
+                  className="flex-row! items-center gap-2!"
+                />
               )}
               <Selo tom={ordem.tipo === 'garantia' ? 'atencao' : ordem.tipo === 'orcamento' ? 'info' : 'neutro'}>
                 {ROTULO_TIPO[ordem.tipo]}
@@ -115,9 +123,9 @@ export function CabecalhoOS({
               {encerrada && <Selo tom="ok">Encerrada</Selo>}
             </div>
 
-            <dl className="grid max-w-[940px] grid-cols-2 gap-1.5 text-[12px] sm:grid-cols-[96px_minmax(9rem,1.2fr)_minmax(10rem,1.4fr)_84px]">
-              <Dado rotulo="Placa">
-                <span className="num font-semibold text-ink">{ordem.veiculo?.placa ?? '—'}</span>
+            <dl className="flex max-w-[940px] flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px]">
+              <Dado rotulo="Placa" oculto>
+                {ordem.veiculo?.placa ? <Placa placa={ordem.veiculo.placa} /> : <span className="text-ink-3">Sem placa</span>}
               </Dado>
               <Dado rotulo="Veículo">
                 <span className="truncate text-ink-2">{ordem.veiculo?.descricao ?? '—'}</span>
@@ -167,11 +175,13 @@ export function CabecalhoOS({
   )
 }
 
-function Dado({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+/* Dado em linha, rótulo e valor lado a lado: a identidade da OS se lê como
+   uma frase, sem uma fileira de caixinhas. */
+function Dado({ rotulo, oculto, children }: { rotulo: string; oculto?: boolean; children: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-md border border-line bg-surface px-2.5 py-1.5">
-      <dt className="lbl text-[12px]">{rotulo}</dt>
-      <dd className="mt-0.5 min-w-0 truncate">{children}</dd>
+    <div className="flex min-w-0 items-baseline gap-1.5">
+      <dt className={cn('shrink-0 text-[13px] text-ink-3', oculto && 'sr-only')}>{rotulo}</dt>
+      <dd className="min-w-0 truncate">{children}</dd>
     </div>
   )
 }

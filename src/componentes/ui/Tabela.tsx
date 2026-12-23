@@ -62,28 +62,43 @@ export function Tabela<T>({
      cabeçalho da tabela não explica nada a quem abriu. */
   const estado = estadoPedido === 'ok' && linhas.length === 0 ? 'vazio' : estadoPedido
   const selecionavel = Boolean(selecionadas && aoSelecionar)
-  const alturaLinha = densidade === 'compacta' ? 'h-11' : 'h-[52px]'
+  const alturaLinha = densidade === 'compacta' ? 'h-11' : 'h-14'
+
+  const mensagemEstado =
+    estado === 'carregando' ? (
+      <EstadoCarregando className="py-2" />
+    ) : estado === 'vazio' ? (
+      <EstadoVazio
+        titulo={mensagemVazio?.titulo}
+        descricao={mensagemVazio?.descricao}
+        acao={mensagemVazio?.acao}
+        compacto
+        className="rounded-none border-0 bg-transparent px-0 py-1"
+      />
+    ) : estado === 'erro' ? (
+      <EstadoErro
+        descricao={mensagemErro?.descricao}
+        aoTentarNovamente={mensagemErro?.aoTentarNovamente}
+        compacto
+        className="rounded-none border-0 bg-transparent px-0 py-1"
+      />
+    ) : (
+      <EstadoSemPermissao compacto className="rounded-none border-0 bg-transparent px-0 py-1" />
+    )
 
   if (estado !== 'ok') {
+    /* O cabeçalho continua à vista: quem abriu a lista sabe de que lista se trata. */
+    const visiveis = colunas.filter((c) => c.cabecalho)
     return (
-      <div className={cn('rounded-lg border border-line bg-surface p-6', className)}>
-        {estado === 'carregando' && <EstadoCarregando />}
-        {estado === 'vazio' && (
-          <EstadoVazio
-            titulo={mensagemVazio?.titulo}
-            descricao={mensagemVazio?.descricao}
-            acao={mensagemVazio?.acao}
-            className="border-0"
-          />
-        )}
-        {estado === 'erro' && (
-          <EstadoErro
-            descricao={mensagemErro?.descricao}
-            aoTentarNovamente={mensagemErro?.aoTentarNovamente}
-            className="border-0"
-          />
-        )}
-        {estado === 'sem-permissao' && <EstadoSemPermissao className="border-0" />}
+      <div className={cn('overflow-hidden rounded-lg border border-line bg-surface', className)}>
+        <div className="hidden h-10 items-center gap-4 border-b border-line bg-surface-2 px-4 lg:flex">
+          {visiveis.map((c) => (
+            <span key={c.chave} className={cn('lbl min-w-0 flex-1 truncate text-ink-3', c.classeResponsiva)}>
+              {c.cabecalho}
+            </span>
+          ))}
+        </div>
+        <div className="px-4 py-3">{mensagemEstado}</div>
       </div>
     )
   }
@@ -171,7 +186,7 @@ export function Tabela<T>({
         <thead>
           <tr>
             {selecionavel && (
-              <th scope="col" className="sticky top-0 z-10 w-11 border-b border-line bg-surface px-3">
+              <th scope="col" className="sticky top-0 z-10 w-11 border-b border-line bg-surface-2 px-3">
                 <input
                   type="checkbox"
                   aria-label="Selecionar todos os registros desta página"
@@ -187,9 +202,9 @@ export function Tabela<T>({
                 scope="col"
                 style={c.largura ? { width: c.largura } : undefined}
                 className={cn(
-                  'lbl sticky top-0 z-10 h-10 border-b border-line bg-surface px-4 text-ink-3 whitespace-nowrap',
+                  'lbl sticky top-0 z-10 h-10 border-b border-line bg-surface-2 px-4 text-ink-3 whitespace-nowrap',
                   c.chave === 'acoes' ? 'overflow-visible px-2' : 'overflow-hidden text-ellipsis',
-                  c.chave === 'acoes' && 'right-0 bg-surface shadow-[-1px_0_0_var(--c-line)]',
+                  c.chave === 'acoes' && 'right-0 bg-surface-2 shadow-[-1px_0_0_var(--c-line)]',
                   ALINHAMENTO[c.alinhamento ?? 'esquerda'],
                   c.classeResponsiva,
                 )}
@@ -217,9 +232,9 @@ export function Tabela<T>({
                     : undefined
                 }
                 className={cn(
-                  'border-b border-line transition-colors last:border-b-0',
+                  'group border-b border-line transition-colors last:border-b-0',
                   (aoClicarLinha || aoDuploClique) && 'cursor-pointer',
-                  marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2/60',
+                  marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2',
                 )}
               >
                 {selecionavel && (
@@ -242,7 +257,7 @@ export function Tabela<T>({
                         : 'overflow-hidden px-4 text-ellipsis',
                       'text-sm text-ink-2',
                       alturaLinha,
-                      c.chave === 'acoes' && 'sticky right-0 z-[1] bg-surface shadow-[-1px_0_0_var(--c-line)]',
+                      c.chave === 'acoes' && 'sticky right-0 z-[1] bg-surface shadow-[-1px_0_0_var(--c-line)] transition-colors group-hover:bg-surface-2',
                       ALINHAMENTO[c.alinhamento ?? 'esquerda'],
                       c.classeResponsiva,
                     )}

@@ -54,6 +54,30 @@ Tokens do Checklist em `src/styles/theme.css` (Tailwind v4, sem
 - WhatsApp sempre com o símbolo oficial (`marca/IconeWhatsApp.tsx`; `oficial` = verde).
 - Celular: `BarraAtalhos` fixa embaixo; alvo de toque de 40 px para cima.
 
+### Checklist: linguagem da oficina (23/12/2026)
+
+Aprovada pelo Lucca a partir do protótipo "Checklist Tecnoar, nova linguagem
+visual". Regra-mãe: nada com cara de sistema gerado (skills `frontend-design`,
+`unslop`, `emil-design-eng`).
+
+- Chão de concreto (`--c-canvas` #eceff3) e fichas brancas separadas por risco.
+- Títulos de página em Archivo estreita (`estreita`, 84%); a regra fora das
+  camadas em `theme.css` vale para todo `main h1.font-display`.
+- `Placa` (`ui/Placa.tsx`) desenha a placa Mercosul; é a mesma do SOS.
+- `TrilhoOS` (`ui/TrilhoOS.tsx`): um segmento por status cadastrado, na ordem
+  do cadastro; cor vem do tom do status. Lista de OS e cabeçalho da OS.
+- `GradeMetricas` é `linha` por padrão (número e rótulo lado a lado); `faixa`
+  só onde o número decide o dia: Visão geral, Financeiro, Pátio, Relatórios do SOS.
+- Ações de linha no `MenuAcoes` (⋯); perigosas no fim, em vermelho; com uma
+  ação só, fica botão direto.
+- Vazio, erro e carregando são uma linha dentro da lista, alinhada à
+  esquerda; a `Tabela` mantém o cabeçalho à vista.
+- Aviso `info` é legenda sem caixa; toast é ficha marinho sem faixa lateral.
+- SOS aguardando fica no cabeçalho (`IndicadorSOS`), não flutua sobre a tela.
+- Menu: ordem pelo uso do dia (`ORDEM_GRUPOS` em `BarraLateral.tsx`), sem o
+  "01" na frente dos passos; contagem em texto, não pastilha laranja.
+- Botão encolhe 3% ao pressionar; menus abrem da origem em 140 ms.
+
 ### Telas de acesso (23/12/2026)
 
 - Palco por tema: claro em `--c-canvas` com logo positivo; escuro em
@@ -63,7 +87,8 @@ Tokens do Checklist em `src/styles/theme.css` (Tailwind v4, sem
 - Camadas: lavagens, piso em perspectiva, malha sob o ponteiro, planta do
   freio a ar (deitada em tela larga, em pé em retrato), grão. Todas
   `aria-hidden`, sem toque.
-- O conteúdo só se move com mouse (`--pc`); no toque, fica parado.
+- O conteúdo (logo, cartão, formulário) nunca se move: só as camadas do fundo.
+  Alvo de clique que anda sozinho atrapalha a mira e trava os percursos de teste.
 
 ## Tipografia
 

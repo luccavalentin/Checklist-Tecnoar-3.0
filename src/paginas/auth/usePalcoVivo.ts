@@ -8,8 +8,6 @@ import { useEffect, type RefObject } from 'react'
  * Escreve só variáveis CSS — nenhum re-render do React:
  *   --px, --py  posição normalizada (-1 a 1), para a paralaxe
  *   --mx, --my  posição em pixels, para a luz e a malha
- *   --pc        1 com mouse, 0 no toque: o conteúdo só anda com mouse,
- *               porque dedo mirando campo que se mexe é ruim
  *   --cx, --cy  posição relativa ao cartão, para o aro de luz
  *
  * Para quando a aba fica oculta e nem começa se o sistema pede menos
@@ -24,7 +22,6 @@ export function usePalcoVivo(raiz: RefObject<HTMLElement | null>) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const ponteiroFino = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    el.style.setProperty('--pc', ponteiroFino ? '1' : '0')
 
     let alvoX = 0
     let alvoY = 0
@@ -85,7 +82,7 @@ export function usePalcoVivo(raiz: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(quadro)
       window.removeEventListener('pointermove', mover)
       document.removeEventListener('visibilitychange', visibilidade)
-      for (const v of ['--px', '--py', '--mx', '--my', '--pc']) el.style.removeProperty(v)
+      for (const v of ['--px', '--py', '--mx', '--my']) el.style.removeProperty(v)
     }
   }, [raiz])
 }

@@ -74,7 +74,7 @@ export function RelatoriosSOS() {
         <ErroSOS erro={dados.error} aoTentarNovamente={() => void dados.refetch()} />
       ) : (
         <>
-          <GradeMetricas colunas={4}>
+          <GradeMetricas colunas={4} modo="faixa">
             <Metrica rotulo="Chamados" valor={r ? r.total : '—'} glosa={faixa.rotulo} tom="accent" carregando={dados.isLoading} />
             <Metrica
               rotulo="Concluídos"
@@ -285,7 +285,7 @@ function MetricasPremium({ r, carregando }: { r: RelatorioSOS | undefined; carre
   const pctOrc = orc?.enviados ? Math.round((orc.aprovados / orc.enviados) * 100) : null
   const desloc = Number(r?.valor_deslocamento ?? 0)
   return (
-    <GradeMetricas colunas={3}>
+    <GradeMetricas colunas={3} modo="faixa">
       <Metrica
         rotulo="Chegada no prazo (contratos)"
         valor={pctSla != null ? `${pctSla}%` : '—'}

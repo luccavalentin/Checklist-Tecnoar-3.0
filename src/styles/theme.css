@@ -15,13 +15,14 @@
   --c-menu-tinta: #cdd6e3;
   --c-menu-apagado: #8f9fb7;
 
-  --c-canvas: #f3f5f8;
+  /* Chão de concreto e fichas brancas: a separação vem do risco, não da sombra. */
+  --c-canvas: #eceff3;
   --c-surface: #ffffff;
-  --c-surface-2: #f3f5f8;
+  --c-surface-2: #f5f7f9;
   --c-inset: #ffffff;
 
-  --c-line: #e0e5ec;
-  --c-line-strong: #c6ced9;
+  --c-line: #dde2e9;
+  --c-line-strong: #c2cad5;
 
   --c-ink: #0d1c33;
   --c-ink-2: #43526a;
@@ -52,7 +53,18 @@
   --c-crit-soft: #fdecea;
 
   --c-skeleton: #e4e9f0;
-  --c-overlay: rgb(13 28 51 / 0.45);
+  --c-overlay: rgb(13 28 51 / 0.42);
+
+  /* Etapas da OS, na ordem do trilho. Cor só para dizer onde o veículo está. */
+  --c-etapa-1: #8391a6;
+  --c-etapa-2: #0089bd;
+  --c-etapa-3: #b77a00;
+  --c-etapa-4: #e85d00;
+  --c-etapa-5: #0d1c33;
+  --c-etapa-6: #2b7a52;
+  --c-etapa-7: #5a4fb0;
+  --c-etapa-8: #0a7458;
+  --c-trilho-vazio: #dfe4ea;
 
   --sh-1: 0 0 0 0 transparent;
   --sh-2: 0 2px 8px -2px rgb(13 28 51 / 0.14);
@@ -102,6 +114,16 @@
   --c-skeleton: rgb(148 178 214 / 0.11);
   --c-overlay: rgb(2 6 14 / 0.66);
 
+  --c-etapa-1: #8b9ab1;
+  --c-etapa-2: #36b3e3;
+  --c-etapa-3: #e0a72e;
+  --c-etapa-4: #ff7d2b;
+  --c-etapa-5: #d5dce7;
+  --c-etapa-6: #56b685;
+  --c-etapa-7: #9d93ea;
+  --c-etapa-8: #3fd3a7;
+  --c-trilho-vazio: #22354f;
+
   --sh-1: 0 0 0 0 transparent;
   --sh-2: 0 2px 8px -2px rgb(0 0 0 / 0.5);
   --sh-3: 0 10px 30px rgb(0 0 0 / 0.55);
@@ -150,6 +172,7 @@
 
   --color-skeleton: var(--c-skeleton);
   --color-overlay: var(--c-overlay);
+  --color-trilho-vazio: var(--c-trilho-vazio);
 
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Archivo', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
@@ -270,6 +293,12 @@
 
 @utility aresta {
   position: relative;
+}
+
+/* Archivo estreita, como letreiro de caminhão: só em título de página e de bloco. */
+@utility estreita {
+  font-stretch: 84%;
+  letter-spacing: -0.01em;
 }
 
 /*
@@ -486,4 +515,34 @@ select option:disabled {
 .menu-rolagem {
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+/*
+ * Título de página: Archivo estreita, maior que o texto e com peso de
+ * letreiro. Fica fora das camadas do Tailwind de propósito, para valer sobre
+ * o `text-[22px]` que as telas escreveram antes desta linguagem — assim todo
+ * título muda junto, sem precisar abrir tela por tela.
+ */
+main h1.font-display:not(.artigo-print-titulo) {
+  font-stretch: 84%;
+  letter-spacing: -0.01em;
+  font-size: 26px;
+  line-height: 1.08;
+}
+@media (min-width: 640px) {
+  main h1.font-display:not(.artigo-print-titulo) {
+    font-size: 30px;
+  }
+}
+
+/* Menu que abre de um botão: cresce a partir dele, rápido e sem quicar. */
+@keyframes tec-menu {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

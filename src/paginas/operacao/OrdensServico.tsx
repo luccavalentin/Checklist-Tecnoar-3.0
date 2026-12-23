@@ -15,6 +15,8 @@ import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
 import { Selo } from '@/componentes/ui/Selo'
+import { Placa } from '@/componentes/ui/Placa'
+import { TrilhoOS } from '@/componentes/ui/TrilhoOS'
 import { Modal } from '@/componentes/ui/Sobreposicoes'
 import { Paginacao, Tabela, type Coluna } from '@/componentes/ui/Tabela'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
@@ -35,7 +37,7 @@ type OSListada = {
   valor_total: number
   cliente: { nome_razao: string } | null
   veiculo: { placa: string; descricao: string | null } | null
-  status: { nome: string; cor: string | null } | null
+  status: { id: string; nome: string; cor: string | null } | null
 }
 
 /**
@@ -51,7 +53,7 @@ function selectLista(alvo: 'nenhum' | 'cliente' | 'veiculo') {
   const veiculo = alvo === 'veiculo' ? 'veiculo:veiculos!inner' : 'veiculo:veiculos'
   return (
     'id, numero, tipo, aberta_em, encerrada_em, valor_total, ' +
-    `${cliente} ( nome_razao ), ${veiculo} ( placa, descricao ), status:status_os ( nome, cor )`
+    `${cliente} ( nome_razao ), ${veiculo} ( placa, descricao ), status:status_os ( id, nome, cor )`
   )
 }
 
@@ -97,6 +99,8 @@ function ListaOrdensServico({
      servidor precisam concordar: gate diferente da regra do banco produz botao
      que aparece e recusa, ou regra que existe e ninguem alcanca. */
   const podeExcluir = pode('ordens_servico', 'inativar')
+  /* O trilho usa a ordem do cadastro de Status da OS: um segmento por etapa. */
+  const etapas = useStatusOS().data ?? []
 
   /* Excluir OS arrasta serviços, produtos, apontamentos, eventos e faturas —
      a confirmação mostra a conta antes de apagar. */
@@ -169,7 +173,7 @@ function ListaOrdensServico({
     {
       chave: 'tipo',
       cabecalho: 'Tipo',
-      largura: '100px',
+      largura: '84px',
       classeResponsiva: 'hidden sm:table-cell',
       celula: (o) => (
         <Selo tom={TOM_TIPO[o.tipo]}>{ROTULO_TIPO[o.tipo]}</Selo>
@@ -183,14 +187,14 @@ function ListaOrdensServico({
     {
       chave: 'veiculo',
       cabecalho: 'Veículo',
-      largura: '180px',
+      largura: '210px',
       classeResponsiva: 'hidden md:table-cell',
       celula: (o) =>
         o.veiculo ? (
-          <div className="flex min-w-0 flex-col">
-            <span className="num truncate text-ink-2">{o.veiculo.placa}</span>
+          <div className="flex min-w-0 items-center gap-3">
+            <Placa placa={o.veiculo.placa} />
             {o.veiculo.descricao && (
-              <span className="truncate text-[12px] text-ink-3">{o.veiculo.descricao}</span>
+              <span className="truncate text-[13px] text-ink-3">{o.veiculo.descricao}</span>
             )}
           </div>
         ) : (
@@ -199,13 +203,16 @@ function ListaOrdensServico({
     },
     {
       chave: 'status',
-      cabecalho: 'Status',
-      largura: '160px',
+      cabecalho: 'Etapa',
+      largura: '176px',
       celula: (o) =>
         o.status ? (
-          <Selo tom={TOM_COR_STATUS[o.status.cor ?? 'neutro'] ?? 'neutro'}>
-            {o.status.nome}
-          </Selo>
+          <TrilhoOS
+            atual={etapas.findIndex((s) => s.id === o.status!.id) + 1}
+            total={etapas.length}
+            tom={TOM_COR_STATUS[o.status.cor ?? 'neutro'] ?? 'neutro'}
+            rotulo={o.status.nome}
+          />
         ) : (
           <span className="text-ink-3">—</span>
         ),
@@ -229,7 +236,7 @@ function ListaOrdensServico({
           {
             chave: 'acoes',
             cabecalho: '',
-            largura: '96px',
+            largura: '84px',
             alinhamento: 'direita' as const,
             celula: (o: OSListada) => (
               <Botao

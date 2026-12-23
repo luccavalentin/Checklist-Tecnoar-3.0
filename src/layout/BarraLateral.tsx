@@ -71,7 +71,9 @@ export function BarraLateral({
             subitens: i.subitens?.filter(liberado),
           }))
           .filter((i) => liberado(i) || (i.subitens?.length ?? 0) > 0),
-      })).filter((g) => g.itens.length > 0),
+      }))
+        .filter((g) => g.itens.length > 0)
+        .sort((a, b) => posicaoGrupo(a.id) - posicaoGrupo(b.id)),
     [liberado],
   )
 
@@ -91,7 +93,7 @@ export function BarraLateral({
     cn(
       'flex items-center rounded-md transition-colors',
       isActive
-        ? 'bg-menu-ativo font-medium text-white'
+        ? 'bg-menu-ativo font-medium text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]'
         : 'text-menu-tinta hover:bg-menu-ativo/60 hover:text-white',
     )
 
@@ -121,8 +123,8 @@ export function BarraLateral({
                     <NavLink
                       to={item.rota}
                       end={itens.some((o) => o.rota.startsWith(`${item.rota}/`))}
-                      title={item.rotulo}
-                      aria-label={conta?.n ? `${item.rotulo}, ${conta.dica}` : item.rotulo}
+                      title={semNumeracao(item.rotulo)}
+                      aria-label={conta?.n ? `${semNumeracao(item.rotulo)}, ${conta.dica}` : semNumeracao(item.rotulo)}
                       className={({ isActive }) => cn(linha(isActive), 'relative size-10 justify-center')}
                     >
                       <item.icone aria-hidden className="size-[18px]" strokeWidth={1.75} />
@@ -173,7 +175,7 @@ export function BarraLateral({
                     type="button"
                     onClick={() => alternar(grupo.id)}
                     aria-expanded={aberto}
-                    className="flex min-h-9 items-center justify-between rounded-md px-2.5 text-[13px] text-menu-apagado transition-colors hover:text-white max-lg:min-h-11"
+                    className="flex min-h-8 items-center justify-between rounded-md px-2.5 text-[12.5px] text-menu-apagado transition-colors hover:text-white max-lg:min-h-11"
                   >
                     {grupo.rotulo}
                     <ChevronRight
@@ -200,10 +202,14 @@ export function BarraLateral({
                             }
                           >
                             <item.icone aria-hidden className="size-[17px] shrink-0 opacity-80" strokeWidth={1.75} />
-                            <span className="min-w-0 truncate">{item.rotulo}</span>
+                            <span className="min-w-0 truncate">{semNumeracao(item.rotulo)}</span>
                             {conta && conta.n > 0 && (
+                              /* Contagem em texto, não pastilha: o laranja fica só para a ação principal. */
                               <span
-                                className="num ml-auto min-w-5 rounded-sm bg-accent px-1.5 text-center text-[12px] leading-5 font-semibold text-on-accent"
+                                className={cn(
+                                  'num ml-auto font-mono text-[12.5px] font-semibold',
+                                  item.rota === '/sos' ? 'text-[#ff8a4c]' : 'text-white',
+                                )}
                                 aria-label={conta.dica}
                               >
                                 {conta.n}
@@ -221,7 +227,7 @@ export function BarraLateral({
                                       cn(linha(isActive), 'min-h-8 py-1 pr-2.5 pl-[39px] text-[13.5px] max-lg:min-h-11')
                                     }
                                   >
-                                    <span className="truncate">{subitem.rotulo}</span>
+                                    <span className="truncate">{semNumeracao(subitem.rotulo)}</span>
                                   </NavLink>
                                 </li>
                               ))}
@@ -262,6 +268,26 @@ export function BarraLateral({
       />
     </div>
   )
+}
+
+/**
+ * O cadastro do menu numera os passos da operação ("01 Recepção") para dar a
+ * ordem do fluxo. Na tela a ordem já se vê pela posição; o número na frente
+ * de cada item só repete isso e vira ruído de leitura.
+ */
+/**
+ * Ordem do menu pelo uso do dia: primeiro o que a oficina toca toda hora
+ * (pátio e OS), depois o socorro, a gestão e, por último, os cadastros e o
+ * sistema, que se abrem de vez em quando. Grupo novo vai para antes do Sistema.
+ */
+const ORDEM_GRUPOS = ['inicio', 'operacao', 'sos', 'relacionamento', 'comercial', 'gestao', 'inteligencia', 'cadastros', 'sistema']
+function posicaoGrupo(id: string): number {
+  const i = ORDEM_GRUPOS.indexOf(id)
+  return i === -1 ? ORDEM_GRUPOS.length - 1.5 : i
+}
+
+function semNumeracao(rotulo: string): string {
+  return rotulo.replace(/^\d{2}\s+/, '')
 }
 
 function achatarMenu(itens: ItemMenu[]): ItemMenu[] {

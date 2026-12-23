@@ -25,6 +25,7 @@ import { EditorModelo } from './checklists/EditorModelo'
 import { ExecutarChecklist } from './checklists/ExecutarChecklist'
 import { ROTULO_TIPO_CHECKLIST } from './checklists/rotulos'
 import type { ChecklistListado, ChecklistModelo, SituacaoChecklist, TipoChecklist } from '@/tipos/db'
+import { Placa } from '@/componentes/ui/Placa'
 
 export { ROTULO_TIPO_CHECKLIST } from './checklists/rotulos'
 
@@ -413,7 +414,7 @@ export function Checklists() {
       celula: (c) =>
         c.veiculo ? (
           <div className="flex flex-col">
-            <span className="num font-medium">{c.veiculo.placa}</span>
+            <Placa placa={c.veiculo.placa} />
             {c.ordem && <span className="num text-[12.5px] text-ink-3">OS {String(c.ordem.numero).padStart(5, '0')}</span>}
           </div>
         ) : c.setor ? (

@@ -9,7 +9,6 @@ import {
   Filter,
   Plus,
   Search,
-  Store,
   X,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -24,7 +23,8 @@ import { Alternador, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { CampoCEP } from '@/componentes/ui/CampoCEP'
 import { Paginacao } from '@/componentes/ui/Tabela'
 import { Confirmacao, PainelLateral } from '@/componentes/ui/Sobreposicoes'
-import { EstadoSemPermissao } from '@/componentes/ui/Estados'
+import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from '@/componentes/ui/Estados'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { useToast } from '@/componentes/ui/Toast'
 import type { BaseComissao, FormaComissao, MomentoComissao, SituacaoRegistro, TipoPessoa, Usuario, Vendedor } from '@/tipos/db'
 
@@ -133,26 +133,13 @@ function VendedorRow({
         </span>
       </td>
       <td className="px-4 py-3.5 text-right">
-        <div className="flex justify-end gap-1">
-          {onSituacao && (
-            <Botao
-              tamanho="sm"
-              variante="fantasma"
-              onClick={(e) => { e.stopPropagation(); onSituacao() }}
-            >
-              {vendedor.situacao === 'ativo' ? 'Inativar' : 'Ativar'}
-            </Botao>
-          )}
-          {onExcluir && (
-            <Botao
-              tamanho="sm"
-              variante="fantasma"
-              onClick={(e) => { e.stopPropagation(); onExcluir() }}
-            >
-              Excluir
-            </Botao>
-          )}
-        </div>
+        <MenuAcoes
+          rotulo={`Ações de ${vendedor.descricao}`}
+          acoes={[
+            { rotulo: vendedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
+            { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+          ]}
+        />
       </td>
     </tr>
   )
@@ -202,17 +189,14 @@ function VendedorCartao({
       </div>
 
       {(onSituacao || onExcluir) && (
-        <div className="flex justify-end gap-1">
-          {onSituacao && (
-            <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); onSituacao() }}>
-              {ativo ? 'Inativar' : 'Ativar'}
-            </Botao>
-          )}
-          {onExcluir && (
-            <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); onExcluir() }}>
-              Excluir
-            </Botao>
-          )}
+        <div className="flex justify-end">
+          <MenuAcoes
+            rotulo={`Ações de ${vendedor.descricao}`}
+            acoes={[
+              { rotulo: vendedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
+              { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+            ]}
+          />
         </div>
       )}
     </article>
@@ -533,26 +517,27 @@ export function Vendedores() {
           </table>
         </div>
 
-        {lista.estado === 'carregando' && (
-          <div className="flex items-center justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-          </div>
-        )}
+        {lista.estado === 'carregando' && <EstadoCarregando className="px-4" />}
 
         {lista.estado === 'vazio' && (
-          <div className="py-20 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface-2">
-              <Store className="size-6 text-ink-3" />
-            </div>
-            <p className="font-medium text-ink">{ctrl.busca || temFiltros ? 'Nenhum resultado' : 'Nenhum vendedor cadastrado'}</p>
-            <p className="mt-1 text-[12px] text-ink-3">{ctrl.busca || temFiltros ? 'Ajuste a busca' : 'Clique em Novo Vendedor'}</p>
+          <div className="px-4 py-3">
+            <EstadoVazio
+              compacto
+              className="rounded-none border-0 bg-transparent px-0"
+              titulo={ctrl.busca || temFiltros ? 'Nenhum resultado' : 'Nenhum vendedor cadastrado'}
+              descricao={ctrl.busca || temFiltros ? 'Ajuste a busca ou os filtros.' : 'Use Novo Vendedor, no alto da tela, para cadastrar o primeiro.'}
+            />
           </div>
         )}
 
         {lista.estado === 'erro' && (
-          <div className="py-16 text-center">
-            <p className="text-[13px] text-crit">{mensagemErro(lista.erro)}</p>
-            <button onClick={lista.recarregar} className="mt-2 text-[12px] text-accent underline">Tentar novamente</button>
+          <div className="px-4 py-3">
+            <EstadoErro
+              compacto
+              className="rounded-none border-0 bg-transparent px-0"
+              descricao={mensagemErro(lista.erro)}
+              aoTentarNovamente={lista.recarregar}
+            />
           </div>
         )}
       </div>

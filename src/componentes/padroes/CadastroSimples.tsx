@@ -16,6 +16,7 @@ import { PainelLateral, Confirmacao } from '@/componentes/ui/Sobreposicoes'
 import { Selo } from '@/componentes/ui/Selo'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { Database, SituacaoRegistro } from '@/tipos/db'
 
 export interface CampoBooleano {
@@ -207,28 +208,21 @@ export function CadastroSimples({ config }: { config: ConfigCadastroSimples }) {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '190px',
+      largura: '120px',
       alinhamento: 'direita',
       celula: (r) => (
-        <div className="flex justify-end gap-1.5">
-          {podeEditar && (
-            <Botao tamanho="sm" variante="fantasma" onClick={() => setEmEdicao(r)}>
-              Editar
-            </Botao>
-          )}
-          {podeInativar && !r.is_system && (
-            <Botao tamanho="sm" variante="fantasma" onClick={() => setInativando(r)}>
-              {r.situacao === 'ativo' ? 'Inativar' : 'Reativar'}
-            </Botao>
-          )}
-          {/* Registro de sistema sustenta o fluxo: nao se inativa nem se
-              apaga, e por isso os dois botoes somem juntos. */}
-          {podeInativar && !r.is_system && (
-            <Botao tamanho="sm" variante="fantasma" onClick={() => exclusao.pedir(r.id)}>
-              Excluir
-            </Botao>
-          )}
+        /* Registro de sistema sustenta o fluxo: não se inativa nem se apaga,
+           e por isso as duas ações somem juntas. */
+        <div className="flex items-center justify-end gap-2">
           {r.is_system && <Selo tom="neutro">Sistema</Selo>}
+          <MenuAcoes
+            rotulo={`Ações de ${r.nome}`}
+            acoes={[
+              { rotulo: 'Editar', aoClicar: () => setEmEdicao(r), visivel: podeEditar },
+              { rotulo: r.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => setInativando(r), visivel: podeInativar && !r.is_system },
+              { rotulo: 'Excluir', aoClicar: () => exclusao.pedir(r.id), visivel: podeInativar && !r.is_system, perigo: true },
+            ]}
+          />
         </div>
       ),
     },
