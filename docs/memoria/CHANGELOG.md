@@ -3,6 +3,22 @@
 Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
 `DESIGN.md`; para a infraestrutura, `docs/MIGRACAO-SUPABASE-VPS.md` seção 0.
 
+## Sessão de 23/12/2026 — tela de acesso nova
+
+- **Login, recuperar senha e solicitar acesso** com palco próprio
+  (`src/paginas/auth/MolduraAuth.tsx`, `acesso.css`, `CircuitoPneumatico.tsx`,
+  `usePalcoVivo.ts`), aprovado pelo cliente.
+- O palco acompanha o tema **inteiro**: claro com logo positivo, escuro no
+  marinho #0D1C33 da folha da marca com o logo negativo.
+- Ao fundo, a planta do freio a ar de um caminhão visto de cima (compressor,
+  secador, reservatórios, câmaras, engate do reboque), com pulsos de ar.
+- Abertura de ~2,4 s, profundidade com o mouse, piso técnico em perspectiva,
+  grão fino e formulário que responde (foco, envio e erro com movimento).
+- Corrigido o brilho laranja que ficava em opacidade 1 durante os 6 s de atraso
+  e tingia o rodapé de marrom.
+- Medido em 17 tamanhos (320 a 2560 px), três telas, claro e escuro: sem
+  rolagem lateral; notebooks de 1280×720 para cima sem rolagem nenhuma.
+
 ## Sessão de 23/12/2026 — reforma tributária (IBS e CBS)
 
 - Migração `20261224_reforma_tributaria_2027` **aplicada na VPS** (backup antes

@@ -24,6 +24,14 @@ a cópia nascer correta.
 
 ## Armadilhas que já custaram tempo (não repetir)
 
+- **Camada com `animation-delay` e sem estado parado mostra o valor natural
+  durante o atraso.** A lavagem laranja do acesso tinha 6 s de atraso e
+  nenhuma `opacity` própria: ficava em 1 e tingia o palco de marrom. Toda
+  camada atrasada precisa declarar o estado parado (`acesso.css`).
+- **Preview do app não abre com o Lucca no celular (Remote Control):** pede
+  aprovação no computador. Para mostrar movimento, gravar vídeo com Playwright
+  e enviar o arquivo.
+
 - **`COMPOSE_FILE` no `.env` oficial do Supabase desliga o override
   automático.** Apontando só para `docker-compose.yml`, os ajustes de porta eram
   ignorados em silêncio e o Postgres subiu exposto em `0.0.0.0`, numa VPS sem

@@ -50,7 +50,7 @@ export function Login() {
       titulo="Entrar"
       descricao="Use as credenciais fornecidas pela Tecnoar."
       rodape={
-        <div className="flex items-center justify-between border-t border-line pt-5">
+        <div className="flex items-center justify-between">
           <Link to="/politica-de-privacidade" className="text-xs text-ink-3 hover:text-ink-2 hover:underline">
             Política de Privacidade
           </Link>

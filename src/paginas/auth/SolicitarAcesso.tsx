@@ -98,7 +98,7 @@ export function SolicitarAcesso() {
       titulo="Solicitar acesso"
       descricao="Crie sua conta. A liberação é feita por um administrador."
       rodape={
-        <div className="border-t border-line pt-5">
+        <div>
           <Link
             to="/entrar"
             className="flex items-center gap-2 text-[13px] font-medium text-ink-2 hover:text-ink"

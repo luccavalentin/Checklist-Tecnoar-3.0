@@ -54,6 +54,17 @@ Tokens do Checklist em `src/styles/theme.css` (Tailwind v4, sem
 - WhatsApp sempre com o símbolo oficial (`marca/IconeWhatsApp.tsx`; `oficial` = verde).
 - Celular: `BarraAtalhos` fixa embaixo; alvo de toque de 40 px para cima.
 
+### Telas de acesso (23/12/2026)
+
+- Palco por tema: claro em `--c-canvas` com logo positivo; escuro em
+  `#0D1C33` (não o `--c-menu` escuro, #081120) com logo negativo. Variáveis
+  `--palco-*` em `src/paginas/auth/acesso.css`.
+- Ciano e laranja só como luz fraca: fortes, viram petróleo e marrom.
+- Camadas: lavagens, piso em perspectiva, malha sob o ponteiro, planta do
+  freio a ar (deitada em tela larga, em pé em retrato), grão. Todas
+  `aria-hidden`, sem toque.
+- O conteúdo só se move com mouse (`--pc`); no toque, fica parado.
+
 ## Tipografia
 
 App SOS: **Geist** e **Geist Mono** locais em `app/public/fonts`, declaradas em
@@ -108,6 +119,7 @@ No Checklist: `src/componentes/ui/popup-sistema.css` e `Sobreposicoes.tsx`.
 | Entrada da frota inicial | 680 ms |
 | Respiro do botão SOS | 3,4 s em laço, duas ondas (laranja e ciano) |
 | Estrelas da avaliação | entram uma a uma, 60 ms entre elas |
+| Abertura das telas de acesso | ~2,4 s, uma vez; depois só respiro, piso e pulsos lentos |
 
 Curvas: `cubic-bezier(.23,1,.32,1)` e `cubic-bezier(.32,.72,0,1)`.
 

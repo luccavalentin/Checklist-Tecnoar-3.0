@@ -5,6 +5,10 @@ decisões registradas; nada aqui é suposição. Mais recente no topo.
 
 | Data | Decisão | Por quê |
 | --- | --- | --- |
+| 23/12/2026 | O azul da Tecnoar é o **marinho #0D1C33**, não o #002061 | a folha oficial da marca apresenta o logo negativo sobre #0D1B33; o #002061 é só o recheio das letras. O cliente rejeitou o #002061 ("azul oceano") |
+| 23/12/2026 | Palco do acesso segue o tema inteiro, não só o cartão | pedido do cliente: no modo claro a tela toda é clara |
+| 23/12/2026 | O fundo do acesso é uma planta de freio a ar de caminhão, sem número nem medidor | o cliente quer tecnologia que remeta ao ramo; manômetro desenhado seria pressão inventada |
+| 23/12/2026 | Entrada do acesso sem `animation-delay` nem `fill-mode`; o degrau mora nos quadros | com `fill: both` e atraso, se a animação não roda o formulário some — a porta trancada |
 | 21/12/2026 | Kanban e CRM entram **dentro** do Checklist, no mesmo banco e login | pedido do cliente: não quer sistemas à parte |
 | 21/12/2026 | "Isolamento" do atendimento = **cada número é um compartimento** na RLS, não multiempresa | a Tecnoar é a única cliente; o que precisa ficar separado são os números (setor × setor × particular) |
 | 21/12/2026 | Número particular: só o dono lê, nem administrador; a IA nunca responde nele | é a conversa pessoal de alguém; a gestão pode desligar o número, não ler |

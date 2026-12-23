@@ -1,0 +1,833 @@
+/*
+ * Movimento e textura das telas de acesso.
+ *
+ * O palco acompanha o tema, inteiro — não só o cartão.
+ *
+ *  · Escuro: o marinho da folha oficial da marca, onde o logo negativo é
+ *    apresentado (#0D1C33). Não é o `--c-menu` do tema escuro (#081120,
+ *    quase preto) nem o #002061, que é só o recheio das letras.
+ *  · Claro: o fundo claro do sistema (`--c-canvas`), com o logo positivo e
+ *    o mesmo circuito, piso e malha desenhados em tinta marinho.
+ *
+ * Ciano e laranja entram como luz, nunca como fundo: fortes, o ciano tinge o
+ * marinho de petróleo e o laranja o tinge de marrom — duas cores que a marca
+ * não tem.
+ *
+ * ── A regra que não se quebra ──────────────────────────────────────────────
+ * Nenhum quadro-chave de entrada define o estado final, e nenhuma entrada usa
+ * `animation-delay` ou `fill-mode`. Os quadros descrevem só o começo; o fim é
+ * o estado natural do elemento. Com `fill: both` e atraso, o elemento ficaria
+ * invisível durante o atraso — e se a animação não rodasse (aba em segundo
+ * plano, extensão que desliga animação), o formulário sumiria para sempre.
+ * Numa tela de login isso não é defeito de enfeite, é a porta trancada. O
+ * degrau de tempo mora dentro dos próprios quadros: cada elemento segura o
+ * estado inicial por uma fração diferente do próprio tempo.
+ *
+ * Atraso só existe em camada decorativa cujo estado parado é invisível ou
+ * fraco (pulsos do circuito, brilho periódico do logo).
+ *
+ * `prefers-reduced-motion`: o `theme.css` reduz toda animação a 0,01 ms com
+ * uma repetição, o que entrega a tela já montada; o `usePalcoVivo` nem liga.
+ *
+ * ── A sequência de abertura (~2,4 s) ───────────────────────────────────────
+ *   0,0  feixe varre o palco de cima a baixo
+ *   0,1  circuito se desenha aceso e esfria até virar textura
+ *   0,3  logo é revelado da esquerda; o rótulo fecha o espaçamento e as
+ *        linhas de leitura se estendem
+ *   0,6  cartão sai do desfoque e assenta
+ *   1,0  nós do circuito acendem; brilho corre dentro do logo
+ *   1,4  rodapé chega; os pulsos de ar começam a percorrer as linhas
+ * Depois, silêncio: só o respiro, o piso e os pulsos, todos lentos.
+ */
+
+.acesso {
+  /* Tema claro. */
+  --palco-fundo: var(--c-canvas);
+  /* Linha do circuito: o ciano do sistema, já escurecido para fundo claro. */
+  --palco-ciano: var(--c-cyan);
+  /* Traço do piso, da malha e das linhas de leitura. */
+  --palco-tinta: #0d1c33;
+  --palco-luz: 0.7;
+  --palco-logo: url('/brand/tecnoar-positivo.svg');
+  --mov-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --mov-ar: cubic-bezier(0.32, 0.72, 0, 1);
+  background-color: var(--palco-fundo);
+}
+
+.dark .acesso {
+  --palco-fundo: #0d1c33;
+  --palco-ciano: #00afef;
+  --palco-tinta: #cdd6e3;
+  --palco-luz: 1;
+  --palco-logo: url('/brand/tecnoar-negativo.svg');
+}
+
+/* ══ Profundidade ═════════════════════════════════════════════════════════
+   Os planos andam em velocidades diferentes com o ponteiro (variáveis de
+   `usePalcoVivo`; sem elas, ficam no lugar). Quanto mais longe, mais anda.
+   O conteúdo, que é alvo de clique, quase não se move — e no toque, nada. */
+
+.acesso-fundo {
+  transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -32px), 0);
+}
+
+.acesso-circuito {
+  transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px), 0) scale(1.04);
+}
+
+.acesso-conteudo {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--pc, 0) * 4px),
+    calc(var(--py, 0) * var(--pc, 0) * 3px),
+    0
+  );
+}
+
+/* ── lavagens de luz ──────────────────────────────────────────────────────
+   Abrem e fecham muito devagar, fora de fase: 12 s de ciclo, variação
+   pequena. Não é pulso — é a batida de um equipamento ligado. */
+
+@keyframes acesso-respira {
+  0%,
+  100% {
+    opacity: calc(var(--respiro-min) * var(--palco-luz));
+    transform: scale(1);
+  }
+  50% {
+    opacity: calc(var(--respiro-max) * var(--palco-luz));
+    transform: scale(1.055);
+  }
+}
+
+.acesso-respira {
+  /* Parado, fica no mínimo. Sem isto, durante o atraso da segunda lavagem
+     ela ficava em opacidade 1 — o laranja inteiro sobre o marinho. */
+  opacity: calc(var(--respiro-min) * var(--palco-luz));
+  animation: acesso-respira 12s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* ── piso técnico ─────────────────────────────────────────────────────────
+   Uma grade em perspectiva que some para o horizonte e avança devagar, uma
+   célula a cada 7 s. É a bancada de ensaio: dá chão ao palco sem desenho. */
+
+.acesso-piso {
+  height: 46%;
+  perspective: 420px;
+  perspective-origin: 50% 0%;
+  overflow: hidden;
+  mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.55) 40%, transparent 92%);
+  transform: translate3d(calc(var(--px, 0) * -10px), 0, 0);
+}
+
+.acesso-piso::before {
+  content: '';
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  top: 0;
+  height: 220%;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--palco-tinta) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--palco-tinta) 13%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform-origin: 50% 0%;
+  transform: rotateX(72deg);
+  animation: acesso-piso 7s linear infinite;
+  will-change: transform;
+}
+
+@keyframes acesso-piso {
+  from {
+    transform: rotateX(72deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: rotateX(72deg) translate3d(0, 64px, 0);
+  }
+}
+
+/* ── malha e foco sob o ponteiro ──────────────────────────────────────────
+   A malha de pontos só existe onde a luz do ponteiro bate. Sem ponteiro, a
+   luz passeia sozinha; com menos movimento, fica parada no centro. */
+
+.acesso-malha {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--palco-tinta) 55%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 22px 22px;
+  opacity: 0.45;
+  transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -20px), 0);
+  mask-image: radial-gradient(
+    320px circle at calc(var(--mx, 50%) + var(--px, 0) * 26px) calc(var(--my, 40%) + var(--py, 0) * 20px),
+    #000 0%,
+    transparent 72%
+  );
+}
+
+.acesso-foco {
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 40%),
+    color-mix(in srgb, var(--palco-ciano) 11%, transparent),
+    transparent 70%
+  );
+}
+
+/* ── grão ─────────────────────────────────────────────────────────────────
+   Um ruído fino por cima de tudo, parado. Tira o aspecto de degradê de tela
+   e dá matéria ao marinho — o acabamento de uma peça finalizada. */
+
+.acesso-grao {
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.dark .acesso-grao {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+/* ── varredura de abertura ────────────────────────────────────────────────
+   Um feixe que atravessa o palco uma vez, ao ligar. Parado, é invisível. */
+
+.acesso-varredura {
+  top: 0;
+  height: 180px;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--palco-ciano) 8%, transparent) 70%,
+    color-mix(in srgb, var(--palco-ciano) 50%, transparent) 99%,
+    transparent 100%
+  );
+  animation: acesso-varre 1.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes acesso-varre {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -200px, 0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 100dvh, 0);
+  }
+}
+
+/* ══ Planta do freio a ar ═════════════════════════════════════════════════
+   Caminhão visto de cima (CircuitoPneumatico.tsx). A estrutura — chassi,
+   cabine, eixos, rodas — é traço fino de prancheta; as linhas de ar são um
+   pouco mais vivas; os pulsos são ar sob pressão saindo do compressor até a
+   câmara de freio de cada roda. Na abertura tudo se desenha aceso e esfria
+   até virar textura. */
+
+/* Deitada em tela larga, em pé em tela de retrato. */
+.acesso-planta-em-pe {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .acesso-planta-deitada {
+    display: none;
+  }
+
+  .acesso-planta-em-pe {
+    display: block;
+  }
+}
+
+.planta-estrutura {
+  fill: none;
+  stroke: var(--palco-tinta);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.2;
+}
+
+.planta-estrutura > * ,
+.planta-estrutura g > * {
+  stroke-dasharray: 1;
+  animation: circuito-desenha-estrutura 2.6s var(--mov-saida);
+}
+
+@keyframes circuito-desenha-estrutura {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.planta-legenda {
+  fill: none;
+  stroke: var(--palco-tinta);
+  stroke-width: 1;
+  opacity: 0.5;
+  animation: planta-legenda 2.8s var(--mov-saida);
+}
+
+.planta-legenda circle {
+  fill: var(--palco-ciano);
+  stroke: none;
+}
+
+.planta-legenda text {
+  fill: var(--palco-tinta);
+  stroke: none;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes planta-legenda {
+  0%,
+  65% {
+    opacity: 0;
+  }
+}
+
+.circuito-linha {
+  fill: none;
+  stroke: var(--palco-ciano);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.32;
+  stroke-dasharray: 1;
+  animation: circuito-desenha 2.4s var(--mov-saida);
+}
+
+@keyframes circuito-desenha {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.8;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 0.65;
+  }
+}
+
+.circuito-no {
+  fill: var(--palco-ciano);
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: circuito-no 2.2s var(--mov-saida);
+}
+
+@keyframes circuito-no {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(2.2);
+  }
+}
+
+.circuito-componente {
+  fill: var(--palco-fundo);
+  stroke: var(--palco-ciano);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.45;
+  animation: circuito-componente 2.4s var(--mov-saida);
+}
+
+@keyframes circuito-componente {
+  0%,
+  40% {
+    opacity: 0;
+  }
+}
+
+/* Um segmento curto (7% da linha) que entra antes do começo e sai depois do
+   fim. Parado, está fora da linha: o atraso de cada pulso não mostra nada. */
+.circuito-carga {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 2;
+  stroke-dashoffset: 0.07;
+  animation-name: circuito-carga;
+  animation-timing-function: var(--mov-ar);
+  animation-iteration-count: infinite;
+  will-change: stroke-dashoffset;
+}
+
+.circuito-carga-ciano {
+  stroke: var(--palco-ciano);
+  opacity: 0.8;
+}
+
+/* Um dos pulsos é laranja: só ciano vira enfeite simétrico. */
+.circuito-carga-laranja {
+  stroke: var(--c-accent);
+  opacity: 0.7;
+}
+
+@keyframes circuito-carga {
+  0% {
+    stroke-dashoffset: 0.07;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ══ Marca ════════════════════════════════════════════════════════════════ */
+
+.acesso-sobe-1 {
+  animation: acesso-sobe 0.68s var(--mov-saida);
+}
+
+@keyframes acesso-sobe {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+.acesso-marca {
+  animation: acesso-revela 1.5s var(--mov-saida);
+}
+
+@keyframes acesso-revela {
+  0%,
+  22% {
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-10px, 0, 0);
+  }
+}
+
+/* Luz difusa atrás do escudo, respirando junto com o palco. */
+.acesso-halo {
+  inset: -45% -30%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--palco-ciano) 22%, transparent), transparent);
+  opacity: 0.7;
+  animation: acesso-halo 9s ease-in-out infinite;
+}
+
+@keyframes acesso-halo {
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* O brilho é recortado no vetor oficial (positivo no claro, negativo no
+   escuro — o mesmo que o `<Logo>` mostra), sem redesenhar nada: a máscara é o
+   próprio arquivo do logo. Corre uma vez na abertura e depois, de tempos em
+   tempos, como reflexo numa peça metálica. Parado, não existe. */
+.acesso-brilho {
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.8) 50%, transparent 62%);
+  background-size: 300% 100%;
+  background-position: 0% 0;
+  mask: var(--palco-logo) center / 100% 100% no-repeat;
+  animation:
+    acesso-brilha 2.6s cubic-bezier(0.45, 0, 0.25, 1),
+    acesso-brilha-ciclo 14s cubic-bezier(0.45, 0, 0.25, 1) 2.6s infinite;
+}
+
+@keyframes acesso-brilha {
+  0%,
+  38% {
+    opacity: 1;
+    background-position: 100% 0;
+  }
+  92% {
+    opacity: 1;
+    background-position: 0% 0;
+  }
+}
+
+@keyframes acesso-brilha-ciclo {
+  0%,
+  78% {
+    opacity: 1;
+    background-position: 100% 0;
+  }
+  92% {
+    opacity: 1;
+    background-position: 0% 0;
+  }
+}
+
+/* Rótulo: o espaçamento fecha e as linhas de leitura se estendem dos dois
+   lados. Um ponto de luz corre por elas, para fora, sem parar. */
+.acesso-rotulo .lbl {
+  animation: acesso-tracking 1.8s var(--mov-saida);
+}
+
+@keyframes acesso-tracking {
+  0%,
+  30% {
+    opacity: 0;
+    letter-spacing: 0.7em;
+  }
+}
+
+.acesso-leitura {
+  position: relative;
+  width: 44px;
+  height: 1px;
+  overflow: hidden;
+  background: linear-gradient(to left, color-mix(in srgb, var(--palco-tinta) 45%, transparent), transparent);
+  transform-origin: right center;
+  animation: acesso-leitura 1.8s var(--mov-saida);
+}
+
+.acesso-leitura-direita {
+  background: linear-gradient(to right, color-mix(in srgb, var(--palco-tinta) 45%, transparent), transparent);
+  transform-origin: left center;
+}
+
+@keyframes acesso-leitura {
+  0%,
+  40% {
+    transform: scaleX(0);
+  }
+}
+
+.acesso-leitura::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 1px;
+  background: var(--palco-ciano);
+  box-shadow: 0 0 6px var(--palco-ciano);
+  opacity: 0;
+  animation: acesso-leitura-ponto 3.4s ease-in 1.8s infinite;
+}
+
+.acesso-leitura-direita::after {
+  right: auto;
+  left: 0;
+  animation-name: acesso-leitura-ponto-direita;
+}
+
+@keyframes acesso-leitura-ponto {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0);
+  }
+}
+
+@keyframes acesso-leitura-ponto-direita {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: translate3d(44px, 0, 0);
+  }
+}
+
+/* ══ Cartão ═══════════════════════════════════════════════════════════════ */
+
+.acesso-cartao {
+  animation: acesso-assenta 1.7s var(--mov-saida);
+}
+
+@keyframes acesso-assenta {
+  0%,
+  34% {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) scale(0.965);
+    filter: blur(10px);
+  }
+}
+
+/* No claro, cartão branco sobre fundo claro: a sombra sozinha separa pouco,
+   e um contorno da linha do sistema fecha a borda. */
+.acesso-cartao {
+  box-shadow:
+    var(--sh-3),
+    0 0 0 1px var(--c-line);
+}
+
+/* No escuro, a superfície do cartão é quase o marinho do palco: sem um fio
+   de contorno ele se dissolveria no fundo. */
+.dark .acesso-cartao {
+  box-shadow:
+    var(--sh-3),
+    0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+/* Fio de luz no topo, como a aresta polida de uma chapa. */
+.acesso-cartao::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--palco-ciano) 70%, transparent), transparent);
+  opacity: 0.8;
+}
+
+/* Aro que acende do lado de onde vem a luz do ponteiro. */
+.acesso-cartao::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--cx, -999px) var(--cy, -999px),
+    color-mix(in srgb, var(--palco-ciano) 90%, transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.acesso-rodape {
+  animation: acesso-rodape 2.2s var(--mov-saida);
+}
+
+@keyframes acesso-rodape {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+/* ══ Formulário que responde ══════════════════════════════════════════════
+   O movimento vai para onde a pessoa está mexendo. Campo em foco carrega uma
+   linha de ar de ponta a ponta e acende rótulo e ícone; o botão tem um
+   reflexo que atravessa no passar do mouse, cede ao clique e, enviando,
+   mostra a pressão correndo por dentro; erro chacoalha o formulário uma vez,
+   curto, como um "não" de cabeça. */
+
+.acesso form .relative::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--c-cyan), var(--c-accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s var(--mov-saida);
+}
+
+.acesso form .relative:focus-within::after {
+  transform: scaleX(1);
+}
+
+.acesso form .relative > span:first-child {
+  transition:
+    color 0.25s ease,
+    transform 0.4s var(--mov-saida);
+}
+
+.acesso form .relative:focus-within > span:first-child {
+  color: var(--c-cyan-ink);
+  transform: translate3d(1px, 0, 0) scale(1.08);
+}
+
+.acesso form input {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.35s ease;
+}
+
+.acesso form input:focus {
+  box-shadow:
+    0 0 0 1px var(--c-cyan),
+    0 0 0 5px color-mix(in srgb, var(--c-cyan) 14%, transparent);
+}
+
+.acesso form label {
+  transition: color 0.25s ease;
+}
+
+.acesso form label:has(+ div:focus-within) {
+  color: var(--c-cyan-ink);
+}
+
+.acesso form button[type='submit'] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 0.15s ease,
+    transform 0.14s ease;
+}
+
+.acesso form button[type='submit']:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.acesso form button[type='submit']::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.42) 50%, transparent 70%);
+  transform: translate3d(-110%, 0, 0);
+  transition: transform 0.75s var(--mov-saida);
+}
+
+.acesso form button[type='submit']:hover:not(:disabled)::after {
+  transform: translate3d(110%, 0, 0);
+}
+
+.acesso form button[type='submit'] > span:last-child {
+  transition: transform 0.35s var(--mov-saida);
+}
+
+.acesso form button[type='submit']:hover > span:last-child {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* Enviando: pressão correndo por dentro do botão, até a resposta. */
+.acesso form button[aria-busy='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent);
+  animation: acesso-pressao 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes acesso-pressao {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(240%, 0, 0);
+  }
+}
+
+.acesso form:has([role='alert']) {
+  animation: acesso-tremor 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes acesso-tremor {
+  18% {
+    transform: translate3d(-7px, 0, 0);
+  }
+  38% {
+    transform: translate3d(6px, 0, 0);
+  }
+  58% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  78% {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.acesso form [role='alert'] {
+  animation: acesso-aviso 0.36s var(--mov-saida);
+}
+
+@keyframes acesso-aviso {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* ══ Telas baixas ═════════════════════════════════════════════════════════
+   Notebook de 1366 × 768 é a tela mais comum na oficina, e nela a página
+   rolava 82 px. Em vez de tirar alguma coisa, tudo fica mais compacto:
+   logo, respiros e o rodapé. As alturas do celular não passam por aqui. */
+
+@media (min-width: 640px) and (max-height: 820px) {
+  /* O seletor de tema sai do fluxo e fica no canto: em tela larga ele não
+     encosta no logo, e devolve a altura de uma faixa inteira. */
+  .acesso-topo {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .acesso main {
+    padding-block: 0.5rem;
+  }
+
+  .acesso-marca img {
+    height: 72px !important;
+  }
+
+  .acesso-rotulo {
+    margin-top: 0.625rem;
+  }
+
+  .acesso-cartao {
+    margin-top: 1.25rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .acesso-cartao > div + div {
+    padding-top: 1.5rem;
+  }
+
+  .acesso-rodape {
+    padding-top: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Celular baixo (iPhone SE, Android compacto): mesma ideia, sem tirar o
+   seletor do fluxo — numa tela estreita ele encostaria no logo. */
+@media (max-width: 639px) and (max-height: 760px) {
+  .acesso main {
+    padding-block: 0.5rem;
+  }
+
+  .acesso-marca img {
+    height: 64px !important;
+  }
+
+  .acesso-rotulo {
+    margin-top: 0.5rem;
+  }
+
+  .acesso-cartao {
+    margin-top: 1rem;
+  }
+
+  .acesso-rodape {
+    padding-top: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}

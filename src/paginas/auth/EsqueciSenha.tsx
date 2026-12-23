@@ -46,7 +46,7 @@ export function EsqueciSenha() {
       titulo="Recuperar senha"
       descricao="Enviamos um link para você definir uma nova senha."
       rodape={
-        <div className="border-t border-line pt-5">
+        <div>
           <Link to="/entrar" className="flex items-center gap-2 text-[13px] font-medium text-ink-2 hover:text-ink">
             <ArrowLeft aria-hidden className="size-4" />
             Voltar ao login
