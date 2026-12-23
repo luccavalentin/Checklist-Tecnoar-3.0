@@ -9,6 +9,7 @@ import { Botao } from '@/componentes/ui/Botao'
 import { useOrdem, useAssinaturas } from './useOS'
 import { baixarPdf, nomeArquivo } from '@/documentos/pdf'
 import { pdfOS } from '@/documentos/pdfOS'
+import { destaqueDaOS } from '@/fiscal/campos'
 import { useToast } from '@/componentes/ui/Toast'
 import type { DadosEmpresa, OSProduto, OSServico } from '@/tipos/db'
 
@@ -144,6 +145,7 @@ export function DocumentoOS({
           acrescimo: Number(o.acrescimo),
           total: Number(o.valor_total),
           pago: Number(o.valor_pago ?? 0),
+          tributos: destaqueDaOS(o),
         },
         pagamento: {
           forma: o.forma_pagamento ? ROTULO_FORMA[o.forma_pagamento] : null,
@@ -182,6 +184,7 @@ export function DocumentoOS({
   }, [aoFechar])
 
   const o = ordem.data
+  const destaque = o ? destaqueDaOS(o) : null
   const ativos = <T extends { situacao: string; aprovacao: string }>(itens: T[]) =>
     itens.filter((i) => i.situacao === 'ativo' && i.aprovacao !== 'recusado')
 
@@ -357,6 +360,14 @@ export function DocumentoOS({
                     <td className="py-2.5 pl-3.5 font-display text-[12.5px] font-bold tracking-wide uppercase">Total geral</td>
                     <td className="num py-2.5 pr-3.5 text-right text-[17px] font-bold text-accent-ink">{moeda(o.valor_total)}</td>
                   </tr>
+                  {/* IBS e CBS por fora do total, só quando o banco apurou. */}
+                  {destaque && (
+                    <>
+                      <LinhaTotal rotulo="IBS destacado" valor={destaque.ibs} />
+                      <LinhaTotal rotulo="CBS destacada" valor={destaque.cbs} />
+                      <LinhaTotal rotulo="Total com IBS e CBS" valor={destaque.comTributos} />
+                    </>
+                  )}
                 </tbody>
               </table>
             </section>

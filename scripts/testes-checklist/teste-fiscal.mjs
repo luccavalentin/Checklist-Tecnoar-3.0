@@ -459,5 +459,63 @@ await etapa('apuração em massa: 200 itens numa OS, sem recursão e com soma ex
   return { itens: 200, ibs: o.ibs, cbs: o.cbs }
 })
 
+/* ───────────────────────────────── alíquota nova e pendências (20261225) */
+
+await etapa('cadastrar a CBS de 2028 apura na hora as OS em aberto do ano', async () => {
+  const aberta = await novaOS('2028-05-10 09:00-03')
+  const paga = await novaOS('2028-05-11 09:00-03')
+  for (const os of [aberta, paga]) {
+    await como(ids.admin,
+      `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 1000)`, [os])
+  }
+  await db.query(`update ordens_servico set pago_em = now() where id = $1`, [paga])
+  igual([(await lerOS(aberta)).cbs, (await lerOS(paga)).cbs], [null, null], 'antes da alíquota')
+
+  await comoPapel(ids.admin,
+    `update tributos_vigencia set cbs = 8.8, cbs_referencia = 8.9,
+            fonte = 'Teste: alíquota de 2028 fixada' where vigencia_de = '2028-01-01'`)
+  const [a, p] = [await lerOS(aberta), await lerOS(paga)]
+  igual([n(a.ibs), n(a.cbs)], [1, 88], 'OS em aberto depois da alíquota')
+  igual(p.cbs, null, 'OS paga não muda')
+  return 'aberta apurada (CBS 88,00); paga intacta'
+})
+
+await etapa('mexer na alíquota de um ano não toca OS paga de outro ano', async () => {
+  const antes = await lerOS(os2027)
+  await comoPapel(ids.admin, `update tributos_vigencia set cbs = 8.7 where vigencia_de = '2028-01-01'`)
+  const depois = await lerOS(os2027)
+  igual(n(depois.cbs), n(antes.cbs), 'OS de 2027')
+  return 'só o ano mexido é recalculado'
+})
+
+await etapa('quem não configura fiscal não muda alíquota para forçar recálculo', async () => {
+  const alterou = await comoPapel(ids.atendente,
+    `update tributos_vigencia set cbs = 0 where vigencia_de = '2028-01-01' returning id`)
+  igual(alterou.length, 0, 'linhas alteradas pelo atendente')
+  return 'barrado pela RLS'
+})
+
+await etapa('as pendências contam o que falta, para quem tem a permissão', async () => {
+  const [r] = await comoPapel(ids.admin, `select fiscal_pendencias() p`)
+  const p = r.p
+  for (const k of ['clientes_sem_regime', 'produtos_sem_cst', 'servicos_sem_codigo', 'empresa_sem_regime']) {
+    if (typeof p[k] !== 'number') throw new Error(`faltou a contagem ${k}`)
+  }
+  igual(p.empresa_sem_regime, 0, 'empresa sem regime (o admin preencheu antes)')
+  try {
+    await comoPapel(ids.atendente, `select fiscal_pendencias()`)
+    throw new Error('aceitou quem não tem fiscal')
+  } catch (e) {
+    if (/aceitou/.test(e.message)) throw e
+  }
+  try {
+    await comoPapel(null, `select fiscal_pendencias()`)
+    throw new Error('aceitou sem sessão')
+  } catch (e) {
+    if (/aceitou/.test(e.message)) throw e
+  }
+  return { clientes_sem_regime: p.clientes_sem_regime, produtos_sem_cst: p.produtos_sem_cst }
+})
+
 console.log(`\nTUDO CERTO — ${passos} etapas.`)
 process.exit(0)

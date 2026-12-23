@@ -61,3 +61,38 @@ export async function listarDebitosMensais(): Promise<DebitoFiscalMensal[]> {
   if (error) throw error
   return (data as DebitoFiscalMensal[] | null) ?? []
 }
+
+export type CamposVigencia = Pick<TributoVigencia, 'vigencia_de' | 'vigencia_ate' | 'ibs' | 'cbs' | 'cbs_referencia' | 'fonte'>
+
+/**
+ * Cadastra ou altera uma vigência. Gravar dispara, no banco, o recálculo das OS
+ * do período que ainda não foram pagas (`tg_vigencia_recalcula_os`).
+ */
+export async function gravarVigencia(campos: CamposVigencia, id?: string): Promise<void> {
+  const { error } = id
+    ? await db.from('tributos_vigencia').update(campos).eq('id', id)
+    : await db.from('tributos_vigencia').insert(campos)
+  if (error) throw error
+}
+
+/** Quantos cadastros ativos ainda estão sem dado fiscal (`fiscal_pendencias`). */
+export interface PendenciasFiscais {
+  empresa_sem_cnpj: number
+  empresa_sem_regime: number
+  clientes_ativos: number
+  clientes_sem_regime: number
+  produtos_ativos: number
+  produtos_sem_ncm: number
+  produtos_sem_cst: number
+  produtos_sem_cclass: number
+  servicos_ativos: number
+  servicos_sem_codigo: number
+  servicos_sem_cst: number
+  servicos_sem_cclass: number
+}
+
+export async function lerPendenciasFiscais(): Promise<PendenciasFiscais> {
+  const { data, error } = await db.rpc('fiscal_pendencias')
+  if (error) throw error
+  return data as PendenciasFiscais
+}

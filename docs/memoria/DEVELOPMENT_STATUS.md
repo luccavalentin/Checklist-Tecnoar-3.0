@@ -7,7 +7,8 @@ Atualizado em **21/12/2026**. Legenda em [INDEX.md](INDEX.md).
 - **Reforma tributária (IBS e CBS)** — no ar em 23/12/2026. Falta a Tecnoar
   preencher CNPJ e regime em Sistema › Identidade Fiscal, o regime de cada
   cliente e o CST e cClassTrib das peças e serviços. Emissão de NF-e e NFS-e e
-  crédito de notas de entrada **não** existem no sistema.
+  crédito de notas de entrada **não** existem no sistema. A CBS de 2028, quando
+  o Senado fixar, se cadastra na própria tela (Nova vigência / Alterar).
 
 | Área | Estado |
 | --- | --- |

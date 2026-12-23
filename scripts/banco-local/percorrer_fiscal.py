@@ -94,6 +94,42 @@ with Ambiente(5193) as a:
         expect(adm.get_by_label("Regime tributário")).to_be_visible()
         adm.get_by_label("Regime tributário").select_option("simples")
 
+
+    def pendencias():
+        ir(adm, "/sistema/identidade-fiscal")
+        painel = adm.get_by_text("O que falta preencher")
+        expect(painel).to_be_visible()
+        expect(adm.get_by_text("Clientes sem regime tributário")).to_be_visible()
+        expect(adm.get_by_role("link", name="Abrir cadastro").first).to_be_visible()
+
+    def editor_aliquota():
+        ir(adm, "/sistema/identidade-fiscal")
+        adm.get_by_role("button", name="Nova vigência").click()
+        d = adm.get_by_role("dialog", name="Nova vigência")
+        d.get_by_label(re.compile(r"^Início da vigência")).fill("2029-01-01")
+        d.get_by_label("CBS (%)", exact=True).fill("9,9")
+        d.get_by_label(re.compile(r"^Fonte")).fill("abc")
+        d.get_by_role("button", name="Gravar").click()
+        expect(d.get_by_text("Diga de onde veio a alíquota")).to_be_visible()
+        d.get_by_label("CBS (%)", exact=True).fill("90")
+        d.get_by_label(re.compile(r"^Fonte")).fill("Teste do percurso: resolução fictícia não vale")
+        d.get_by_role("button", name="Gravar").click()
+        expect(d.get_by_text("percentual entre 0 e 50")).to_be_visible()
+        d.get_by_role("button", name="Cancelar").click()
+        # altera a de 2028, que nasce com a CBS em branco
+        adm.get_by_role("button", name="Alterar a vigência 01/01/2028 a 31/12/2028").click()
+        d = adm.get_by_role("dialog", name="Alterar alíquota")
+        d.get_by_label("CBS (%)", exact=True).fill("8,8")
+        d.get_by_role("button", name="Gravar").click()
+        expect(adm.get_by_text("Alíquota gravada")).to_be_visible()
+        expect(adm.get_by_text("8,80 %")).to_be_visible()
+        # o formulário da empresa não foi salvo junto
+        expect(adm.get_by_text("Identidade fiscal salva")).to_have_count(0)
+
+    def recepcao_sem_editor():
+        ir(rec, "/sistema/identidade-fiscal")
+        expect(rec.get_by_role("button", name="Nova vigência")).to_have_count(0)
+
     def responsivo():
         problemas = []
         for tema in ("light", "dark"):
@@ -119,5 +155,8 @@ with Ambiente(5193) as a:
     a.etapa("produto recusa CST fora do formato e grava o certo", produto_cst_errado)
     a.etapa("serviço recusa cClassTrib curto e grava o certo", servico_fiscal)
     a.etapa("cliente tem o regime tributário no cadastro", cliente_regime)
+    a.etapa("painel mostra o que falta preencher, com atalho para o cadastro", pendencias)
+    a.etapa("editor de alíquota recusa sem fonte e fora da faixa, e grava a CBS de 2028", editor_aliquota)
+    a.etapa("recepção não vê o editor de alíquota", recepcao_sem_editor)
     a.etapa("telas fiscais sem rolagem lateral em 390 e 1366, claro e escuro", responsivo)
     a.concluir()

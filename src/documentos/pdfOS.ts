@@ -62,6 +62,8 @@ export interface DadosOS {
     acrescimo: number
     total: number
     pago: number
+    /** IBS e CBS por fora, só quando o banco apurou (OS de 2027 em diante). */
+    tributos?: { ibs: number; cbs: number; comTributos: number } | null
   }
   pagamento: {
     forma: string | null
@@ -244,6 +246,11 @@ export async function pdfOS(d: DadosOS) {
   if (d.totais.desconto > 0) linhasTotais.push(['Descontos', `− ${moeda(d.totais.desconto)}`, false])
   if (d.totais.acrescimo > 0) linhasTotais.push(['Acréscimos', moeda(d.totais.acrescimo), false])
   linhasTotais.push(['Total geral', moeda(d.totais.total), true])
+  if (d.totais.tributos) {
+    linhasTotais.push(['IBS destacado', moeda(d.totais.tributos.ibs), false])
+    linhasTotais.push(['CBS destacada', moeda(d.totais.tributos.cbs), false])
+    linhasTotais.push(['Total com IBS e CBS', moeda(d.totais.tributos.comTributos), false])
+  }
   if (d.totais.pago > 0) {
     linhasTotais.push(['Recebido', moeda(d.totais.pago), false])
     linhasTotais.push([saldo > 0.005 ? 'Saldo a receber' : 'Saldo', moeda(Math.max(saldo, 0)), true])

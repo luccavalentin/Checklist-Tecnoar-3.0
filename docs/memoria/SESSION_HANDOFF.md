@@ -23,6 +23,10 @@ refatoração de design") cuida do visual, começando pela entrada. Os arquivos 
 **não** entraram no commit nem na publicação: o site foi publicado a partir do
 commit, não da pasta.
 
+**Segunda parte (mesmo dia):** editor de alíquotas, recálculo das OS em aberto
+quando a alíquota muda, painel do que falta preencher e IBS e CBS no documento e
+no PDF da OS. Migração `20261225_fiscal_recalculo_e_pendencias.sql`.
+
 ### O que foi efetivamente testado
 
 - `teste-fiscal.mjs`, 32 etapas: cálculo, nulo em vez de zero, desconto, item
@@ -178,13 +182,33 @@ os únicos lugares que carregam o caminho.
 <!-- CHECKPOINT:INICIO -->
 ## Checkpoint automático
 
-Gravado em **21/12/2026 18:21** antes de compactação automática. Só estado do Git; sem transcrição.
+Gravado em **23/12/2026 01:50** antes de compactação automática. Só estado do Git; sem transcrição.
 
 - Ramo: `main`
-- Último commit: `69a4a6e feat: banco de produção na VPS e conversa do SOS só com login`
-- Caminhos sujos: **35** (35 novos, 0 modificados)
+- Último commit: `2813492 feat: tela de acesso nova, com palco por tema e planta do freio a ar`
+- Caminhos sujos: **62** (42 novos, 20 modificados)
 
-_Nenhum arquivo rastreado modificado._
+### Arquivos modificados (rastreados)
+- `docs/memoria/CHANGELOG.md`
+- `docs/memoria/DATABASE.md`
+- `docs/memoria/DESIGN_SYSTEM.md`
+- `docs/memoria/DEVELOPMENT_STATUS.md`
+- `docs/memoria/SESSION_HANDOFF.md`
+- `package.json`
+- `scripts/banco-local/percorrer_fiscal.py`
+- `scripts/testes-checklist/teste-atendimento-funcoes.mjs`
+- `scripts/testes-checklist/teste-atendimento.mjs`
+- `scripts/testes-checklist/teste-fiscal.mjs`
+- `src/documentos/pdfOS.ts`
+- `src/fiscal/campos.ts`
+- `src/fiscal/dados.ts`
+- `src/paginas/auth/acesso.css`
+- `src/paginas/auth/usePalcoVivo.ts`
+- `src/paginas/operacao/os/DocumentoOS.tsx`
+- `src/paginas/sistema/IdentidadeFiscal.tsx`
+- `src/tipos/supabase.ts`
+- `supabase/functions/_compartilhado/atendimento/motor.ts`
+- `supabase/functions/atendimento-ia/index.ts`
 
 > Este bloco é reescrito por hook. O que foi decidido e por quê fica em
 > `DECISIONS.md` e `CURRENT_TASK.md`, escritos pelo Claude — o hook não

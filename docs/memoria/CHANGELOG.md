@@ -36,6 +36,11 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   testes de banco. Os campos fiscais têm tipos à mão em `src/tipos/fiscal.ts`.
 - Testes: `teste-fiscal.mjs` (32 etapas, entra no `npm test`) e percurso
   `scripts/banco-local/percorrer_fiscal.py` (9 etapas).
+- Segunda parte (`20261225_fiscal_recalculo_e_pendencias`): cadastrar ou alterar
+  alíquota recalcula as OS do período ainda não pagas; painel "O que falta
+  preencher" na Identidade Fiscal (`fiscal_pendencias()`); editor de alíquotas
+  com fonte obrigatória; IBS e CBS no documento e no PDF da OS, por fora do
+  Total geral, só quando apurados.
 
 ## Sessão de 21/12/2026
 

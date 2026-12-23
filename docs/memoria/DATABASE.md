@@ -105,3 +105,8 @@ banco antes das migrações, e ele tem um bloco escrito à mão no fim (`Visoes`
 atual pelo `supabase-meta` da VPS (`/generators/typescript`, PostgREST 14.18),
 mas trocar o arquivo exige antes separar esqueleto de teste e tipos de tela.
 
+`20261225_fiscal_recalculo_e_pendencias.sql`: gatilho `tributos_vigencia_recalcula_os`
+(alíquota gravada recalcula as OS da faixa com `pago_em` nulo; OS paga não muda)
+e `fiscal_pendencias()` (security definer, exige `fiscal:visualizar`, devolve só
+contagens do cadastro inteiro).
+
