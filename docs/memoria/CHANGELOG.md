@@ -25,7 +25,7 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   lojas em `docs/PUBLICACAO-LOJAS.md`.
 - App SOS pronto para as lojas no código: aviso nativo, `/excluir-conta`,
   denúncia e permissão da Tecno IA. Migração `20261228_app_nas_lojas` e funções
-  `push` e `sos-ia` **ainda não publicadas**.
+  `push` e `sos-ia` publicadas em 23/12/2026; falta ligar Firebase e Apple.
 - Corrigido: contadores de Peças em Teste ignoravam peça recebida e reprovada.
 
 ## Sessão de 23/12/2026 — tela de acesso nova

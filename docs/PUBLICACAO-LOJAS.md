@@ -20,7 +20,7 @@ Pacote: `br.com.tecnoarsistemas.sos`, versão 1.0 (1).
 3. Site do SOS e do Checklist.
 4. Pacote das lojas.
 
-Fora dessa ordem a Tecno IA do cliente para: site e função novos perguntam ao
+Os itens 1 a 3 foram feitos em 23/12/2026. Fora dessa ordem a Tecno IA do cliente para: site e função novos perguntam ao
 banco pela permissão.
 
 ## Ligar os avisos
@@ -34,7 +34,9 @@ função `push`.
 APNs (.p8). Variáveis da função: `APNS_CHAVE` (a .p8 em base64), `APNS_CHAVE_ID`,
 `APNS_TIME_ID`; `APNS_AMBIENTE=teste` só para app instalado pelo Xcode.
 
-`[?]` Conferir na VPS se o contêiner das funções recebe variáveis novas.
+Na VPS, pôr o valor no `/opt/supabase/.env` **e** listar cada nome em
+`functions: environment:` do `docker-compose.yml`: o contêiner só recebe o que
+está ali. Depois, `docker compose up -d functions`.
 
 Depois de pôr o `google-services.json`, rodar **`npm run nativo` antes do
 Gradle**. O site embutido precisa saber que o Firebase existe: sem o arquivo ele
