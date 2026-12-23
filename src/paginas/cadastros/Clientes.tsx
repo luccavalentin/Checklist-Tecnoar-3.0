@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { ROTULO_FILTRO_FISCAL, useFiltroFiscalPendente } from '@/fiscal/useFiltroPendente'
 import { mensagemErro, cn, escaparCampos, escaparHtml } from '@/lib/utils'
 import { mascaraDocumento } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
@@ -615,6 +616,7 @@ export function Clientes() {
   const [fUF, setFUF] = useState('')
   const [fSituacao, setFSituacao] = useState<'' | SituacaoRegistro>('ativo')
   const [fTag, setFTag] = useState('')
+  const [fFiscal, removerFiltroFiscal] = useFiltroFiscalPendente()
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
   const [mostrarExport, setMostrarExport] = useState(false)
 
@@ -674,13 +676,14 @@ export function Clientes() {
       if (fUF) r = r.eq('uf', fUF)
       if (fSituacao) r = r.eq('situacao', fSituacao)
       if (fTag) r = r.eq('cliente_tags.tag_id', fTag)
+      if (fFiscal) r = r.is('regime_tributario', null)
       return r
     },
-    [ctrl.busca, fTipo, fUF, fSituacao, fTag],
+    [ctrl.busca, fTipo, fUF, fSituacao, fTag, fFiscal],
   )
 
   const lista = useListagem<ClienteListado>({
-    chave: ['clientes', 'lista', ctrl.busca, fTipo, fUF, fSituacao, fTag, ctrl.pagina, ctrl.porPagina],
+    chave: ['clientes', 'lista', ctrl.busca, fTipo, fUF, fSituacao, fTag, fFiscal, ctrl.pagina, ctrl.porPagina],
     tabela: 'clientes',
     select: fTag ? SELECT_LISTA.replace('cliente_tags (', 'cliente_tags!inner (') : SELECT_LISTA,
     filtrar,
@@ -719,10 +722,11 @@ export function Clientes() {
 
   const limparFiltros = () => {
     setFTipo(''); setFUF(''); setFSituacao('ativo'); setFTag('')
+    if (fFiscal) removerFiltroFiscal()
     ctrl.reiniciar()
   }
 
-  const temFiltros = fTipo || fUF || fSituacao !== 'ativo' || fTag
+  const temFiltros = fTipo || fUF || fSituacao !== 'ativo' || fTag || fFiscal
 
   if (!podeVer) {
     return (
@@ -823,7 +827,7 @@ export function Clientes() {
           Filtros
           {temFiltros && (
             <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[12px] font-bold text-white">
-              {[fTipo, fUF, fSituacao !== 'ativo', fTag].filter(Boolean).length}
+              {[fTipo, fUF, fSituacao !== 'ativo', fTag, fFiscal].filter(Boolean).length}
             </span>
           )}
         </button>
@@ -880,6 +884,7 @@ export function Clientes() {
           {fUF && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">UF: {fUF}<button onClick={() => { setFUF(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
           {fSituacao !== 'ativo' && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{fSituacao === 'inativo' ? 'Inativos' : 'Todos'}<button onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
           {fTag && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{tags.data?.find((t) => t.id === fTag)?.nome}<button onClick={() => { setFTag(''); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
+          {fFiscal && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px]">{ROTULO_FILTRO_FISCAL}<button aria-label="Tirar o filtro sem dado fiscal" onClick={() => { removerFiltroFiscal(); ctrl.reiniciar() }}><X className="size-2.5" /></button></span>}
         </div>
       )}
 

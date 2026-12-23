@@ -277,6 +277,11 @@ Como os eventos são gerados pelo próprio uso do sistema, **a qualidade do
 indicador depende da disciplina do preenchimento**. Apontamento não registrado
 é hora que não aparece em lugar nenhum.
 
+**Débitos de IBS e CBS** — quanto de IBS e de CBS foi destacado nas OS de cada
+mês, a partir de 2027. É a soma dos débitos, **não** a apuração do período: o
+sistema não emite nota nem guarda o crédito das notas de entrada, então o valor
+a recolher sai da contabilidade.
+
 ---
 
 ## 13. Inteligência
@@ -296,10 +301,41 @@ Precisa ser configurado em Sistema → Integrações por quem tem permissão.
 Área administrativa.
 
 - **Dados da Empresa** — informações que saem nos documentos.
+- **Identidade Fiscal** — CNPJ, regime e alíquotas de IBS e CBS (ver abaixo).
 - **Perfis e Permissões** — o que cada perfil pode fazer.
 - **Exceções por usuário** — ajuste individual fora do perfil.
 - **Integrações** — conexão com o ERP Omie e com a IA.
 - **Configurações** — preferências, incluindo tema claro ou escuro.
+
+### Reforma tributária (IBS e CBS)
+
+A partir de **1º de janeiro de 2027**, cada OS passa a mostrar o IBS e a CBS
+calculados **por fora** do valor cobrado: o Total geral continua o mesmo, e o
+documento da OS mostra logo abaixo o IBS, a CBS e o total com os dois. Quem
+calcula é o banco, na hora em que um item entra, muda ou sai da OS; ninguém
+digita esses valores.
+
+Antes da primeira OS de 2027, preencha em **Sistema → Identidade Fiscal**:
+
+1. **CNPJ, razão social e regime tributário** da Tecnoar.
+2. Confira o quadro **O que falta preencher**. Ele conta os cadastros ativos
+   sem dado fiscal; **Ver quais** abre a lista já filtrada.
+3. Nos cadastros, peça à contabilidade e preencha:
+   - **Clientes** — o regime tributário (decide se o cliente aproveita crédito);
+   - **Peças** — NCM, CST e classificação tributária (cClassTrib);
+   - **Serviços** — código da NFS-e, CST e classificação tributária.
+
+**Alíquotas.** As de 2027 já vêm cadastradas, cada uma com a fonte (lei ou
+resolução do Senado). Quando sair a CBS de 2028, use **Alterar** na linha de
+2028 ou **Nova vigência** para outro período. A fonte é obrigatória. Ao gravar,
+as OS daquele período **que ainda não foram pagas** são recalculadas; OS paga
+fica como foi cobrada.
+
+Sem alíquota para a data, a OS fica **sem apuração** e aparece um aviso na aba
+Pagamento. O sistema nunca grava zero no lugar de um imposto que não conhece.
+
+Só os perfis com o recurso **fiscal** veem essas telas (hoje, Administrador e
+Gestão). *Configurar* permite editar; *visualizar*, só consultar.
 
 ### Sobre permissões
 

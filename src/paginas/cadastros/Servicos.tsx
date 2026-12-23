@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
 import { moeda, paraNumero } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
+import { ROTULO_FILTRO_FISCAL, useFiltroFiscalPendente } from '@/fiscal/useFiltroPendente'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
@@ -63,6 +64,7 @@ export function Servicos() {
   const ctrl = useControleListagem(25)
   const [fSituacao, setFSituacao] = useState<'todas' | SituacaoRegistro>('ativo')
   const [fEspecialidade, setFEspecialidade] = useState<string | null>(null)
+  const [fFiscal, removerFiltroFiscal] = useFiltroFiscalPendente()
   const [editando, setEditando] = useState<ServicoListado | null>(null)
   const [criando, setCriando] = useState(false)
   const [alvo, setAlvo] = useState<ServicoListado | null>(null)
@@ -95,13 +97,14 @@ export function Servicos() {
       if (t.length >= 2) r = r.or(`codigo.ilike.%${t}%,descricao.ilike.%${t}%`)
       if (fSituacao !== 'todas') r = r.eq('situacao', fSituacao)
       if (fEspecialidade) r = r.eq('especialidade_id', fEspecialidade)
+      if (fFiscal) r = r.or('codigo_servico.is.null,cst.is.null,classificacao_tributaria.is.null')
       return r
     },
-    [ctrl.busca, fSituacao, fEspecialidade],
+    [ctrl.busca, fSituacao, fEspecialidade, fFiscal],
   )
 
   const lista = useListagem<ServicoListado>({
-    chave: ['servicos', 'lista', ctrl.busca, fSituacao, fEspecialidade, ctrl.pagina, ctrl.porPagina],
+    chave: ['servicos', 'lista', ctrl.busca, fSituacao, fEspecialidade, fFiscal, ctrl.pagina, ctrl.porPagina],
     tabela: 'servicos',
     select: SELECT_LISTA,
     filtrar,
@@ -191,6 +194,7 @@ export function Servicos() {
   const chips = [
     fSituacao !== 'ativo' && { id: 's', rotulo: `Situação: ${fSituacao === 'todas' ? 'Todas' : 'Inativo'}`, aoRemover: () => setFSituacao('ativo') },
     fEspecialidade && { id: 'e', rotulo: 'Especialidade filtrada', aoRemover: () => setFEspecialidade(null) },
+    fFiscal && { id: 'fiscal', rotulo: ROTULO_FILTRO_FISCAL, aoRemover: removerFiltroFiscal },
   ].filter(Boolean) as Array<{ id: string; rotulo: string; aoRemover: () => void }>
 
   const colunas: Array<Coluna<ServicoListado>> = [
@@ -239,7 +243,7 @@ export function Servicos() {
           aoBuscar={ctrl.setBusca}
           placeholder="Buscar por código ou descrição"
           chips={chips}
-          aoLimpar={chips.length ? () => { setFSituacao('ativo'); setFEspecialidade(null); ctrl.reiniciar() } : undefined}
+          aoLimpar={chips.length ? () => { setFSituacao('ativo'); setFEspecialidade(null); if (fFiscal) removerFiltroFiscal(); ctrl.reiniciar() } : undefined}
           aoAtualizar={lista.recarregar}
           atualizando={lista.buscando}
           filtros={

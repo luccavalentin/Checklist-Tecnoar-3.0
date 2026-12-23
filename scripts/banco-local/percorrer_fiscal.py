@@ -86,7 +86,7 @@ with Ambiente(5193) as a:
         d.get_by_label("Classificação tributária").fill("000001")
         d.get_by_label("Código do serviço").fill("14.01")
         d.get_by_role("button", name="Salvar").click()
-        expect(adm.get_by_text("Serviço cadastrado")).to_be_visible()
+        expect(adm.get_by_text("Serviço cadastrado").first).to_be_visible()
 
     def cliente_regime():
         ir(adm, "/cadastros/clientes")
@@ -100,7 +100,24 @@ with Ambiente(5193) as a:
         painel = adm.get_by_text("O que falta preencher")
         expect(painel).to_be_visible()
         expect(adm.get_by_text("Clientes sem regime tributário")).to_be_visible()
-        expect(adm.get_by_role("link", name="Abrir cadastro").first).to_be_visible()
+        linha = adm.get_by_role("listitem").filter(has_text="Peças sem NCM")
+        linha.get_by_role("link", name="Ver quais").click()
+        adm.wait_for_url("**/cadastros/produtos?fiscal=pendente")
+        expect(adm.get_by_text("Sem dado fiscal").first).to_be_visible()
+        # o filtro roda no banco sem erro e acha a peça sem NCM
+        adm.wait_for_load_state("networkidle")
+        expect(adm.get_by_role("button", name="Tentar novamente")).to_have_count(0)
+        expect(adm.get_by_text("Nenhum resultado")).to_have_count(0)
+        # tirar o filtro limpa a URL
+        adm.get_by_role("button", name="Remover filtro Sem dado fiscal").click()
+        expect(adm).not_to_have_url(re.compile("fiscal=pendente"))
+        ir(adm, "/cadastros/clientes?fiscal=pendente")
+        expect(adm.get_by_text("Sem dado fiscal").first).to_be_visible()
+        adm.wait_for_load_state("networkidle")
+        expect(adm.get_by_role("button", name="Tentar novamente")).to_have_count(0)
+        ir(adm, "/cadastros/servicos?fiscal=pendente")
+        adm.wait_for_load_state("networkidle")
+        expect(adm.get_by_role("button", name="Tentar novamente")).to_have_count(0)
 
     def editor_aliquota():
         ir(adm, "/sistema/identidade-fiscal")

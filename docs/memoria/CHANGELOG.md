@@ -41,6 +41,10 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   preencher" na Identidade Fiscal (`fiscal_pendencias()`); editor de alíquotas
   com fonte obrigatória; IBS e CBS no documento e no PDF da OS, por fora do
   Total geral, só quando apurados.
+- Acabamento: "Ver quais" no painel abre Clientes, Peças ou Serviços já
+  filtrados por `?fiscal=pendente` (chip "Sem dado fiscal"); manual do usuário
+  ganhou a seção da reforma; editor de alíquota passou a preencher os valores
+  antes da pintura (com `useEffect`, digitação rápida podia ser apagada).
 
 ## Sessão de 21/12/2026
 

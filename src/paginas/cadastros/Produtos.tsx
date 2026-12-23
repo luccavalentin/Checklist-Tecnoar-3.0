@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { moeda, numeroBR, paraNumero } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
+import { ROTULO_FILTRO_FISCAL, useFiltroFiscalPendente } from '@/fiscal/useFiltroPendente'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
@@ -114,6 +115,7 @@ export function Produtos() {
   const [fFornecedor, setFFornecedor] = useState<string | null>(null)
   const [fEstoque, setFEstoque] = useState<'' | 'sem' | 'critico'>('')
   const [fOmie, setFOmie] = useState<'' | 'nao_enviados' | 'com_erro'>('')
+  const [fFiscal, removerFiltroFiscal] = useFiltroFiscalPendente()
   const [editando, setEditando] = useState<ProdutoListado | null>(null)
   const [criando, setCriando] = useState(false)
   const [alvo, setAlvo] = useState<ProdutoListado | null>(null)
@@ -168,13 +170,14 @@ export function Produtos() {
       if (fEstoque === 'critico') r = r.gt('estoque_minimo', 0)
       if (fOmie === 'nao_enviados') r = r.is('omie_id', null)
       if (fOmie === 'com_erro') r = r.not('omie_erro', 'is', null)
+      if (fFiscal) r = r.or('ncm.is.null,ncm.eq.,cst.is.null,classificacao_tributaria.is.null')
       return r
     },
-    [ctrl.busca, fSituacao, fFornecedor, fEstoque, fOmie],
+    [ctrl.busca, fSituacao, fFornecedor, fEstoque, fOmie, fFiscal],
   )
 
   const lista = useListagem<ProdutoListado>({
-    chave: ['produtos', 'lista', ctrl.busca, fSituacao, fFornecedor, fEstoque, fOmie, ctrl.pagina, ctrl.porPagina],
+    chave: ['produtos', 'lista', ctrl.busca, fSituacao, fFornecedor, fEstoque, fOmie, fFiscal, ctrl.pagina, ctrl.porPagina],
     tabela: 'produtos',
     select: SELECT_LISTA,
     filtrar,
@@ -307,6 +310,7 @@ export function Produtos() {
     fEstoque === 'critico' && { id: 'e', rotulo: 'Com estoque mínimo definido', aoRemover: () => setFEstoque('') },
     fOmie === 'nao_enviados' && { id: 'o', rotulo: 'Ainda não estão na Omie', aoRemover: () => setFOmie('') },
     fOmie === 'com_erro' && { id: 'o', rotulo: 'Recusados pela Omie', aoRemover: () => setFOmie('') },
+    fFiscal && { id: 'fiscal', rotulo: ROTULO_FILTRO_FISCAL, aoRemover: removerFiltroFiscal },
   ].filter(Boolean) as Array<{ id: string; rotulo: string; aoRemover: () => void }>
 
   const limparTudo = () => {
@@ -314,6 +318,7 @@ export function Produtos() {
     setFFornecedor(null)
     setFEstoque('')
     setFOmie('')
+    if (fFiscal) removerFiltroFiscal()
     ctrl.reiniciar()
   }
 

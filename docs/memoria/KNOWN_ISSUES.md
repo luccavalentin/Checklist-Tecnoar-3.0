@@ -24,6 +24,19 @@ a cópia nascer correta.
 
 ## Armadilhas que já custaram tempo (não repetir)
 
+- **Gemini com raciocínio gasta o teto de saída** (corrigido em `motor.ts`,
+  23/12/2026). Os tokens de pensamento contam em `maxOutputTokens`: o JSON da
+  resposta saía cortado (`MAX_TOKENS`) e virava "formato inesperado". Os apelidos
+  `-latest` não recebiam ajuste de raciocínio. Agora há folga de 2.048 tokens,
+  ajuste por família (2.5 `thinkingBudget`, 3.x `thinkingLevel`) e erro claro
+  quando corta.
+- **A chave do Gemini da produção é do plano gratuito** (conferido 23/12/2026):
+  15 pedidos por minuto por modelo e "You exceeded your current quota" em
+  rajada. `gemini-flash-latest`, o modelo configurado, respondeu 503 "high
+  demand" e passou de 20 s. Com a IA ligada para clientes, isso vira resposta
+  da reserva ou conversa jogada para a equipe. Precisa de chave com cobrança.
+- **Bateria da IA no plano gratuito:** rodar com `--rpm=14`. Sem isso, metade
+  das respostas cai na reserva e a medição de variação mistura dois modelos.
 - **Camada com `animation-delay` e sem estado parado mostra o valor natural
   durante o atraso.** A lavagem laranja do acesso tinha 6 s de atraso e
   nenhuma `opacity` própria: ficava em 1 e tingia o palco de marrom. Toda
@@ -111,4 +124,10 @@ Com mais de uma sessão na mesma pasta, uma pode desfazer o trabalho da outra
 com `git checkout` ou apagando arquivo. Já aconteceu com os arquivos fiscais.
 Commitar cedo protege, e `deploy/publicar.sh` empacota a pasta, não o commit:
 publique de um `git archive HEAD`.
+
+### Prettier sem configuração muda o estilo do projeto
+
+O repositório não tem `.prettierrc`. `npx prettier --write` puro põe ponto e
+vírgula e aspas duplas. Se for formatar, usar
+`--no-semi --single-quote --print-width 120 --trailing-comma all`.
 
