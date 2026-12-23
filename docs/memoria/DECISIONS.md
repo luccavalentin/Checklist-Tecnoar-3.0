@@ -83,3 +83,16 @@ em UTC, uma OS aberta às 22h de 31/12/2026 já pegaria a alíquota de 2027.
 mesmo número de antes. Sem alíquota para a data, as colunas ficam nulas, nunca
 zero. IBS e CBS nunca se somam numa coluna só (LC 214/2025, art. 47, § 1º, I).
 
+**Regime manda no destaque.** Regime em branco não apura e diz o motivo; Simples
+só destaca a partir de `ibs_cbs_por_fora_desde`; MEI e não contribuinte não
+destacam. **Por quê:** no Simples o IBS e a CBS vão dentro do DAS (LC 214/2025,
+art. 41), e supor o regime regular cobraria do cliente um tributo indevido.
+
+**Classificação sem regra não apura; item sem classificação usa a alíquota cheia
+e é contado na tela.** CST de diferimento, suspensão, monofásico e alíquota fixa
+são recusados na tabela. **Por quê:** é melhor ficar em branco do que calcular
+errado, e a regra geral da lei é a tributação integral.
+
+Desconto e acréscimo da OS são rateados entre os itens, e a soma dos itens fecha
+com o total. OS paga não muda, mesmo que o regime ou a regra mudem depois.
+

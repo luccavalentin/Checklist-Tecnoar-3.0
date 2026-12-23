@@ -10,7 +10,11 @@ export function validarCamposFiscais(cst: string, classificacao: string) {
   const k = classificacao.trim()
   if (c && !/^\d{3}$/.test(c)) throw new Error('O CST do IBS e CBS tem 3 dígitos, só números.')
   if (k && !/^\d{6}$/.test(k)) throw new Error('A classificação tributária (cClassTrib) tem 6 dígitos, só números.')
-  return { cst: c || null, classificacao_tributaria: k || null }
+  if (c && k && k.slice(0, 3) !== c) {
+    throw new Error(`A classificação ${k} é do CST ${k.slice(0, 3)}, mas o CST informado é ${c}.`)
+  }
+  /* Os três primeiros dígitos da classificação são o CST: não se pede duas vezes. */
+  return { cst: c || (k ? k.slice(0, 3) : null), classificacao_tributaria: k || null }
 }
 
 /**

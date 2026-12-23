@@ -31,6 +31,8 @@ export interface EmpresaFiscal {
   municipio: string | null
   uf: string | null
   procedimento_split: ProcedimentoSplit
+  /** Só no Simples: desde quando IBS e CBS são recolhidos fora do DAS. */
+  ibs_cbs_por_fora_desde: string | null
   updated_at: string
 }
 
@@ -76,6 +78,31 @@ export interface TributosOS {
   valor_cbs: number | null
   valor_com_tributos: number | null
   tributos_apurados_em: string | null
+  tributos_situacao: SituacaoTributos | null
+  /** Itens apurados pela alíquota cheia por não terem cClassTrib no cadastro. */
+  tributos_itens_sem_classificacao: number | null
+}
+
+/** Por que a OS tem ou não tem IBS e CBS. Quem decide é o banco. */
+export type SituacaoTributos =
+  | 'apurado'
+  | 'sem_aliquota'
+  | 'empresa_sem_regime'
+  | 'regime_fora_da_data'
+  | 'regime_sem_destaque'
+  | 'classificacao_sem_regra'
+
+/**
+ * Redução de alíquota de um cClassTrib. Os três primeiros dígitos são o CST, e a
+ * redução é em % da alíquota: 60 quer dizer que se paga 40% dela.
+ */
+export interface ClassificacaoTributaria {
+  codigo: string
+  descricao: string
+  reducao_ibs: number
+  reducao_cbs: number
+  fonte: string
+  created_at: string
 }
 
 export const ROTULOS_REGIME: Record<RegimeTributario, string> = {

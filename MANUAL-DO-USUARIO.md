@@ -317,7 +317,13 @@ digita esses valores.
 
 Antes da primeira OS de 2027, preencha em **Sistema → Identidade Fiscal**:
 
-1. **CNPJ, razão social e regime tributário** da Tecnoar.
+1. **CNPJ, razão social e regime tributário** da Tecnoar. Sem o regime, nenhuma
+   OS de 2027 mostra IBS e CBS, e a aba Pagamento diz o motivo.
+   - **Regime regular:** a OS destaca IBS e CBS.
+   - **Simples Nacional:** a OS não destaca, porque o recolhimento é dentro do
+     DAS. Se a Tecnoar tiver optado por recolher IBS e CBS fora do DAS, informe a
+     data em **IBS e CBS fora do DAS desde** (1º de janeiro ou 1º de julho).
+   - **MEI e não contribuinte:** a OS não destaca.
 2. Confira o quadro **O que falta preencher**. Ele conta os cadastros ativos
    sem dado fiscal; **Ver quais** abre a lista já filtrada.
 3. Nos cadastros, peça à contabilidade e preencha:
@@ -330,6 +336,20 @@ resolução do Senado). Quando sair a CBS de 2028, use **Alterar** na linha de
 2028 ou **Nova vigência** para outro período. A fonte é obrigatória. Ao gravar,
 as OS daquele período **que ainda não foram pagas** são recalculadas; OS paga
 fica como foi cobrada.
+
+**Classificações tributárias.** O cClassTrib do cadastro da peça ou do serviço
+diz quanto da alíquota se aplica, conforme o quadro **Classificações
+tributárias** da Identidade Fiscal. Só a tributação integral (000001) já vem
+cadastrada; as outras entram em **Nova classificação**, com a redução e a fonte
+que a contabilidade informar. São aceitos os CST 000, 200, 400 e 410. Os demais
+têm cálculo próprio, que o sistema não faz.
+
+- Item **sem** classificação é calculado pela alíquota cheia, e a OS avisa
+  quantos itens estão nessa situação.
+- Item com classificação que **não está no quadro** deixa a OS sem apuração até
+  a regra ser cadastrada.
+
+O sistema **não emite** nota fiscal e não controla os créditos das compras.
 
 Sem alíquota para a data, a OS fica **sem apuração** e aparece um aviso na aba
 Pagamento. O sistema nunca grava zero no lugar de um imposto que não conhece.

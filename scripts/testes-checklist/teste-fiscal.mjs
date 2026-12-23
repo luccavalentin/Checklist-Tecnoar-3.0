@@ -139,6 +139,24 @@ const lerOS = async (id) => (await como(null,
 
 const os2027 = await novaOS('2027-03-10 09:00-03')
 
+const situacao = async (id) => {
+  const [r] = await como(null,
+    `select tributos_situacao s, tributos_itens_sem_classificacao q, valor_cbs from ordens_servico where id = $1`, [id])
+  return [r.s, r.q, n(r.valor_cbs)]
+}
+
+await etapa('sem o regime da Tecnoar, a OS de 2027 não apura e diz por quê', async () => {
+  const os = await novaOS('2027-02-10 09:00-03')
+  await como(ids.admin,
+    `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 1000)`, [os])
+  igual(await situacao(os), ['empresa_sem_regime', null, null], 'OS sem regime')
+  await db.query(`update empresa_fiscal set regime = 'regular' where unica`)
+  igual(await situacao(os), ['apurado', 1, 104], 'depois de informar o regime')
+  await como(null, `delete from os_produtos where os_id = $1`, [os])
+  await db.query(`update ordens_servico set situacao = 'inativo' where id = $1`, [os])
+  return 'em branco não apura; ao informar o regime, recalcula sozinha'
+})
+
 await etapa('OS de 2027: o tributo sai por fora e bate com a alíquota', async () => {
   await como(ids.admin,
     `insert into os_produtos (os_id, descricao, quantidade, valor_unitario)
@@ -330,7 +348,8 @@ await etapa('inserir item com IBS inventado não pega', async () => {
   const [p] = await como(null,
     `select base_fiscal::float8 base, valor_ibs::float8 ibs, valor_cbs::float8 cbs
        from os_produtos where os_id = $1 and descricao = 'Lona'`, [os2027])
-  igual([n(p.base), n(p.ibs), n(p.cbs)], [100, 0.1, 10.4], 'destaque do item novo')
+  // 100 de 1.100 em itens, com 300 de desconto na OS: a parte dele é 72,73.
+  igual([n(p.base), n(p.ibs), n(p.cbs)], [72.73, 0.07, 7.56], 'destaque do item novo')
   return 'o item saiu com o cálculo do banco'
 })
 
@@ -340,8 +359,8 @@ await etapa('editar item tentando zerar o destaque não pega', async () => {
   const [p] = await como(null,
     `select valor_ibs::float8 ibs, valor_cbs::float8 cbs from os_produtos
       where os_id = $1 and descricao = 'Lona'`, [os2027])
-  igual([n(p.ibs), n(p.cbs)], [0.1, 10.4], 'destaque depois da tentativa')
-  return 'continua 0,10 e 10,40'
+  igual([n(p.ibs), n(p.cbs)], [0.07, 7.56], 'destaque depois da tentativa')
+  return 'continua 0,07 e 7,56'
 })
 
 await etapa('ninguém de fora chama a apuração na mão', async () => {
@@ -515,6 +534,212 @@ await etapa('as pendências contam o que falta, para quem tem a permissão', asy
     if (/aceitou/.test(e.message)) throw e
   }
   return { clientes_sem_regime: p.clientes_sem_regime, produtos_sem_cst: p.produtos_sem_cst }
+})
+
+/* ───────────────────────────────── regime e classificação (20261227) */
+
+const empresa = (campos) => comoPapel(ids.admin, `update empresa_fiscal set ${campos} where unica returning regime`)
+const somaItens = async (os) => (await como(null,
+  `select sum(base_fiscal)::float8 base, sum(valor_ibs)::float8 ibs, sum(valor_cbs)::float8 cbs from (
+     select base_fiscal, valor_ibs, valor_cbs from os_produtos where os_id = $1
+     union all select base_fiscal, valor_ibs, valor_cbs from os_servicos where os_id = $1) x`, [os]))[0]
+const novaPeca = (codigo, cst, classe) => um(null,
+  `insert into produtos (codigo, descricao, cst, classificacao_tributaria) values ($1, $1, $2, $3) returning id`,
+  [codigo, cst, classe])
+const porPeca = (os, produto, valor) => como(ids.admin,
+  `insert into os_produtos (os_id, produto_id, descricao, quantidade, valor_unitario) values ($1, $2, 'Peça', 1, $3)`,
+  [os, produto, valor])
+
+await etapa('Simples dentro do DAS, MEI e não contribuinte não destacam', async () => {
+  const os = await novaOS('2027-09-10 09:00-03')
+  await como(ids.admin,
+    `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 1000)`, [os])
+  igual(await situacao(os), ['apurado', 1, 104], 'regime regular')
+  for (const r of ['simples', 'mei', 'nao_contribuinte']) {
+    await empresa(`regime = '${r}'`)
+    igual(await situacao(os), ['regime_sem_destaque', null, null], r)
+  }
+  ids.osRegime = os
+  return 'os três sem destaque, com o motivo gravado'
+})
+
+await etapa('Simples com IBS e CBS por fora destaca só a partir do semestre da opção', async () => {
+  const antes = await novaOS('2027-06-30 22:30-03')
+  await como(ids.admin,
+    `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 1000)`, [antes])
+  await empresa(`regime = 'simples', ibs_cbs_por_fora_desde = '2027-07-01'`)
+  igual(await situacao(ids.osRegime), ['apurado', 1, 104], 'setembro')
+  igual(await situacao(antes), ['regime_sem_destaque', null, null], '30 de junho à noite')
+  return 'junho dentro do DAS, setembro por fora'
+})
+
+await etapa('opção por fora só existe no Simples e só começa em janeiro ou julho', async () => {
+  for (const c of [`ibs_cbs_por_fora_desde = '2027-03-15'`, `regime = 'regular'`, `regime = 'mei'`, `regime = null`]) {
+    let passou = false
+    try { await empresa(c); passou = true } catch (e) { if (!/empresa_fiscal_opcao_por_fora/.test(e.message)) throw e }
+    if (passou) throw new Error('aceitou ' + c)
+  }
+  await empresa(`regime = 'regular', ibs_cbs_por_fora_desde = null`)
+  return '4 combinações recusadas'
+})
+
+await etapa('regime novo não apaga o que foi apurado no regime anterior', async () => {
+  const marco = await novaOS('2027-03-20 09:00-03')
+  await como(ids.admin,
+    `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 1000)`, [marco])
+  await empresa(`regime = 'simples', regime_desde = '2027-08-01'`)
+  igual(await situacao(marco), ['apurado', 1, 104], 'março, no regime antigo')
+  igual(await situacao(ids.osRegime), ['regime_sem_destaque', null, null], 'setembro, no novo')
+  await empresa(`regime = 'regular', regime_desde = null`)
+  igual(await situacao(ids.osRegime), ['apurado', 1, 104], 'de volta ao regular')
+  return 'março preservado'
+})
+
+await etapa('classificação com redução de 60% paga 40% da alíquota', async () => {
+  const os = await novaOS('2027-10-01 09:00-03')
+  const integral = await novaPeca('FISC-INT', '000', '000001')
+  ids.reduzida = await novaPeca('FISC-RED', '200', '200999')
+  await porPeca(os, integral, 1000)
+  igual(await situacao(os), ['apurado', 0, 104], 'só a integral')
+  await porPeca(os, ids.reduzida, 1000)
+  igual(await situacao(os), ['classificacao_sem_regra', null, null], 'código sem regra')
+  await comoPapel(ids.admin,
+    `insert into classificacoes_tributarias (codigo, descricao, reducao_ibs, reducao_cbs, fonte)
+     values ('200999', 'Redução de teste', 60, 60, 'Teste automático')`)
+  const o = await lerOS(os)
+  igual([n(o.base), n(o.ibs), n(o.cbs), n(o.com_tributos)], [2000, 1.4, 145.6, 2147], 'com a regra cadastrada')
+  ids.osClasse = os
+  return 'sem regra não apura; com a regra, 104,00 + 41,60'
+})
+
+await etapa('item isento não entra na base nem no tributo', async () => {
+  await comoPapel(ids.admin,
+    `insert into classificacoes_tributarias (codigo, descricao, reducao_ibs, reducao_cbs, fonte)
+     values ('410999', 'Não incidência de teste', 100, 100, 'Teste automático')`)
+  await porPeca(ids.osClasse, await novaPeca('FISC-ISE', '410', '410999'), 500)
+  const o = await lerOS(ids.osClasse)
+  igual([n(o.total), n(o.base), n(o.cbs), n(o.com_tributos)], [2500, 2000, 145.6, 2647], 'OS com item isento')
+  return 'total 2.500, base 2.000'
+})
+
+await etapa('desconto e acréscimo são rateados, e a soma dos itens fecha com a OS', async () => {
+  const os = await novaOS('2027-10-05 09:00-03')
+  const integral = await novaPeca('FISC-INT2', '000', '000001')
+  for (let i = 1; i <= 37; i++) await porPeca(os, i % 3 ? integral : ids.reduzida, 7.77 * i + 0.01)
+  await como(ids.admin,
+    `insert into os_servicos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Mão de obra', 1, 333.33)`, [os])
+  for (const [d, a] of [[0, 0], [123.45, 0], [0, 77.77], [1000, 0.01]]) {
+    await db.query(`update ordens_servico set desconto = $2, acrescimo = $3 where id = $1`, [os, d, a])
+    await como(ids.admin, `select recalcular_totais_os($1)`, [os])
+    const [o, s] = [await lerOS(os), await somaItens(os)]
+    const r = (v) => Math.round(n(v) * 100)
+    igual([r(s.base), r(s.ibs), r(s.cbs)], [r(o.base), r(o.ibs), r(o.cbs)], `soma com desconto ${d} e acréscimo ${a}`)
+    igual(r(o.base), r(o.total), 'base = total da OS')
+  }
+  const neg = await um(null,
+    `select count(*)::int from os_produtos where os_id = $1 and least(base_fiscal, valor_ibs, valor_cbs) < 0`, [os])
+  igual(neg, 0, 'itens com valor negativo')
+  return '38 itens, 4 combinações, zero centavo de diferença'
+})
+
+await etapa('desconto maior que a OS e OS sem item não quebram o cálculo', async () => {
+  const os = await novaOS('2027-10-06 09:00-03')
+  await como(ids.admin, `update ordens_servico set acrescimo = 100 where id = $1`, [os])
+  await como(ids.admin, `select recalcular_totais_os($1)`, [os])
+  igual(await situacao(os), ['apurado', 0, 10.4], 'só acréscimo')
+  await como(ids.admin,
+    `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 50)`, [os])
+  await como(ids.admin, `update ordens_servico set desconto = 9999 where id = $1`, [os])
+  await como(ids.admin, `select recalcular_totais_os($1)`, [os])
+  const o = await lerOS(os)
+  igual([n(o.total), n(o.base), n(o.cbs)], [0, 0, 0], 'total zerado pelo desconto')
+  return 'sem divisão por zero'
+})
+
+await etapa('mudar a classificação no cadastro refaz a OS em aberto, não a paga', async () => {
+  const peca = await novaPeca('FISC-MUDA', '000', '000001')
+  const aberta = await novaOS('2027-11-01 09:00-03')
+  const paga = await novaOS('2027-11-02 09:00-03')
+  for (const os of [aberta, paga]) await porPeca(os, peca, 1000)
+  await db.query(`update ordens_servico set pago_em = now() where id = $1`, [paga])
+  await db.query(`update produtos set cst = '200', classificacao_tributaria = '200999' where id = $1`, [peca])
+  igual([(await situacao(aberta))[2], (await situacao(paga))[2]], [41.6, 104], 'aberta e paga')
+  const [c] = await como(null, `select classificacao_tributaria c from os_produtos where os_id = $1`, [paga])
+  igual(c.c, '000001', 'classificação guardada na OS paga')
+  await comoPapel(ids.admin, `update classificacoes_tributarias set reducao_cbs = 50 where codigo = '200999'`)
+  igual([(await situacao(aberta))[2], (await situacao(paga))[2]], [52, 104], 'depois de mudar a regra')
+  return 'a paga ficou como foi cobrada'
+})
+
+await etapa('OS aberta em dezembro e encerrada em janeiro conta em 2027', async () => {
+  const os = await novaOS('2026-12-30 09:00-03')
+  await como(ids.admin,
+    `insert into os_produtos (os_id, descricao, quantidade, valor_unitario) values ($1, 'Lona', 1, 1000)`, [os])
+  igual(await situacao(os), ['sem_aliquota', null, null], 'ainda aberta')
+  await db.query(`update ordens_servico set pago_em = '2027-01-04 10:00-03' where id = $1`, [os])
+  await db.query(`update ordens_servico set encerrada_em = '2027-01-04 11:00-03' where id = $1`, [os])
+  igual(await situacao(os), ['apurado', 1, 104], 'depois de encerrar')
+  await db.query(`update ordens_servico set encerrada_em = null where id = $1`, [os])
+  igual((await situacao(os))[2], 104, 'reabrir uma paga não apaga o tributo cobrado')
+  return 'a data do encerramento vale'
+})
+
+await etapa('regra incoerente ou de cálculo próprio é recusada', async () => {
+  const ruins = [
+    ['000002', 30, 0, 'integral com redução'], ['200001', 0, 0, 'reduzida sem redução'],
+    ['410001', 0, 0, 'imune pagando'], ['620001', 0, 0, 'monofásica'], ['510001', 50, 50, 'diferimento'],
+    ['200002', 101, 0, 'redução acima de 100'], ['200003', -1, 10, 'redução negativa'], ['20', 10, 10, 'código curto'],
+  ]
+  for (const [c, i, b, oque] of ruins) {
+    let passou = false
+    try {
+      await comoPapel(ids.admin,
+        `insert into classificacoes_tributarias (codigo, descricao, reducao_ibs, reducao_cbs, fonte)
+         values ($1, 'Teste', $2, $3, 'Teste automático')`, [c, i, b])
+      passou = true
+    } catch (e) { if (!/violates check/.test(e.message)) throw e }
+    if (passou) throw new Error('aceitou ' + oque)
+  }
+  let contradiz = false
+  try { await novaPeca('FISC-X', '000', '200999'); contradiz = true } catch (e) { if (!/cst_da_classificacao/.test(e.message)) throw e }
+  if (contradiz) throw new Error('aceitou CST 000 com cClassTrib 200')
+  return ruins.length + 1 + ' recusadas'
+})
+
+await etapa('sem permissão fiscal, ninguém lê nem muda as regras, nem forja a situação', async () => {
+  for (const uid of [ids.atendente, null]) {
+    igual((await comoPapel(uid, `select count(*)::int n from classificacoes_tributarias`))[0].n, 0, 'leitura')
+    let entrou = false
+    try {
+      await comoPapel(uid, `insert into classificacoes_tributarias (codigo, descricao, reducao_ibs, reducao_cbs, fonte)
+        values ('200888', 'Invasão', 100, 100, 'ninguém')`)
+      entrou = true
+    } catch (e) { if (!/row-level security|permission denied/.test(e.message)) throw e }
+    if (entrou) throw new Error('inseriu regra sem permissão')
+  }
+  igual((await comoPapel(ids.atendente,
+    `update classificacoes_tributarias set reducao_cbs = 100 returning codigo`)).length, 0, 'regras alteradas')
+  await comoPapel(ids.atendente,
+    `update ordens_servico set tributos_situacao = 'regime_sem_destaque', tributos_itens_sem_classificacao = 0 where id = $1`,
+    [ids.osRegime])
+  await comoPapel(ids.atendente,
+    `update os_produtos set classificacao_tributaria = '410999' where os_id = $1`, [ids.osRegime])
+  igual(await situacao(ids.osRegime), ['apurado', 1, 104], 'OS depois da tentativa')
+  const [i] = await como(null, `select classificacao_tributaria c from os_produtos where os_id = $1`, [ids.osRegime])
+  igual(i.c, null, 'classificação do item depois da tentativa')
+  try {
+    await comoPapel(ids.atendente, `select fiscal_situacao_da_empresa('2027-05-01')`)
+    throw new Error('aceitou a função interna')
+  } catch (e) { if (!/permission denied/.test(e.message)) throw e }
+  return 'tudo barrado'
+})
+
+await etapa('as pendências apontam a classificação sem regra', async () => {
+  await db.query(`update servicos set situacao = situacao`)
+  await novaPeca('FISC-ORFA', '200', '200777')
+  const [r] = await comoPapel(ids.admin, `select fiscal_pendencias() p`)
+  igual(r.p.classificacoes_sem_regra, ['200777'], 'códigos sem regra')
+  return '200777'
 })
 
 console.log(`\nTUDO CERTO — ${passos} etapas.`)

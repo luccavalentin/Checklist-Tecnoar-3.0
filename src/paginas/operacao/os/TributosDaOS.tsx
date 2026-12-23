@@ -2,7 +2,7 @@ import { cn, dataHora } from '@/lib/utils'
 import { data as fmtData, moeda } from '@/lib/formatos'
 import { CabecalhoPainel, Painel } from '@/componentes/ui/Painel'
 import { Aviso } from '@/componentes/ui/Aviso'
-import type { TributosOS } from '@/tipos/fiscal'
+import type { SituacaoTributos, TributosOS } from '@/tipos/fiscal'
 import type { OSListada } from '@/tipos/db'
 
 /** Primeiro dia em que o IBS e a CBS são destacados (EC 132/2023). */
@@ -23,6 +23,22 @@ function tributos(ordem: OSListada): TributosOS {
     valor_cbs: o.valor_cbs ?? null,
     valor_com_tributos: o.valor_com_tributos ?? null,
     tributos_apurados_em: o.tributos_apurados_em ?? null,
+    tributos_situacao: o.tributos_situacao ?? null,
+    tributos_itens_sem_classificacao: o.tributos_itens_sem_classificacao ?? null,
+  }
+}
+
+/** O que falta para a OS ter IBS e CBS, e onde resolver. */
+function motivo(situacao: SituacaoTributos | null, data: string): string {
+  switch (situacao) {
+    case 'empresa_sem_regime':
+      return 'O regime tributário da Tecnoar ainda não foi informado em Sistema, Identidade Fiscal.'
+    case 'regime_fora_da_data':
+      return `O regime informado em Identidade Fiscal só começou a valer depois de ${data}.`
+    case 'classificacao_sem_regra':
+      return 'Um item desta ordem tem CST ou classificação tributária sem regra de cálculo. Confira o cadastro do item e as classificações em Identidade Fiscal.'
+    default:
+      return `Não há alíquota cadastrada para ${data}.`
   }
 }
 
@@ -50,14 +66,23 @@ export function TributosDaOS({ ordem }: { ordem: OSListada }) {
         </p>
       )
     }
+    /* Não é pendência: neste regime o destaque não existe. */
+    if (t.tributos_situacao === 'regime_sem_destaque') {
+      return (
+        <p className="text-[13px] leading-relaxed text-ink-3">
+          No regime tributário atual da Tecnoar, a ordem de serviço não destaca IBS e CBS.
+        </p>
+      )
+    }
     return (
       <Aviso tom="atencao" titulo="IBS e CBS não apurados nesta OS">
-        Não há alíquota cadastrada para {dataReferencia ? fmtData(dataReferencia) : 'a data desta ordem'}. Enquanto não
-        houver, os valores ficam em branco — e o total da OS permanece {moeda(Number(ordem.valor_total))}, sem tributo
-        somado por fora.
+        {motivo(t.tributos_situacao, dataReferencia ? fmtData(dataReferencia) : 'a data desta ordem')} Até lá os valores
+        ficam em branco, e o total da OS continua {moeda(Number(ordem.valor_total))}.
       </Aviso>
     )
   }
+
+  const semClassificacao = t.tributos_itens_sem_classificacao ?? 0
 
   return (
     <Painel semPadding>
@@ -73,7 +98,9 @@ export function TributosDaOS({ ordem }: { ordem: OSListada }) {
       </div>
       <p className="border-t border-line px-5 py-3 text-[13px] leading-relaxed text-ink-3">
         Apurado em {dataHora(t.tributos_apurados_em)}. O total da OS continua sendo{' '}
-        {moeda(Number(ordem.valor_total))} — a base comercial, sem tributo embutido.
+        {moeda(Number(ordem.valor_total))}, sem tributo embutido.
+        {semClassificacao > 0 &&
+          ` ${semClassificacao === 1 ? '1 item sem classificação tributária foi calculado' : `${semClassificacao} itens sem classificação tributária foram calculados`} pela alíquota cheia.`}
       </p>
     </Painel>
   )

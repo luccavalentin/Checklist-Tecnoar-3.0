@@ -22,6 +22,7 @@ import {
   type TributoVigencia,
 } from '@/tipos/fiscal'
 import { EditorVigencia } from './EditorVigencia'
+import { ClassificacoesFiscais } from './ClassificacoesFiscais'
 import { PendenciasFiscais } from './PendenciasFiscais'
 
 const TITULO = 'Identidade Fiscal'
@@ -35,6 +36,7 @@ interface Formulario {
   municipio: string
   uf: string
   procedimento_split: ProcedimentoSplit
+  ibs_cbs_por_fora_desde: string
 }
 
 const VAZIO: Formulario = {
@@ -46,6 +48,7 @@ const VAZIO: Formulario = {
   municipio: '',
   uf: '',
   procedimento_split: 'nenhum',
+  ibs_cbs_por_fora_desde: '',
 }
 
 /** Alíquota como ela é lida na tabela; nula quer dizer "ainda não fixada". */
@@ -102,6 +105,7 @@ export function IdentidadeFiscal() {
       municipio: d.municipio ?? '',
       uf: d.uf ?? '',
       procedimento_split: d.procedimento_split ?? 'nenhum',
+      ibs_cbs_por_fora_desde: d.ibs_cbs_por_fora_desde ?? '',
     })
   }, [empresa.data, reset])
 
@@ -156,6 +160,12 @@ export function IdentidadeFiscal() {
       return
     }
 
+    const porFora = dados.regime === 'simples' ? dados.ibs_cbs_por_fora_desde : ''
+    if (porFora && !/-(01|07)-01$/.test(porFora)) {
+      setErro('A opção de recolher IBS e CBS fora do DAS vale por semestre: começa em 1º de janeiro ou 1º de julho.')
+      return
+    }
+
     const texto = (v: string) => {
       const s = v.trim()
       return s ? s : null
@@ -171,6 +181,7 @@ export function IdentidadeFiscal() {
         municipio: texto(dados.municipio),
         uf: texto(dados.uf)?.toUpperCase() ?? null,
         procedimento_split: dados.procedimento_split,
+        ibs_cbs_por_fora_desde: porFora || null,
       })
     } catch (e) {
       setErro(mensagemErro(e))
@@ -179,6 +190,7 @@ export function IdentidadeFiscal() {
 
     await qc.invalidateQueries({ queryKey: ['empresa-fiscal'] })
     void qc.invalidateQueries({ queryKey: ['fiscal-pendencias'] })
+    void qc.invalidateQueries({ queryKey: ['debitos-fiscais-mensal'] })
     toast.ok('Identidade fiscal salva')
   }
 
@@ -197,10 +209,12 @@ export function IdentidadeFiscal() {
   }
 
   const split = form.watch('procedimento_split')
-  const semRegime = !form.watch('regime')
+  const regime = form.watch('regime')
+  const semRegime = !regime
+  const semDestaque = regime === 'mei' || regime === 'nao_contribuinte'
 
   return (
-    <>
+    <div className="flex flex-col gap-5">
       <form noValidate onSubmit={form.handleSubmit(salvar)} className="flex max-w-4xl flex-col gap-5">
         <CabecalhoPagina
           titulo={TITULO}
@@ -225,8 +239,8 @@ export function IdentidadeFiscal() {
 
         {semRegime && (
           <Aviso tom="atencao" titulo="O regime tributário ainda não foi informado">
-            É o regime que decide quanto a nota da Tecnoar vale de crédito para quem compra. Enquanto ele estiver em
-            branco, o sistema não supõe nenhum.
+            É o regime que decide se a ordem de serviço destaca IBS e CBS. Enquanto ele estiver em branco, as OS de 2027
+            ficam sem esses valores e dizem o motivo.
           </Aviso>
         )}
 
@@ -323,6 +337,22 @@ export function IdentidadeFiscal() {
             <Campo rotulo="No regime desde" dica="Data em que o regime atual passou a valer.">
               {(p) => <Entrada {...p} type="date" disabled={!podeConfigurar} {...form.register('regime_desde')} />}
             </Campo>
+            {regime === 'simples' && (
+              <Campo
+                className="sm:col-span-2"
+                rotulo="IBS e CBS fora do DAS desde"
+                dica="Só se a Tecnoar optou pelo regime regular de IBS e CBS. Começa em 1º de janeiro ou 1º de julho. Em branco: recolhe dentro do DAS e a OS não destaca."
+              >
+                {(p) => (
+                  <Entrada {...p} type="date" disabled={!podeConfigurar} {...form.register('ibs_cbs_por_fora_desde')} />
+                )}
+              </Campo>
+            )}
+            {semDestaque && (
+              <p className="text-[13px] leading-relaxed text-ink-3 sm:col-span-2">
+                Neste regime as ordens de serviço não destacam IBS e CBS.
+              </p>
+            )}
             <Campo className="sm:col-span-2" rotulo="Procedimento de split payment" dica={EXPLICACAO_SPLIT[split]}>
               {(p) => (
                 <Selecao {...p} disabled={!podeConfigurar} {...form.register('procedimento_split')}>
@@ -409,6 +439,8 @@ export function IdentidadeFiscal() {
         </Painel>
       </form>
 
+      <ClassificacoesFiscais podeConfigurar={podeConfigurar} />
+
       {/* Fora do formulário da empresa: o envio do editor não pode subir até ele. */}
       <EditorVigencia
         aberto={vigenciaEditada !== undefined}
@@ -421,6 +453,6 @@ export function IdentidadeFiscal() {
           toast.ok('Alíquota gravada')
         }}
       />
-    </>
+    </div>
   )
 }

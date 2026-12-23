@@ -9,6 +9,8 @@ interface Linha {
   rotulo: string
   faltam: number
   de?: number
+  /** Texto no lugar da contagem. */
+  valor?: string
   rota?: string
 }
 
@@ -58,6 +60,11 @@ function linhas(p: Pendencias): Linha[] {
       de: p.servicos_ativos,
       rota: '/cadastros/servicos?fiscal=pendente',
     },
+    {
+      rotulo: 'Classificações usadas nos cadastros sem regra de cálculo',
+      faltam: p.classificacoes_sem_regra?.length ?? 0,
+      valor: p.classificacoes_sem_regra?.join(', '),
+    },
   ]
 }
 
@@ -96,7 +103,7 @@ export function PendenciasFiscais() {
               <span className="text-sm text-ink">{l.rotulo}</span>
               <span className="flex items-baseline gap-3">
                 <span className={cn('num text-sm font-semibold text-warn-ink')}>
-                  {l.de === undefined ? 'em branco' : `${numeroBR(l.faltam, 0)} de ${numeroBR(l.de, 0)}`}
+                  {l.valor ? l.valor : l.de === undefined ? 'em branco' : `${numeroBR(l.faltam, 0)} de ${numeroBR(l.de, 0)}`}
                 </span>
                 {l.rota && (
                   <Link

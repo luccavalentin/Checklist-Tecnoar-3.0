@@ -10,7 +10,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
-import type { DebitoFiscalMensal, EmpresaFiscal, TributoVigencia } from '@/tipos/fiscal'
+import type { ClassificacaoTributaria, DebitoFiscalMensal, EmpresaFiscal, TributoVigencia } from '@/tipos/fiscal'
 
 const db = supabase as unknown as SupabaseClient
 
@@ -35,6 +35,7 @@ export type CamposEmpresaFiscal = Pick<
   | 'municipio'
   | 'uf'
   | 'procedimento_split'
+  | 'ibs_cbs_por_fora_desde'
 >
 
 export async function gravarEmpresaFiscal(campos: CamposEmpresaFiscal): Promise<void> {
@@ -75,6 +76,22 @@ export async function gravarVigencia(campos: CamposVigencia, id?: string): Promi
   if (error) throw error
 }
 
+export async function listarClassificacoes(): Promise<ClassificacaoTributaria[]> {
+  const { data, error } = await db.from('classificacoes_tributarias').select('*').order('codigo')
+  if (error) throw error
+  return (data as ClassificacaoTributaria[] | null) ?? []
+}
+
+export type CamposClassificacao = Omit<ClassificacaoTributaria, 'created_at'>
+
+/** Gravar recalcula, no banco, as OS não pagas que usam a classificação. */
+export async function gravarClassificacao(campos: CamposClassificacao, codigoAtual?: string): Promise<void> {
+  const { error } = codigoAtual
+    ? await db.from('classificacoes_tributarias').update(campos).eq('codigo', codigoAtual)
+    : await db.from('classificacoes_tributarias').insert(campos)
+  if (error) throw error
+}
+
 /** Quantos cadastros ativos ainda estão sem dado fiscal (`fiscal_pendencias`). */
 export interface PendenciasFiscais {
   empresa_sem_cnpj: number
@@ -89,6 +106,8 @@ export interface PendenciasFiscais {
   servicos_sem_codigo: number
   servicos_sem_cst: number
   servicos_sem_cclass: number
+  /** cClassTrib usados nos cadastros ativos que ainda não têm regra de cálculo. */
+  classificacoes_sem_regra: string[]
 }
 
 export async function lerPendenciasFiscais(): Promise<PendenciasFiscais> {

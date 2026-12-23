@@ -110,3 +110,12 @@ mas trocar o arquivo exige antes separar esqueleto de teste e tipos de tela.
 e `fiscal_pendencias()` (security definer, exige `fiscal:visualizar`, devolve só
 contagens do cadastro inteiro).
 
+`20261227_fiscal_regime_e_classificacao.sql`, aplicada na VPS em 23/12/2026
+(backup em `/opt/backups/supabase/antes-fiscal-regime-20261223/`): tabela
+`classificacoes_tributarias` (cClassTrib → % de redução, com fonte; só CST 000,
+200, 400 e 410), `empresa_fiscal.ibs_cbs_por_fora_desde` (opção do Simples, por
+semestre), `ordens_servico.tributos_situacao` (por que a OS tem ou não tem IBS e
+CBS) e `tributos_itens_sem_classificacao`. Mudar regime, opção, classificação ou
+o dado fiscal de peça e serviço recalcula as OS não pagas. Os três primeiros
+dígitos do cClassTrib têm de ser o CST (restrição em `produtos` e `servicos`).
+

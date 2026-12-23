@@ -27,6 +27,11 @@ commit, não da pasta.
 quando a alíquota muda, painel do que falta preencher e IBS e CBS no documento e
 no PDF da OS. Migração `20261225_fiscal_recalculo_e_pendencias.sql`.
 
+**Terceira parte (mesmo dia):** o cálculo passou a respeitar o regime da Tecnoar
+e a classificação de cada item. Migração
+`20261227_fiscal_regime_e_classificacao.sql`, aplicada na VPS. O cliente ainda
+não tem os dados fiscais: nada foi preenchido por ele, e nada é enviado para fora.
+
 ### O que foi efetivamente testado
 
 - `teste-fiscal.mjs`, 32 etapas: cálculo, nulo em vez de zero, desconto, item

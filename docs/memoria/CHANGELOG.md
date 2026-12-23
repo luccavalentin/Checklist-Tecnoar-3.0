@@ -52,6 +52,12 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   filtrados por `?fiscal=pendente` (chip "Sem dado fiscal"); manual do usuário
   ganhou a seção da reforma; editor de alíquota passou a preencher os valores
   antes da pintura (com `useEffect`, digitação rápida podia ser apagada).
+- Terceira parte (`20261227_fiscal_regime_e_classificacao`): o cálculo respeita o
+  regime da Tecnoar e a classificação de cada item; quadro "Classificações
+  tributárias" na Identidade Fiscal; opção do Simples por fora do DAS; a OS diz
+  por que não apurou. Corrigido: OS aberta em dezembro e encerrada em janeiro não
+  recalculava, e o destaque dos itens não somava o da OS quando havia desconto.
+  Testes: `teste-fiscal.mjs` com 50 etapas e `percorrer_fiscal.py` com 17.
 
 ## Sessão de 21/12/2026
 
