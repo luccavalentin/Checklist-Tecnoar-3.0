@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, BarChart3, Medal, Settings2, Trophy } from 'lucide-react'
+import { Award, Settings2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, iniciais, mensagemErro } from '@/lib/utils'
-import { data as fmtData, numeroBR, paraNumero } from '@/lib/formatos'
+import { data as fmtData, numeroBR, paraNumero, plural } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { CabecalhoPagina, Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
@@ -198,6 +198,9 @@ export function Performance() {
   const ordenada = [...(equipe.data ?? [])].sort((a, b) => (valorIndicador(b) ?? -1) - (valorIndicador(a) ?? -1))
   const rankingPontuacao = [...(equipe.data ?? [])].sort((a, b) => Number(b.pontos) - Number(a.pontos))
   const podio = rankingPontuacao.slice(0, 3)
+  /* Sem nenhum ponto no período não há colocação: um pódio de zeros colocaria
+     alguém em primeiro só pela ordem da lista. */
+  const temPontos = rankingPontuacao.some((l) => Number(l.pontos) !== 0)
   const maiorPontuacao = Math.max(1, ...rankingPontuacao.map((l) => Math.max(0, Number(l.pontos))))
   const mediaPontos =
     rankingPontuacao.length > 0
@@ -309,11 +312,19 @@ export function Performance() {
       />
 
       {!pontuacaoLigada && (
-        <Aviso tom="info" titulo="A pontuação está desligada">
-          Nenhum critério foi ativado com pontos, então o sistema não atribui nota a ninguém — os números abaixo são
-          apenas a atividade real registrada no período. Ative os critérios que fazem sentido para a Tecnoar em
-          “Critérios de pontuação”. Nada é descontado automaticamente: uma não conformidade só tira pontos se
-          houver uma regra explícita com pontuação negativa.
+        <Aviso
+          tom="info"
+          acao={
+            podeConfigurar && (
+              <Botao tamanho="sm" variante="neutro" onClick={() => setConfigurando(true)}>
+                Ligar a pontuação
+              </Botao>
+            )
+          }
+          titulo={temPontos ? 'Só os lançamentos manuais contam pontos' : 'A pontuação está desligada'}>
+          {temPontos
+            ? 'Nenhum critério automático está ativo: a atividade do período aparece abaixo, mas não soma nota.'
+            : 'Ninguém recebe nota enquanto nenhum critério estiver ligado.'}
         </Aviso>
       )}
 
@@ -386,41 +397,55 @@ export function Performance() {
             <Painel semPadding className="overflow-hidden">
               <CabecalhoPainel
                 titulo="Pódio por pontuação"
-                descricao="Ranking principal do período, considerando critérios automáticos e lançamentos manuais."
-                acao={<Selo tom="info">{rankingPontuacao.length} colaborador(es)</Selo>}
+                acao={
+                  <span className="text-[13px] text-ink-3">
+                    {rankingPontuacao.length === 1 ? '1 colaborador' : `${rankingPontuacao.length} colaboradores`}
+                  </span>
+                }
               />
-              <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                {podio.map((l, indice) => (
-                  <PodioCard key={l.usuario_id} linha={l} posicao={indice + 1} />
-                ))}
-              </div>
+              {temPontos ? (
+                <div className="grid gap-3 p-5 sm:grid-cols-3 sm:items-end">
+                  {podio.map((l, indice) => (
+                    <PodioCard key={l.usuario_id} linha={l} posicao={indice + 1} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-5">
+                  <EstadoVazio
+                    compacto
+                    titulo="Ninguém pontuou neste período"
+                    descricao={
+                      pontuacaoLigada
+                        ? 'O pódio aparece com o primeiro ponto registrado.'
+                        : 'O pódio aparece quando houver critério ativo com pontos.'
+                    }
+                  />
+                </div>
+              )}
             </Painel>
 
             <Painel semPadding>
               <CabecalhoPainel
                 titulo="Resumo do placar"
-                descricao="Leitura rápida para acompanhamento de equipe."
-                acao={<Trophy aria-hidden className="size-4 text-accent" />}
               />
               <div className="flex flex-col gap-3 p-4">
                 <CartaoDestaque
                   rotulo="Líder do período"
                   tom="accent"
-                  valor={numeroBR(Number(rankingPontuacao[0]?.pontos ?? 0), 1)}
-                  detalhe={rankingPontuacao[0]?.nome_completo ?? 'Sem dados no filtro'}
+                  valor={temPontos ? numeroBR(Number(rankingPontuacao[0]?.pontos ?? 0), 1) : '—'}
+                  detalhe={temPontos ? rankingPontuacao[0]!.nome_completo : 'ninguém pontuou no período'}
                 />
                 <CartaoDestaque
                   rotulo="Média da equipe"
                   tom="cyan"
-                  valor={numeroBR(mediaPontos, 1)}
+                  valor={temPontos ? numeroBR(mediaPontos, 1) : '—'}
                   detalhe="pontos por colaborador no período"
                 />
                 <CartaoDestaque
                   rotulo="Critérios ativos"
-                  tom={pontuacaoLigada ? 'ok' : 'atencao'}
+                  tom={pontuacaoLigada ? 'ok' : 'neutro'}
                   valor={numeroBR(ativos.length, 0)}
-                  detalhe={pontuacaoLigada ? 'pontuação configurada' : 'pontuação desligada — nada é somado'}
-                  alerta={!pontuacaoLigada}
+                  detalhe={pontuacaoLigada ? 'pontuação configurada' : temPontos ? 'só lançamentos manuais somam' : 'pontuação desligada, nada é somado'}
                 />
               </div>
             </Painel>
@@ -429,8 +454,6 @@ export function Performance() {
           <Painel semPadding>
             <CabecalhoPainel
               titulo="Ranking de pontuação"
-              descricao="Barras animadas mostram a distância até o líder."
-              acao={<BarChart3 aria-hidden className="size-4 text-cyan" />}
             />
             <div className="flex flex-col gap-2 p-4">
               {rankingPontuacao.map((l, indice) => {
@@ -438,8 +461,8 @@ export function Performance() {
                 const largura = pontos <= 0 ? 0 : Math.max(5, (pontos / maiorPontuacao) * 100)
                 return (
                   <div key={l.usuario_id} className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 sm:grid-cols-[2.25rem_minmax(0,220px)_minmax(0,1fr)_5.5rem] sm:items-center sm:gap-3">
-                    <span className={cn('num text-center text-[12px] font-semibold', indice < 3 ? 'text-accent-ink' : 'text-ink-3')}>
-                      #{indice + 1}
+                    <span className={cn('num text-center text-[12px] font-semibold', temPontos && indice < 3 ? 'text-ink' : 'text-ink-3')}>
+                      {temPontos ? `${indice + 1}º` : '—'}
                     </span>
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line-strong bg-surface-2 font-display text-[12.5px] font-bold text-ink">
@@ -453,7 +476,7 @@ export function Performance() {
                     <div className="h-2.5 min-w-0 overflow-hidden rounded-full bg-surface-2">
                       <div
                         className={cn(
-                          'h-full rounded-full transition-[width] duration-700',
+                          'h-full rounded-full',
                           pontos < 0 ? 'bg-crit' : indice === 0 ? 'bg-accent' : 'bg-cyan',
                         )}
                         style={{ width: `${largura}%` }}
@@ -471,7 +494,6 @@ export function Performance() {
           <Painel semPadding>
             <CabecalhoPainel
               titulo={INDICADORES.find((i) => i.valor === indicador)!.rotulo}
-              descricao="Comparação entre os colaboradores no período filtrado."
             />
             <div className="p-5">
               <ul className="flex flex-col gap-2">
@@ -644,8 +666,8 @@ export function Performance() {
             <div className="flex flex-wrap gap-3 rounded-lg border border-line bg-surface-2 p-4">
               <Award aria-hidden className="size-4 shrink-0 self-center text-cyan" />
               <span className="text-[12.5px] text-ink-2">
-                No período filtrado: {lancando.os_concluidas} OS, {lancando.checklists_concluidos} checklist(s),{' '}
-                {numeroBR(Number(lancando.horas_apontadas), 1)} h apontadas, {lancando.retornos} retorno(s).
+                No período filtrado: {lancando.os_concluidas} OS, {plural(Number(lancando.checklists_concluidos), 'checklist', 'checklists')},{' '}
+                {numeroBR(Number(lancando.horas_apontadas), 1)} h apontadas, {plural(Number(lancando.retornos), 'retorno', 'retornos')}.
               </span>
             </div>
           )}
@@ -655,55 +677,25 @@ export function Performance() {
   )
 }
 
+/** O degrau diz a colocação; o laranja fica só na linha do primeiro. */
 function PodioCard({ linha, posicao }: { linha: LinhaPerformance; posicao: number }) {
-  const estilos = {
-    1: {
-      altura: 'md:min-h-[172px]',
-      icone: <Trophy />,
-      classe: 'border-accent/35 bg-accent-soft/40 text-accent-ink',
-      barra: 'bg-accent',
-      rotulo: '1º lugar',
-    },
-    2: {
-      altura: 'md:min-h-[150px] md:mt-5',
-      icone: <Medal />,
-      classe: 'border-cyan/30 bg-cyan-soft/45 text-cyan-ink',
-      barra: 'bg-cyan',
-      rotulo: '2º lugar',
-    },
-    3: {
-      altura: 'md:min-h-[136px] md:mt-9',
-      icone: <Award />,
-      classe: 'border-line bg-surface-2 text-ink-2',
-      barra: 'bg-ink-3',
-      rotulo: '3º lugar',
-    },
-  }[posicao]!
+  const degrau = { 1: 'sm:min-h-[172px]', 2: 'sm:min-h-[150px]', 3: 'sm:min-h-[132px]' }[posicao]!
 
   return (
-    <article className={cn('entrada-suave relative overflow-hidden rounded-lg border p-4', estilos.altura, estilos.classe)}>
-      <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px]', estilos.barra)} />
-      <div className="flex h-full flex-col justify-between gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <span>
-            <span className="lbl block">{estilos.rotulo}</span>
-            <span className="num block text-[28px] leading-none font-semibold text-ink">{numeroBR(Number(linha.pontos), 1)}</span>
-            <span className="block text-[12px] text-ink-3">pontos</span>
-          </span>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-current/20 bg-surface/70 [&_svg]:size-5">
-            {estilos.icone}
-          </span>
-        </div>
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-line-strong bg-surface font-display text-[12px] font-bold text-ink">
-            {iniciais(linha.nome_completo)}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[13px] font-semibold text-ink">{linha.nome_completo}</span>
-            <span className="block truncate text-[12px] text-ink-3">{linha.funcao ?? 'Sem função definida'}</span>
-          </span>
-        </div>
+    <article className={cn('flex flex-col justify-between gap-4 rounded-lg border border-line bg-surface-2 p-4', degrau)}>
+      <div className="flex items-start justify-between gap-3">
+        <span className={cn('estreita font-display text-[28px] leading-none font-semibold', posicao === 1 ? 'text-accent-ink' : 'text-ink-3')}>
+          {posicao}º
+        </span>
+        <span className="text-right">
+          <span className="num block text-[24px] leading-none font-semibold text-ink">{numeroBR(Number(linha.pontos), 1)}</span>
+          <span className="mt-1 block text-[12.5px] text-ink-3">pontos</span>
+        </span>
       </div>
+      <span className="min-w-0">
+        <span className="block truncate text-[14px] font-semibold text-ink">{linha.nome_completo}</span>
+        <span className="block truncate text-[12.5px] text-ink-3">{linha.funcao ?? 'Sem função definida'}</span>
+      </span>
     </article>
   )
 }

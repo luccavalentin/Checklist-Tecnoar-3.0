@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  ChevronRight,
   Download,
   FileSpreadsheet,
   Filter,
@@ -19,7 +20,7 @@ import {
 import { supabase } from '@/lib/supabase'
 import { ROTULO_FILTRO_FISCAL, useFiltroFiscalPendente } from '@/fiscal/useFiltroPendente'
 import { mensagemErro, cn, escaparCampos, escaparHtml } from '@/lib/utils'
-import { mascaraDocumento } from '@/lib/formatos'
+import { mascaraDocumento, plural } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
@@ -34,6 +35,7 @@ import { useToast } from '@/componentes/ui/Toast'
 import { UFS } from '@/lib/formatos'
 import { FormularioCliente } from './FormularioCliente'
 import type { ClienteListado, SituacaoRegistro, Tag as TagTipo, TipoPessoa } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 const SELECT_LISTA =
   'id, codigo, tipo_pessoa, nome_razao, nome_fantasia, documento, email, celular, municipio, uf, situacao, origem, created_at, ' +
@@ -155,7 +157,7 @@ function ModalExport({
             ${filtroStatus ? ` Status: ${filtroStatus === 'ativo' ? 'Ativos' : 'Inativos'} |` : ''}
             ${filtroUF ? ` UF: ${escaparHtml(filtroUF)} |` : ''}
             ${filtroTag ? ` Tag: ${escaparHtml(tags.find(t => t.id === filtroTag)?.nome || '')} |` : ''}
-            <strong>Total: ${clientesFiltrados.length} registro(s)</strong>
+            <strong>Total: ${plural(clientesFiltrados.length, 'registro', 'registros')}</strong>
           </div>
           <table>
             <thead>
@@ -264,7 +266,7 @@ function ModalExport({
             ${filtroStatus ? ` Status: ${filtroStatus === 'ativo' ? 'Ativos' : 'Inativos'} |` : ''}
             ${filtroUF ? ` UF: ${escaparHtml(filtroUF)} |` : ''}
             ${filtroTag ? ` Tag: ${escaparHtml(tags.find(t => t.id === filtroTag)?.nome || '')} |` : ''}
-            <strong>Total: ${clientesFiltrados.length} registro(s)</strong>
+            <strong>Total: ${plural(clientesFiltrados.length, 'registro', 'registros')}</strong>
           </div>
           <table>
             <thead>
@@ -322,7 +324,7 @@ function ModalExport({
       aberto={aberto}
       aoFechar={aoFechar}
       titulo="Exportar"
-      descricao={`${total} registro(s) na base`}
+      descricao={`${plural(total, 'registro', 'registros')} na base`}
       rodape={
         <>
           <Botao variante="neutro" onClick={aoFechar}>Cancelar</Botao>
@@ -395,7 +397,7 @@ function ModalExport({
 
           <div className="rounded-lg border border-line bg-surface-2/50 p-3">
             <p className="text-[12px] text-ink-2">
-              <span className="font-bold text-accent">{clientesFiltrados.length}</span> cliente(s) serão exportados
+              <span className="font-bold text-accent">{clientesFiltrados.length}</span>{clientesFiltrados.length === 1 ? ' cliente será exportado' : ' clientes serão exportados'}
             </p>
           </div>
         </div>
@@ -492,10 +494,13 @@ function ClienteRow({
       <td className="px-2.5 py-3.5 text-right 2xl:px-4">
         {/* O menu para o clique: a linha inteira abre o cliente e não pode
             abrir o cadastro por baixo da confirmação. */}
-        <MenuAcoes
-          rotulo={`Ações de ${cliente.nome_razao}`}
-          acoes={acoesCliente(cliente, onEdit, onSituacao, onExcluir)}
-        />
+        <div className="flex items-center justify-end gap-1">
+          <MenuAcoes
+            rotulo={`Ações de ${cliente.nome_razao}`}
+            acoes={acoesCliente(cliente, onEdit, onSituacao, onExcluir)}
+          />
+          {onEdit && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />}
+        </div>
       </td>
     </tr>
   )
@@ -531,7 +536,10 @@ function ClienteCartao({
           <p className="truncate text-[14px] font-semibold text-ink">{cliente.nome_razao}</p>
           {fantasia && <p className="truncate text-[12px] text-ink-3">{fantasia}</p>}
         </div>
-        <StatusBadge status={cliente.situacao} origem={cliente.origem} />
+        <span className="flex shrink-0 items-center gap-2">
+          <StatusBadge status={cliente.situacao} origem={cliente.origem} />
+          {onEdit && <ChevronRight aria-hidden className="size-4 text-ink-3" />}
+        </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
@@ -700,7 +708,7 @@ export function Clientes() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Clientes</h1>
+        <TituloPagina>Clientes</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -711,13 +719,13 @@ export function Clientes() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Clientes</h1>
+          <TituloPagina>Clientes</TituloPagina>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
             <span className="num mr-1 text-sm text-ink-3">
-              {lista.total.toLocaleString('pt-BR')} registros
+              {lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}
             </span>
           )}
 
@@ -741,25 +749,29 @@ export function Clientes() {
       <GradeMetricas colunas={4}>
         <Metrica
           valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'}
-          rotulo="Total"
+          rotulo="Todos"
+          ativo={!fTipo && !fSituacao}
           glosa="clientes"
           onClick={() => { setFTipo(''); setFSituacao(''); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
         <Metrica
           valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'}
-          rotulo="Jurídica"
+          rotulo="Pessoa jurídica"
+          ativo={fTipo === 'juridica'}
           glosa="empresas"
           onClick={() => { setFTipo('juridica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
         <Metrica
           valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'}
-          rotulo="Física"
+          rotulo="Pessoa física"
+          ativo={fTipo === 'fisica'}
           glosa="clientes"
           onClick={() => { setFTipo('fisica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }}
         />
         <Metrica
           valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'}
           rotulo="Ativos"
+          ativo={!fTipo && fSituacao === 'ativo'}
           glosa="no sistema"
           onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }}
         />

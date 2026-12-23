@@ -63,6 +63,8 @@ function Moldura({
       className={cn(
         'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-surface text-left',
         compacto ? 'px-4 py-3.5' : 'px-5 py-5',
+        /* Dentro de um painel a ficha já existe: outra borda vira caixa em caixa. */
+        'in-data-painel:rounded-none in-data-painel:border-0 in-data-painel:bg-transparent in-data-painel:p-0',
         tom === 'critico' && 'border-crit/35',
         className,
       )}

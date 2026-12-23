@@ -60,6 +60,15 @@ o que é novo. Bloco, tela ou mapa que já existe só sai com pedido dele.
 
 Também pediu trabalho direto na `main`, sem ramo.
 
+## A tela se explica pelo desenho, não por legenda (23/12/2026)
+
+O usuário quer que qualquer pessoa entre e saiba onde está e o que fazer sem
+texto explicando a tela. Por isso o título repete o menu, a linha que abre tem
+seta, o número que filtra é diferente do que só informa e há um laranja por
+tela. O duplo clique saiu porque ninguém descobre que ele existe. O claro virou
+padrão a pedido dele; quem já gravou "escuro" na conta continua no escuro até
+trocar. Como seguir: ver `DESIGN_SYSTEM.md`.
+
 ## Banco no domínio do Checklist (21/12/2026)
 
 `api.tecnoarsistemas.com.br` não existe no DNS, então a API entra pelo domínio do

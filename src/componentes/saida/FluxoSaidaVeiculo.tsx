@@ -22,7 +22,8 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
-import { moeda, paraNumero } from '@/lib/formatos'
+import { plural, moeda, paraNumero } from '@/lib/formatos'
+import { Selo } from '@/componentes/ui/Selo'
 import { Confirmacao } from '@/componentes/ui/Sobreposicoes'
 import { EstadoCarregando, EstadoVazio } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
@@ -137,7 +138,7 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
   const pendencias = useMemo(() => {
     if (!s) return []
     const lista: string[] = []
-    if (s.itens_pendentes > 0) lista.push(`${s.itens_pendentes} item(ns) aguardando aprovacao`)
+    if (s.itens_pendentes > 0) lista.push(`${plural(Number(s.itens_pendentes), 'item', 'itens')} aguardando aprovação`)
     if (!s.checklist_entrada_ok) lista.push('Checklist entrada nao concluido')
     if (!s.checklist_saida_ok) lista.push('Checklist saida nao concluido')
     if (saldo > 0.005 && !f.faturar) lista.push(`Saldo de ${moeda(saldo)} em aberto`)
@@ -232,12 +233,9 @@ export function FluxoSaidaVeiculo({ osId, aoFechar, aoConcluir }: FluxoSaidaVeic
               <span className="font-display text-[14px] font-semibold text-ink">
                 OS {String(os?.numero ?? '').padStart(5, '0')}
               </span>
-              <span className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium',
-                os?.encerrada_em ? 'bg-ok-soft/50 text-ok-ink' : 'bg-warn-soft/50 text-warn-ink',
-              )}>
+              <Selo tom={os?.encerrada_em ? 'ok' : 'atencao'}>
                 {os?.encerrada_em ? 'Encerrada' : os?.status?.nome ?? 'Em aberto'}
-              </span>
+              </Selo>
             </div>
             <span className="text-[12px] text-ink-3">
               {os?.veiculo?.placa} - {os?.cliente?.nome_razao}

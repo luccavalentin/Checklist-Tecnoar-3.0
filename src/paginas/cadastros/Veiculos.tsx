@@ -24,6 +24,7 @@ import { Placa } from '@/componentes/ui/Placa'
 import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { FormularioCliente } from './FormularioCliente'
 import type { SituacaoRegistro, TipoVeiculo, VeiculoListado } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 export const TIPOS_VEICULO: Array<{ valor: TipoVeiculo; rotulo: string }> = [
   { valor: 'cavalo', rotulo: 'Cavalo mecânico' },
@@ -266,7 +267,7 @@ export function Veiculos() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Veículos</h1>
+        <TituloPagina>Veículos</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -306,12 +307,12 @@ export function Veiculos() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Veículos</h1>
+          <TituloPagina>Veículos</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
             <span className="num mr-1 text-sm text-ink-3">
-              {lista.total.toLocaleString('pt-BR')} registros
+              {lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}
             </span>
           )}
           {podeCriar && (
@@ -324,9 +325,9 @@ export function Veiculos() {
 
       {/* Cards de Estatísticas */}
       <GradeMetricas colunas={4}>
-        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="veículos" onClick={() => { setFSituacao('todas'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFSituacao('ativo'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.comClientes.toLocaleString('pt-BR') ?? '—'} rotulo="Com Cliente" glosa="vinculados" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Todos" ativo={fSituacao === 'todas'} glosa="veículos" onClick={() => { setFSituacao('todas'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" ativo={fSituacao === 'ativo'} glosa="no sistema" onClick={() => { setFSituacao('ativo'); setFTipo(''); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.comClientes.toLocaleString('pt-BR') ?? '—'} rotulo="Com Cliente" glosa="vinculados" />
         <Metrica valor={lista.total?.toLocaleString('pt-BR') ?? '—'} rotulo="Exibidos" glosa="nesta busca" />
       </GradeMetricas>
 
@@ -386,7 +387,7 @@ export function Veiculos() {
         />
 
         <Tabela
-          aoDuploClique={podeEditar ? (linha) => setEditando(linha) : undefined}
+          aoClicarLinha={podeEditar ? (linha) => setEditando(linha) : undefined}
           className="rounded-none"
           colunas={colunas}
           linhas={lista.linhas}
@@ -394,7 +395,7 @@ export function Veiculos() {
           estado={lista.estado}
           mensagemVazio={{
             titulo: ctrl.busca || chips.length ? 'Nenhum resultado' : 'Nenhum veículo cadastrado',
-            descricao: ctrl.busca || chips.length ? 'Ajuste a busca ou os filtros.' : 'A base de veículos alimenta Recepção, OS, checklists e garantias.',
+            descricao: ctrl.busca || chips.length ? 'Ajuste a busca ou os filtros.' : undefined,
             acao: podeCriar && !ctrl.busca && !chips.length ? <Botao tamanho="sm" variante="neutro" iconeInicio={<Truck />} onClick={() => setCriando(true)}>Cadastrar o primeiro</Botao> : undefined,
           }}
           mensagemErro={{ descricao: mensagemErro(lista.erro), aoTentarNovamente: lista.recarregar }}

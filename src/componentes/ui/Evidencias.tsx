@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { Botao, BotaoIcone } from './Botao'
 import { useToast } from './Toast'
 import type { Json, TipoEvidencia } from '@/tipos/db'
+import { plural } from '@/lib/formatos'
 
 export interface Evidencia {
   id: string
@@ -126,7 +127,7 @@ export function Evidencias({
     },
     onSuccess: (n) => {
       setEnviando(0)
-      toast.ok(`${n} arquivo(s) anexado(s)`)
+      toast.ok(plural(n, 'arquivo anexado', 'arquivos anexados'))
       void qc.invalidateQueries({ queryKey: ['evidencias', entidade, entidadeId] })
     },
     onError: (e) => {
@@ -218,7 +219,7 @@ export function Evidencias({
       {enviar.isPending && (
         <p className="flex items-center gap-2 text-[12.5px] text-ink-2">
           <Loader2 aria-hidden className="size-3.5 animate-spin text-cyan" />
-          Enviando… {enviando > 0 ? `${enviando} restante(s)` : ''}
+          Enviando… {enviando > 0 ? plural(enviando, 'restante', 'restantes') : ''}
         </p>
       )}
 

@@ -241,7 +241,7 @@ export function CadastroSimples({ config }: { config: ConfigCadastroSimples }) {
         titulo={config.titulo}
         meta={
           lista.total !== null ? (
-            <span className="num text-[13px] text-ink-3">{lista.total.toLocaleString('pt-BR')} registros</span>
+            <span className="num text-[13px] text-ink-3">{lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}</span>
           ) : undefined
         }
         acoes={
@@ -286,7 +286,7 @@ export function CadastroSimples({ config }: { config: ConfigCadastroSimples }) {
         <Tabela
           className="rounded-none"
           densidade="compacta"
-          aoDuploClique={podeEditar ? (r) => setEmEdicao(r) : undefined}
+          aoClicarLinha={podeEditar ? (r) => setEmEdicao(r) : undefined}
           colunas={colunas}
           linhas={lista.linhas}
           chaveDe={(r) => r.id}

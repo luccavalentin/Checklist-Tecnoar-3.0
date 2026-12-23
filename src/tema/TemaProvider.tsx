@@ -38,7 +38,7 @@ export function ProvedorTema({ children }: { children: ReactNode }) {
     const dark = resolverEscuro(t)
     document.documentElement.classList.toggle('dark', dark)
     document
-      .querySelector('meta[name="theme-color"]:not([media])')
+      .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', dark ? '#081830' : '#FFFFFF')
     setEscuro(dark)
   }, [])

@@ -25,6 +25,7 @@ import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { ServicoListado, SituacaoRegistro } from '@/tipos/db'
 import { validarCamposFiscais } from '@/fiscal/campos'
 import type { CamposFiscaisServico } from '@/tipos/fiscal'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 interface FormServico {
   codigo: string
@@ -186,7 +187,7 @@ export function Servicos() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Serviços</h1>
+        <TituloPagina>Serviços</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -222,12 +223,12 @@ export function Servicos() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Serviços</h1>
+          <TituloPagina>Serviços</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
             <span className="num mr-1 text-sm text-ink-3">
-              {lista.total.toLocaleString('pt-BR')} registros
+              {lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}
             </span>
           )}
           {podeCriar && (
@@ -240,8 +241,8 @@ export function Servicos() {
 
       {/* Cards de Estatísticas */}
       <GradeMetricas colunas={4}>
-        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="serviços" onClick={() => { setFSituacao('todas'); setFEspecialidade(null); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Todos" ativo={fSituacao === 'todas'} glosa="serviços" onClick={() => { setFSituacao('todas'); setFEspecialidade(null); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" ativo={fSituacao === 'ativo'} glosa="no sistema" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
         <Metrica valor={lista.total?.toLocaleString('pt-BR') ?? '—'} rotulo="Exibidos" glosa="nesta busca" />
         <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Disponíveis" glosa="para OS" />
       </GradeMetricas>
@@ -277,7 +278,7 @@ export function Servicos() {
         />
 
         <Tabela
-          aoDuploClique={podeEditar ? (linha) => setEditando(linha) : undefined}
+          aoClicarLinha={podeEditar ? (linha) => setEditando(linha) : undefined}
           densidade="compacta"
           className="rounded-none"
           colunas={colunas}
@@ -286,7 +287,7 @@ export function Servicos() {
           estado={lista.estado}
           mensagemVazio={{
             titulo: ctrl.busca || chips.length ? 'Nenhum resultado' : 'Nenhum serviço cadastrado',
-            descricao: ctrl.busca || chips.length ? 'Ajuste a busca ou os filtros.' : 'O catálogo de serviços é usado na OS, nas garantias e no histórico do veículo.',
+            descricao: ctrl.busca || chips.length ? 'Ajuste a busca ou os filtros.' : undefined,
             acao: podeCriar && !ctrl.busca && !chips.length ? <Botao tamanho="sm" variante="neutro" iconeInicio={<Wrench />} onClick={() => setCriando(true)}>Cadastrar o primeiro</Botao> : undefined,
           }}
           mensagemErro={{ descricao: mensagemErro(lista.erro), aoTentarNovamente: lista.recarregar }}

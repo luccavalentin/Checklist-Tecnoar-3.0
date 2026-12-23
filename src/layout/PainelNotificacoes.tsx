@@ -10,6 +10,7 @@ import { Abas } from '@/componentes/ui/Abas'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { EstadoCarregando, EstadoErro, EstadoVazio } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
+import { plural } from '@/lib/formatos'
 
 type Filtro = 'todos' | TipoNotificacao
 
@@ -68,7 +69,7 @@ export function PainelNotificacoes({
       aberto={aberto}
       aoFechar={aoFechar}
       titulo="Notificações"
-      descricao={naoLidas.length > 0 ? `${naoLidas.length} não lida(s)` : undefined}
+      descricao={naoLidas.length > 0 ? plural(naoLidas.length, 'não lida', 'não lidas') : undefined}
       rodape={
         <div className="flex w-full items-center justify-between gap-2">
           <Botao

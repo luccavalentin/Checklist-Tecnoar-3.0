@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, dataHora, mensagemErro } from '@/lib/utils'
-import { mascaraDocumento } from '@/lib/formatos'
+import { mascaraDocumento, plural } from '@/lib/formatos'
 import { ROTULO_TIPO_CHECKLIST } from './rotulos'
 import { useAuth } from '@/auth/AuthProvider'
 import { Botao } from '@/componentes/ui/Botao'
@@ -381,7 +381,7 @@ export function ExecutarChecklist({
             </span>
             <span className="text-[13px] text-ink-2">
               {respondidos} de {total} itens respondidos
-              {negativos > 0 && ` · ${negativos} apontamento(s)`}
+              {negativos > 0 && ` · ${plural(negativos, 'apontamento', 'apontamentos')}`}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -552,7 +552,7 @@ export function ExecutarChecklist({
         <div className="sticky bottom-14 lg:bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4 shadow-e2">
           <span className="text-[13px] text-ink-2">
             {pendentesObrigatorios > 0
-              ? `${pendentesObrigatorios} item(ns) obrigatório(s) ainda sem resposta.`
+              ? `${plural(pendentesObrigatorios, 'item obrigatório', 'itens obrigatórios')} ainda sem resposta.`
               : 'Todos os itens obrigatórios foram respondidos.'}
           </span>
           <Botao

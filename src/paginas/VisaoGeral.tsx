@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Placa } from '@/componentes/ui/Placa'
 import { ChevronRight, MonitorPlay, Plus, RefreshCw } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
@@ -163,7 +164,7 @@ export function VisaoGeral() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        titulo="Visão geral"
+        titulo="Visão Geral"
         meta={
           <p className="text-sm text-ink-3">
             <span className="inline-block first-letter:uppercase">{hoje}</span>
@@ -437,7 +438,7 @@ function ListaPatio({ linhas }: { linhas: LinhaPatioVeiculo[] }) {
             to={`/operacao/ordens-de-servico?os=${v.os_id}`}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-sm transition-colors hover:bg-surface-2/60 sm:px-5 md:grid-cols-[92px_minmax(0,1.4fr)_minmax(0,1fr)_110px]"
           >
-            <span className="num font-semibold text-ink max-md:order-1">{v.placa ?? '—'}</span>
+            <span className="max-md:order-1">{v.placa ? <Placa placa={v.placa} /> : '—'}</span>
             <span className="min-w-0 max-md:order-3 max-md:col-span-2">
               <span className="block truncate text-ink">{v.cliente_nome ?? '—'}</span>
               <span className="block truncate text-[13px] text-ink-3">

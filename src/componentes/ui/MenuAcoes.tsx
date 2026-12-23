@@ -21,7 +21,8 @@ export interface AcaoMenu {
  * mesma pergunta dez vezes na tela e deixam o "Excluir" a um clique errado.
  * Aqui a linha mostra um botão só; as ações perigosas ficam no fim, separadas.
  * Com uma única ação, ela continua como botão direto: menu de um item é passo
- * a mais à toa.
+ * a mais à toa. Menos a perigosa: sozinha na linha, "Excluir" pareceria ser o
+ * que se faz ali.
  */
 export function MenuAcoes({
   acoes,
@@ -81,7 +82,7 @@ export function MenuAcoes({
 
   if (visiveis.length === 0) return null
 
-  if (visiveis.length === 1) {
+  if (visiveis.length === 1 && !visiveis[0]!.perigo) {
     const a = visiveis[0]!
     return (
       <button

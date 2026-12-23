@@ -4,11 +4,12 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, CalendarCheck, CheckCircle2, ClipboardList, Play, Plus, Sunrise, Sunset } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { dataHora, mensagemErro } from '@/lib/utils'
-import { data as fmtData } from '@/lib/formatos'
+import { data as fmtData, plural } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { CabecalhoPagina, Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
 import { Abas } from '@/componentes/ui/Abas'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
@@ -237,10 +238,15 @@ export function Checklist5S() {
     [pendentes, hoje],
   )
 
+  const titulo =
+    tipoFoco === 'diario_abertura' ? 'Checklist de Abertura'
+    : tipoFoco === 'diario_fechamento' ? 'Checklist de Fechamento'
+    : 'Abertura e Fechamento'
+
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina titulo="Checklist Diário / 5S" />
+        <CabecalhoPagina titulo={titulo} />
         <EstadoSemPermissao />
       </div>
     )
@@ -253,7 +259,7 @@ export function Checklist5S() {
           <BotaoIcone rotulo="Voltar" onClick={() => setParams({})}>
             <ArrowLeft />
           </BotaoIcone>
-          <CabecalhoPagina titulo="Checklist diário 5S" />
+          <CabecalhoPagina titulo={titulo} />
         </div>
         <ExecutarChecklist checklistId={execucao} aoConcluir={() => setParams({})} />
       </div>
@@ -301,20 +307,22 @@ export function Checklist5S() {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '180px',
+      largura: '120px',
       alinhamento: 'direita',
       celula: (a) =>
         podeEditar && a.status !== 'concluida' && a.status !== 'cancelada' ? (
-          <div className="flex justify-end gap-1">
-            {a.status === 'aberta' && (
-              <Botao tamanho="sm" variante="fantasma" onClick={() => mudarStatusAcao.mutate({ id: a.id, status: 'em_andamento' })}>
-                Iniciar
-              </Botao>
-            )}
-            <Botao tamanho="sm" variante="fantasma" iconeInicio={<CheckCircle2 />} onClick={() => setConcluindo(a)}>
-              Concluir
-            </Botao>
-          </div>
+          <MenuAcoes
+            rotulo="Ações da ação corretiva"
+            acoes={[
+              {
+                rotulo: 'Iniciar',
+                icone: <Play />,
+                aoClicar: () => mudarStatusAcao.mutate({ id: a.id, status: 'em_andamento' }),
+                visivel: a.status === 'aberta',
+              },
+              { rotulo: 'Concluir', icone: <CheckCircle2 />, aoClicar: () => setConcluindo(a) },
+            ]}
+          />
         ) : null,
     },
   ]
@@ -322,11 +330,11 @@ export function Checklist5S() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        titulo="Checklist Diário / 5S"
+        titulo={titulo}
         meta={<span className="num text-[13px] text-ink-3">{fmtData(hoje)}</span>}
         acoes={
           podeCriar ? (
-            <Botao variante="primario" iconeInicio={<Plus />} onClick={() => setCriandoAcao(true)}>
+            <Botao variante="neutro" iconeInicio={<Plus />} onClick={() => setCriandoAcao(true)}>
               Registrar não conformidade
             </Botao>
           ) : undefined
@@ -334,7 +342,7 @@ export function Checklist5S() {
       />
 
       {vencidas.length > 0 && (
-        <Aviso tom="critico" titulo={`${vencidas.length} ação(ões) com prazo vencido`}>
+        <Aviso tom="critico" titulo={`${plural(vencidas.length, 'ação', 'ações')} com prazo vencido`}>
           Ações não concluídas permanecem visíveis todos os dias até serem tratadas.
         </Aviso>
       )}
@@ -405,7 +413,11 @@ export function Checklist5S() {
                         {exec.situacao === 'concluido' ? 'Ver checklist' : 'Continuar'}
                       </Botao>
                     ) : modelo && podeCriar ? (
-                      <Botao variante="primario" iconeInicio={<Play />} carregando={iniciar.isPending} onClick={() => iniciar.mutate(modelo)}>
+                      <Botao
+                        /* Um laranja por vez: primeiro abre o dia, depois fecha. */
+                        variante={tipoFoco || tipo === 'diario_abertura' || abertura ? 'primario' : 'secundario'}
+                        iconeInicio={<Play />}
+                        carregando={iniciar.isPending} onClick={() => iniciar.mutate(modelo)}>
                         Iniciar {rotulo.toLowerCase()}
                       </Botao>
                     ) : (
@@ -440,7 +452,7 @@ export function Checklist5S() {
 
       {aba === 'historico' && (
         <Painel semPadding>
-          <CabecalhoPainel titulo="Histórico diário" descricao="Cada dia guarda a versão do modelo utilizada." />
+          <CabecalhoPainel titulo="Histórico diário" />
           <div className="p-5">
             {historico.isLoading && <EstadoCarregando rotulo="Carregando histórico…" />}
             {historico.isSuccess && historico.data.length === 0 && (

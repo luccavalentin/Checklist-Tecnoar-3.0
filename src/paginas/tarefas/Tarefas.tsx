@@ -18,7 +18,7 @@ import { VisaoQuadro } from './VisaoQuadro'
 import { VisaoSetores } from './VisaoSetores'
 
 const TITULOS = {
-  '/tarefas': 'Quadro de tarefas',
+  '/tarefas': 'Quadro',
   '/tarefas/minhas': 'Minhas atividades',
   '/tarefas/fixas': 'Atividades fixas',
   '/tarefas/gestao': 'Painel da gestão',
@@ -53,7 +53,7 @@ export function Tarefas() {
   return (
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
-        titulo={TITULOS[rota]}
+        titulo="Tarefas da equipe"
         acoes={
           podeCriar &&
           eu && (

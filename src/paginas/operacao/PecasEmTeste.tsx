@@ -11,14 +11,15 @@ import {
   Trash2,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { data as fmtData } from '@/lib/formatos'
+import { data as fmtData, plural } from '@/lib/formatos'
 import { dataHora, mensagemErro } from '@/lib/utils'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
-import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
+import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
 import { Paginacao, Tabela, type Coluna } from '@/componentes/ui/Tabela'
@@ -33,6 +34,7 @@ import { useToast } from '@/componentes/ui/Toast'
 import { DocumentoProtocolo } from './pecas/DocumentoProtocolo'
 import { duracao } from './patio/usePatio'
 import type { Mecanico, PecaTesteListada, SlaPecasTeste, StatusPecaTeste } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 /* ═══════════════════════════════════════════════════════════════
    STATUS CONFIG
@@ -222,7 +224,7 @@ export function PecasEmTeste() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Peças em Teste</h1>
+        <TituloPagina>Peças em Teste</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -243,9 +245,9 @@ export function PecasEmTeste() {
       const base = () => supabase.from('pecas_teste').select('*', { count: 'exact', head: true })
       const [total, emTeste, aguardando, concluidas, vencidas] = await Promise.all([
         base(),
-        base().in('status', ['em_teste', 'aguardando_teste']),
+        base().in('status', ['recebida', 'aguardando_teste', 'em_teste']),
         base().in('status', ['aguardando_peca', 'aguardando_cliente']),
-        base().in('status', ['entregue', 'reparada']),
+        base().in('status', ['reparada', 'reprovada', 'entregue']),
         base().not('prazo_em', 'is', null).lt('prazo_em', new Date().toISOString()).not('status', 'eq', 'entregue'),
       ])
       const falha = [total, emTeste, aguardando, concluidas, vencidas].find((r) => r.error)
@@ -287,7 +289,7 @@ export function PecasEmTeste() {
     {
       chave: 'protocolo',
       cabecalho: 'Protocolo',
-      largura: '120px',
+      largura: '150px',
       celula: (p) => (
         <div className="flex min-w-0 flex-col">
           <span className="num font-semibold text-ink">{p.protocolo}</span>
@@ -367,20 +369,13 @@ export function PecasEmTeste() {
       largura: '92px',
       alinhamento: 'direita',
       celula: (p) => (
-        <div className="flex justify-end gap-0.5">
-          <BotaoIcone rotulo={`Detalhes do protocolo ${p.protocolo}`} tamanho="sm" onClick={() => setAberta(p)}>
-            <Eye />
-          </BotaoIcone>
-          {podeExcluir && (
-            <BotaoIcone
-              rotulo={`Excluir protocolo ${p.protocolo}`}
-              tamanho="sm"
-              onClick={() => exclusao.pedir(p.id)}
-            >
-              <Trash2 />
-            </BotaoIcone>
-          )}
-        </div>
+        <MenuAcoes
+          rotulo={`Ações do protocolo ${p.protocolo}`}
+          acoes={[
+            { rotulo: 'Detalhes', icone: <Eye />, aoClicar: () => setAberta(p) },
+            { rotulo: 'Excluir', icone: <Trash2 />, aoClicar: () => exclusao.pedir(p.id), perigo: true, visivel: podeExcluir },
+          ]}
+        />
       ),
     },
   ]
@@ -389,12 +384,12 @@ export function PecasEmTeste() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Peças em Teste</h1>
+          <TituloPagina>Peças em Teste</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
             <span className="num mr-1 text-sm text-ink-3">
-              {lista.total.toLocaleString('pt-BR')} registros
+              {lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}
             </span>
           )}
           {podeCriar && (
@@ -406,15 +401,15 @@ export function PecasEmTeste() {
       </div>
 
       <GradeMetricas colunas={4}>
-        <Metrica rotulo="Em teste" valor={stats?.emTeste} glosa="no laboratório" />
-        <Metrica rotulo="Aguardando" valor={stats?.aguardando} glosa="peça ou cliente" />
-        <Metrica rotulo="Concluídas" valor={stats?.concluidas} glosa="reparadas ou entregues" />
-        <Metrica rotulo="Prazo vencido" valor={stats?.vencidas} glosa="fora do SLA" />
+        <Metrica rotulo="No laboratório" valor={stats?.emTeste} glosa="recebidas, na fila e em teste" />
+        <Metrica rotulo="Esperando peça ou cliente" valor={stats?.aguardando} />
+        <Metrica rotulo="Concluídas" valor={stats?.concluidas} glosa="reparadas, reprovadas e entregues" />
+        <Metrica rotulo="Prazo vencido" valor={stats?.vencidas}  />
       </GradeMetricas>
 
       {sla.data && (sla.data.atencao > 0 || sla.data.vencido > 0) && (
         <Aviso tom={sla.data.vencido > 0 ? 'critico' : 'atencao'} titulo="Prazos do laboratório">
-          {sla.data.vencido > 0 && `${sla.data.vencido} peça(s) com SLA vencido`}
+          {sla.data.vencido > 0 && `${plural(Number(sla.data.vencido), 'peça', 'peças')} com SLA vencido`}
           {sla.data.vencido > 0 && sla.data.atencao > 0 && ' · '}
           {sla.data.atencao > 0 && `${sla.data.atencao} vencendo nas próximas 8 horas`}
         </Aviso>
@@ -475,7 +470,7 @@ export function PecasEmTeste() {
         />
 
         <Tabela
-          aoDuploClique={(p) => setAberta(p)}
+          aoClicarLinha={(p) => setAberta(p)}
           densidade="compacta"
           className="rounded-none"
           colunas={colunas}
@@ -487,7 +482,7 @@ export function PecasEmTeste() {
             descricao:
               ctrl.busca || chips.length
                 ? 'Ajuste a busca ou os filtros.'
-                : 'As peças recebidas para teste aparecem aqui com protocolo e prazo.',
+                : undefined,
             acao:
               podeCriar && !ctrl.busca && !chips.length ? (
                 <Botao tamanho="sm" variante="neutro" iconeInicio={<FlaskConical />} onClick={() => setCriando(true)}>

@@ -25,6 +25,7 @@ import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { ProdutoListado, SituacaoRegistro } from '@/tipos/db'
 import { validarCamposFiscais } from '@/fiscal/campos'
 import type { CamposFiscaisItem } from '@/tipos/fiscal'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 /**
  * Cadastro de produtos.
@@ -463,12 +464,14 @@ export function Produtos() {
           rotulo="Ativos"
           valor={stats.data?.ativos}
           glosa={stats.data ? `de ${stats.data.total.toLocaleString('pt-BR')} cadastrados` : undefined}
+          ativo={fSituacao === 'ativo' && !fEstoque && !fOmie}
           onClick={() => { setFSituacao('ativo'); limparTudo() }}
         />
         <Metrica
           rotulo="Sem saldo"
           valor={stats.data?.semSaldo}
           glosa="disponível zerado"
+          ativo={fEstoque === 'sem'}
           onClick={() => { setFEstoque('sem'); ctrl.reiniciar() }}
         />
         <Metrica
@@ -480,6 +483,7 @@ export function Produtos() {
           rotulo="Fora da Omie"
           valor={stats.data?.pendentesOmie}
           glosa="ainda não enviados"
+          ativo={fOmie === 'nao_enviados'}
           onClick={() => { setFOmie('nao_enviados'); ctrl.reiniciar() }}
         />
       </GradeMetricas>
@@ -538,7 +542,7 @@ export function Produtos() {
         />
 
         <Tabela
-          aoDuploClique={podeEditar ? (linha) => setEditando(linha) : undefined}
+          aoClicarLinha={podeEditar ? (linha) => setEditando(linha) : undefined}
           densidade="compacta"
           className="rounded-none"
           colunas={colunas}
@@ -550,7 +554,7 @@ export function Produtos() {
             descricao:
               ctrl.busca || chips.length
                 ? 'Ajuste a busca ou os filtros.'
-                : 'Os produtos cadastrados aqui abastecem o estoque, a OS e as garantias.',
+                : undefined,
             acao:
               podeCriar && !ctrl.busca && !chips.length ? (
                 <Botao tamanho="sm" variante="neutro" iconeInicio={<Package />} onClick={() => setCriando(true)}>
@@ -604,7 +608,7 @@ export function Produtos() {
             </Aviso>
           )}
 
-          <Secao numero="01" titulo="Identificação" descricao="Campos que a Omie usa para reconhecer a peça.">
+          <Secao numero="01" titulo="Identificação">
             <Grade>
               <Campo className="sm:col-span-3" rotulo="Código" obrigatorio dica="Omie: codigo (SKU)">
                 {(p) => <Entrada {...p} mono {...form.register('codigo', { required: true })} />}
@@ -680,7 +684,7 @@ export function Produtos() {
             </Grade>
           </Secao>
 
-          <Secao numero="03" titulo="Preço e custo" descricao="Preço unitário é venda. Custo médio é contábil e vem da Omie.">
+          <Secao numero="03" titulo="Preço e custo">
             <Grade>
               <Campo className="sm:col-span-4" rotulo="Preço unitário" obrigatorio dica="Omie: valor_unitario — preço de venda">
                 {(p) => <Entrada {...p} mono {...form.register('preco_venda')} placeholder="0,00" />}
@@ -702,7 +706,7 @@ export function Produtos() {
             </Grade>
           </Secao>
 
-          <Secao numero="04" titulo="Estoque" descricao="Posição de estoque da Omie (ListarPosEstoque).">
+          <Secao numero="04" titulo="Estoque">
             <Grade>
               <Campo className="sm:col-span-3" rotulo="Estoque mínimo" dica="Omie: estoque_minimo">
                 {(p) => <Entrada {...p} mono {...form.register('estoque_minimo')} placeholder="0" />}
@@ -781,12 +785,12 @@ function CabecalhoProdutos({ total, acao }: { total: number | null; acao?: React
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-0.5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Produtos</h1>
+        <TituloPagina>Produtos</TituloPagina>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {total !== null && (
           <span className="num mr-1 text-sm text-ink-3">
-            {total.toLocaleString('pt-BR')} registros
+            {total.toLocaleString('pt-BR')} {total === 1 ? 'registro' : 'registros'}
           </span>
         )}
         {acao}

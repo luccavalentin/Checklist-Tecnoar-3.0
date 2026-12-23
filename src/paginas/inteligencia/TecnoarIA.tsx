@@ -63,9 +63,6 @@ export function TecnoarIA() {
             <Selo tom={configurada ? (s?.status === 'erro' ? 'critico' : 'ok') : 'neutro'}>
               {configurada ? (s?.status === 'erro' ? 'Com erro' : 'Ativa') : 'Não configurada'}
             </Selo>
-            <span className="text-[13px] text-ink-3">
-              Perita em freio a ar, ABS, EBS, pneumática e diagnóstico eletrônico de pesados
-            </span>
           </div>
         }
       />
@@ -76,11 +73,11 @@ export function TecnoarIA() {
             ativa={aba}
             aoMudar={setAba}
             abas={[
-              { valor: 'canal', rotulo: 'Canal de atendimento', icone: <MessagesSquare /> },
+              { valor: 'canal', rotulo: 'Perguntar', icone: <MessagesSquare /> },
               { valor: 'configuracao', rotulo: 'Configuração', icone: <Settings2 /> },
             ]}
           />
-          {aba === 'canal' ? <CanalIA configurada={configurada} /> : <ConfiguracaoIA />}
+          {aba === 'canal' ? <CanalIA configurada={configurada} aoConfigurar={() => setAba('configuracao')} /> : <ConfiguracaoIA />}
         </>
       ) : (
         <CanalIA configurada={configurada} />

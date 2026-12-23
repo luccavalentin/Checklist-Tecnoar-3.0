@@ -249,7 +249,6 @@ export function IdentidadeFiscal() {
         <Painel semPadding>
           <CabecalhoPainel
             titulo="Identificação"
-            descricao="Dados que saem no documento fiscal a partir de 01/01/2027."
           />
           <div className="grid gap-4 p-5 sm:grid-cols-2">
             <Campo rotulo="CNPJ">
@@ -319,7 +318,6 @@ export function IdentidadeFiscal() {
         <Painel semPadding>
           <CabecalhoPainel
             titulo="Regime e recolhimento"
-            descricao="Decidem o crédito do cliente e como o tributo chega ao caixa."
           />
           <div className="grid gap-4 p-5 sm:grid-cols-2">
             <Campo rotulo="Regime tributário">

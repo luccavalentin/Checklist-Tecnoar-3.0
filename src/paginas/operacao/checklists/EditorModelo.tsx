@@ -15,6 +15,7 @@ import { useToast } from '@/componentes/ui/Toast'
 import { TIPOS_VEICULO } from '@/paginas/cadastros/Veiculos'
 import { ROTULO_TIPO_CHECKLIST } from './rotulos'
 import type { ChecklistModelo, ChecklistModeloItem, TipoChecklist, TipoVeiculo } from '@/tipos/db'
+import { plural } from '@/lib/formatos'
 
 const TIPOS_CHECKLIST_OPERACAO: TipoChecklist[] = ['tecnico_inicial', 'final_os']
 
@@ -231,7 +232,7 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
           Versão {modelo.versao_atual}
         </Selo>
         <span className="text-[12.5px] text-ink-3">
-          {usos.isSuccess ? `${usos.data} execução(ões) nesta versão` : 'Carregando usos…'}
+          {usos.isSuccess ? `${plural(Number(usos.data), 'execução', 'execuções')} nesta versão` : 'Carregando usos…'}
         </span>
       </div>
 
@@ -239,7 +240,6 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
         <Painel semPadding>
           <CabecalhoPainel
             titulo="Propriedades do modelo"
-            descricao="Nome, aplicação e situação. Não altera a versão nem os checklists já respondidos."
           />
           <div className="flex flex-col gap-4 p-5">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -388,7 +388,7 @@ export function EditorModelo({ modelo }: { modelo: ChecklistModelo }) {
       )}
 
       <Painel semPadding>
-        <CabecalhoPainel titulo="Itens" descricao="A ordem é a sequência de execução na oficina." />
+        <CabecalhoPainel titulo="Itens" />
         <div className="p-2">
           {itens.isLoading && <EstadoCarregando rotulo="Carregando itens…" />}
           {itens.isError && (

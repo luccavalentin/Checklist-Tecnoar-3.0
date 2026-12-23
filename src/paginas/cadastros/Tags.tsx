@@ -26,6 +26,7 @@ import { Aviso } from '@/componentes/ui/Aviso'
 import { useToast } from '@/componentes/ui/Toast'
 import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { LinhaTag, SituacaoRegistro } from '@/tipos/supabase'
+import { plural } from '@/lib/formatos'
 
 // Tipos de entidade que podem ter tags
 type EntidadeTag = 'cliente' | 'veiculo' | 'produto' | 'servico' | 'fornecedor' | 'os'
@@ -363,7 +364,23 @@ export function Tags() {
         <EstadoVazio
           icone={<Tag />}
           titulo={busca ? 'Nenhuma tag encontrada' : 'Nenhuma tag cadastrada'}
-          descricao={busca ? 'Tente buscar por outros termos' : 'Crie tags para organizar e categorizar seus registros.'}
+          descricao={busca ? 'Tente outro nome.' : 'Etiqueta para marcar e filtrar clientes, veículos e OS.'}
+          acao={
+            podeCriar && !busca ? (
+              <Botao
+                tamanho="sm"
+                variante="neutro"
+                iconeInicio={<Plus />}
+                onClick={() => {
+                  setErro(null)
+                  setForm({ nome: '', descricao: '', cor: CORES_DISPONIVEIS[0].valor })
+                  setCriandoTag(true)
+                }}
+              >
+                Nova Tag
+              </Botao>
+            ) : undefined
+          }
         />
       )}
       {tags.isSuccess && tagsFiltradas.length > 0 && (
@@ -561,7 +578,7 @@ export function Tags() {
                 const total = (uso?.clientes ?? 0) + (uso?.ordens ?? 0)
                 return total === 0
                   ? 'Nenhum registro usa esta tag hoje.'
-                  : `A tag sai de ${total} registro(s). O histórico dos registros é preservado.`
+                  : `A tag sai de ${plural(total, 'registro', 'registros')}. O histórico dos registros é preservado.`
               })()}
             </p>
           </>

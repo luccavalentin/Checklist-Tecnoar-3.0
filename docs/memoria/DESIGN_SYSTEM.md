@@ -67,7 +67,7 @@ visual". Regra-mãe: nada com cara de sistema gerado (skills `frontend-design`,
 - `TrilhoOS` (`ui/TrilhoOS.tsx`): um segmento por status cadastrado, na ordem
   do cadastro; cor vem do tom do status. Lista de OS e cabeçalho da OS.
 - `GradeMetricas` é `linha` por padrão (número e rótulo lado a lado); `faixa`
-  só onde o número decide o dia: Visão geral, Financeiro, Pátio, Relatórios do SOS.
+  só onde o número decide o dia: Visão geral, Financeiro, Relatórios do SOS.
 - Ações de linha no `MenuAcoes` (⋯); perigosas no fim, em vermelho; com uma
   ação só, fica botão direto.
 - Vazio, erro e carregando são uma linha dentro da lista, alinhada à
@@ -76,7 +76,33 @@ visual". Regra-mãe: nada com cara de sistema gerado (skills `frontend-design`,
 - SOS aguardando fica no cabeçalho (`IndicadorSOS`), não flutua sobre a tela.
 - Menu: ordem pelo uso do dia (`ORDEM_GRUPOS` em `BarraLateral.tsx`), sem o
   "01" na frente dos passos; contagem em texto, não pastilha laranja.
+- Nunca caixa dentro de caixa: estado vazio dentro de `Painel` (`data-painel`)
+  perde borda e fundo sozinho.
+- Laranja não marca seleção: escolhido é neutro ou ciano. "Ao vivo" e
+  "N aguardando" são ponto + texto, sem pílula.
+- Quantidade em texto passa por `plural()` (`lib/formatos.ts`), nunca "(s)".
+- Pódio da Performance só aparece com ponto lançado; sem ponto, "—" e não 0,0.
 - Botão encolhe 3% ao pressionar; menus abrem da origem em 140 ms.
+
+### Checklist: a tela se explica sozinha (23/12/2026)
+
+Pedido do Lucca: entender onde está e o que fazer **sem legenda** do tipo
+"esta tela faz isso".
+
+- **Claro é o padrão.** Sol/lua no cabeçalho alterna e grava em `usuarios.tema`
+  (`useTrocarTema`); no celular fica no menu da conta. O tema gravado na conta
+  vence o do aparelho.
+- **Título = nome do menu**, com o mesmo ícone (`TituloPagina`, em
+  `ui/Painel.tsx`). Renomeou o menu, renomeia o título.
+- Só **um** item aceso no menu, e ele rola até ficar à vista.
+- `FluxoOficina`: caminho do veículo (Recepção até Saída do Pátio), só nas
+  cinco telas desse caminho.
+- **Clicável parece clicável:** linha que abre tem seta e abre com um clique
+  (`aoClicarLinha`; duplo clique não existe mais). Número que filtra fica na
+  faixa e o ativo é sublinhado; número só de leitura é texto solto.
+- **Um botão laranja por tela**, o da primeira ação. Vazio traz o botão que o
+  resolve, quando existe.
+- Texto só para o que o desenho não diz: consequência, prazo, motivo do erro.
 
 ### Telas de acesso (23/12/2026)
 

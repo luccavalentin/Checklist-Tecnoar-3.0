@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import {
+  ChevronRight,
   Filter,
   Plus,
   Search,
@@ -24,9 +25,11 @@ import { CampoCEP } from '@/componentes/ui/CampoCEP'
 import { Paginacao } from '@/componentes/ui/Tabela'
 import { Confirmacao, PainelLateral } from '@/componentes/ui/Sobreposicoes'
 import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from '@/componentes/ui/Estados'
+import { Selo } from '@/componentes/ui/Selo'
 import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { useToast } from '@/componentes/ui/Toast'
 import type { BaseComissao, FormaComissao, MomentoComissao, SituacaoRegistro, TipoPessoa, Usuario, Vendedor } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 /* ═══════════════════════════════════════════════════════════════
    TIPOS
@@ -121,25 +124,19 @@ function VendedorRow({
         <span className="num text-[12.5px] text-ink">{vendedor.telefone || '—'}</span>
       </td>
       <td className="px-4 py-3.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
-          style={{
-            backgroundColor: vendedor.situacao === 'ativo' ? 'var(--c-ok-soft)' : 'var(--c-surface-2)',
-            color: vendedor.situacao === 'ativo' ? 'var(--c-ok)' : 'var(--c-ink-3)',
-            border: `1px solid ${vendedor.situacao === 'ativo' ? 'var(--c-ok)' : 'var(--c-line)'}20`
-          }}
-        >
-          <span className={cn('h-1.5 w-1.5 rounded-full', vendedor.situacao === 'ativo' ? 'bg-ok animate-pulse' : 'bg-ink-3')} />
-          {vendedor.situacao === 'ativo' ? 'Ativo' : 'Inativo'}
-        </span>
+        <Selo tom={vendedor.situacao === 'ativo' ? 'ok' : 'neutro'}>{vendedor.situacao === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>
       </td>
       <td className="px-4 py-3.5 text-right">
-        <MenuAcoes
-          rotulo={`Ações de ${vendedor.descricao}`}
-          acoes={[
-            { rotulo: vendedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
-            { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
-          ]}
-        />
+        <div className="flex items-center justify-end gap-1">
+          <MenuAcoes
+            rotulo={`Ações de ${vendedor.descricao}`}
+            acoes={[
+              { rotulo: vendedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
+              { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+            ]}
+          />
+          {onEdit && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />}
+        </div>
       </td>
     </tr>
   )
@@ -170,15 +167,9 @@ function VendedorCartao({
           <p className="truncate text-[14px] font-semibold text-ink">{vendedor.descricao}</p>
           {vendedor.email && <p className="truncate text-[12px] text-ink-3">{vendedor.email}</p>}
         </div>
-        <span
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
-          style={{
-            backgroundColor: ativo ? 'var(--c-ok-soft)' : 'var(--c-surface-2)',
-            color: ativo ? 'var(--c-ok)' : 'var(--c-ink-3)',
-          }}
-        >
-          <span className={cn('h-1.5 w-1.5 rounded-full', ativo ? 'bg-ok' : 'bg-ink-3')} />
-          {ativo ? 'Ativo' : 'Inativo'}
+        <span className="flex shrink-0 items-center gap-2">
+          <Selo tom={ativo ? 'ok' : 'neutro'}>{ativo ? 'Ativo' : 'Inativo'}</Selo>
+          {onEdit && <ChevronRight aria-hidden className="size-4 text-ink-3" />}
         </span>
       </div>
 
@@ -383,7 +374,7 @@ export function Vendedores() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Vendedores</h1>
+        <TituloPagina>Vendedores</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -394,12 +385,12 @@ export function Vendedores() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Vendedores</h1>
+          <TituloPagina>Vendedores</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
             <span className="num mr-1 text-sm text-ink-3">
-              {lista.total.toLocaleString('pt-BR')} registros
+              {lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}
             </span>
           )}
           {podeCriar && (
@@ -412,10 +403,10 @@ export function Vendedores() {
 
       {/* Cards de Estatísticas */}
       <GradeMetricas colunas={4}>
-        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="vendedores" onClick={() => { setFTipo(''); setFSituacao('todas'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'} rotulo="Jurídica" glosa="empresas" onClick={() => { setFTipo('juridica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'} rotulo="Física" glosa="vendedores" onClick={() => { setFTipo('fisica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Todos" ativo={!fTipo && fSituacao === 'todas'} glosa="vendedores" onClick={() => { setFTipo(''); setFSituacao('todas'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'} rotulo="Pessoa jurídica" ativo={fTipo === 'juridica'} glosa="empresas" onClick={() => { setFTipo('juridica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'} rotulo="Pessoa física" ativo={fTipo === 'fisica'} glosa="vendedores" onClick={() => { setFTipo('fisica'); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" ativo={!fTipo && fSituacao === 'ativo'} glosa="no sistema" onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
       </GradeMetricas>
 
       {/* Busca */}
@@ -525,7 +516,14 @@ export function Vendedores() {
               compacto
               className="rounded-none border-0 bg-transparent px-0"
               titulo={ctrl.busca || temFiltros ? 'Nenhum resultado' : 'Nenhum vendedor cadastrado'}
-              descricao={ctrl.busca || temFiltros ? 'Ajuste a busca ou os filtros.' : 'Use Novo Vendedor, no alto da tela, para cadastrar o primeiro.'}
+              descricao={ctrl.busca || temFiltros ? 'Ajuste a busca ou os filtros.' : undefined}
+              acao={
+                podeCriar && !ctrl.busca && !temFiltros ? (
+                  <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={() => setCriando(true)}>
+                    Novo Vendedor
+                  </Botao>
+                ) : undefined
+              }
             />
           </div>
         )}

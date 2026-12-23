@@ -296,7 +296,6 @@ export function ConfiguracaoIA() {
       <Painel semPadding>
         <CabecalhoPainel
           titulo="Provedores de modelo"
-          descricao="Cadastre a chave de cada fornecedor que a oficina usa. Só um fica ativo por vez."
           acao={
             <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3">
               <ShieldCheck aria-hidden className="size-3.5 text-ok" />
@@ -355,7 +354,7 @@ export function ConfiguracaoIA() {
       </Painel>
 
       {/* comportamento */}
-      <Secao numero="01" titulo="Comportamento" descricao="Como a IA responde e o quanto ela consulta da base.">
+      <Secao numero="01" titulo="Comportamento">
         <Grade>
           <Campo className="sm:col-span-4" rotulo="Provedor ativo" obrigatorio>
             {(p) => (
@@ -469,7 +468,7 @@ export function ConfiguracaoIA() {
         </Grade>
       </Secao>
 
-      <Secao numero="02" titulo="Aprendizado" descricao="Como o conhecimento da conversa vira base técnica.">
+      <Secao numero="02" titulo="Aprendizado">
         <div className="flex flex-col gap-3">
           <Interruptor
             ligado={f.aprendizado_ativo}
@@ -496,7 +495,6 @@ export function ConfiguracaoIA() {
       <Painel semPadding>
         <CabecalhoPainel
           titulo="Especialidade"
-          descricao="O que a IA domina e com quais aparelhos ela sabe orientar. Isso alimenta as instruções dela."
           acao={<Blocks aria-hidden className="size-4 text-ink-3" />}
         />
         <div className="grid gap-5 p-5 lg:grid-cols-2">

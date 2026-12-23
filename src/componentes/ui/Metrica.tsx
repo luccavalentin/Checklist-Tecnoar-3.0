@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Esqueleto } from './Estados'
 
@@ -73,7 +73,7 @@ function MetricaLinha({ rotulo, valor, glosa, tom = 'neutro', alerta, carregando
       className={cn(
         'relative flex min-h-11 min-w-0 items-baseline gap-2 px-4 py-2.5 text-left',
         onClick && 'cursor-pointer transition-colors duration-150 hover:bg-surface-2',
-        ativo && 'bg-surface-2 after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-accent',
+        ativo && 'bg-surface-2 after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-cyan',
         className,
       )}
     >
@@ -157,17 +157,32 @@ export function GradeMetricas({
   className?: string
 }) {
   if (modo === 'linha') {
+    /* Número que filtra a lista fica numa faixa com divisões, como botão; o
+       que é só leitura vira texto corrido. Os dois iguais faziam a pessoa
+       clicar onde nada acontece. */
+    const todas = Children.toArray(children)
+    const filtram = todas.filter((c) => isValidElement<MetricaProps>(c) && Boolean(c.props.onClick))
+    const leituras = todas.filter((c) => !filtram.includes(c))
+    if (filtram.length === 0) {
+      return (
+        <ModoContexto.Provider value="linha">
+          <div className={cn('flex flex-wrap gap-x-7 gap-y-1 *:min-h-7! *:px-0! *:py-1!', className)}>{children}</div>
+        </ModoContexto.Provider>
+      )
+    }
     return (
       <ModoContexto.Provider value="linha">
+        <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-2', className)}>
         <div
           className={cn(
-            'flex flex-wrap overflow-hidden rounded-lg border border-line bg-surface',
+            'flex flex-wrap overflow-hidden rounded-lg border border-line bg-surface max-sm:w-full',
             /* Divisória vertical entre leituras; quando quebra de linha, a de baixo também. */
             '*:shadow-[1px_0_0_var(--c-line),0_1px_0_var(--c-line)] max-sm:*:basis-1/2',
-            className,
           )}
         >
-          {children}
+          {filtram}
+        </div>
+        {leituras.length > 0 && <div className="flex flex-wrap gap-x-6 *:min-h-7! *:px-0! *:py-1!">{leituras}</div>}
         </div>
       </ModoContexto.Provider>
     )

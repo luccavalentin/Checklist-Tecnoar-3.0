@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, LogOut, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -85,6 +85,18 @@ export function BarraLateral({
     }
   }, [abertos])
 
+  /* O item da tela aberta fica sempre à vista: aceso fora da área visível não
+     diz a ninguém onde ele está. Rola só o menu, nunca a página. */
+  const menu = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const nav = menu.current
+    const item = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!nav || !item) return
+    const n = nav.getBoundingClientRect()
+    const i = item.getBoundingClientRect()
+    if (i.top < n.top + 40 || i.bottom > n.bottom - 24) nav.scrollTop += i.top - n.top - n.height / 2
+  }, [pathname, recolhido, grupos])
+
   function alternar(id: string) {
     setAbertos((atual) => (atual.includes(id) ? atual.filter((g) => g !== id) : [...atual, id]))
   }
@@ -113,7 +125,7 @@ export function BarraLateral({
           </NavLink>
         </div>
 
-        <nav aria-label="Navegação principal recolhida" className="menu-rolagem flex-1 overflow-y-auto px-2.5 pb-4">
+        <nav ref={menu} aria-label="Navegação principal recolhida" className="menu-rolagem flex-1 overflow-y-auto px-2.5 pb-4">
           {grupos.map((g, i) => (
             <ul key={g.id} className={cn('flex flex-col items-center gap-0.5 py-2', i > 0 && 'border-t border-white/10')}>
               {achatarMenu(g.itens).map((item) => {
@@ -161,7 +173,7 @@ export function BarraLateral({
         )}
       </div>
 
-      <nav aria-label="Navegação principal" className="menu-rolagem flex-1 overflow-y-auto px-3 pt-2 pb-4">
+      <nav ref={menu} aria-label="Navegação principal" className="menu-rolagem flex-1 overflow-y-auto px-3 pt-2 pb-4">
         <ul className="flex flex-col gap-3">
           {grupos.map((grupo) => {
             // A rota em uso nunca some por causa do estado do menu.
@@ -175,7 +187,10 @@ export function BarraLateral({
                     type="button"
                     onClick={() => alternar(grupo.id)}
                     aria-expanded={aberto}
-                    className="flex min-h-8 items-center justify-between rounded-md px-2.5 text-[12.5px] text-menu-apagado transition-colors hover:text-white max-lg:min-h-11"
+                    className={cn(
+                      'flex min-h-8 items-center justify-between rounded-md px-2.5 text-[12.5px] transition-colors hover:text-white max-lg:min-h-11',
+                      grupo.id === grupoAtivo ? 'text-white' : 'text-menu-apagado',
+                    )}
                   >
                     {grupo.rotulo}
                     <ChevronRight
@@ -195,7 +210,7 @@ export function BarraLateral({
                             to={item.rota}
                             onClick={aoNavegar}
                             // "/sos" não fica aceso junto com "/sos/relatorios" e irmãos.
-                            end={grupo.itens.some((o) => o.rota.startsWith(`${item.rota}/`))}
+                            end={[...grupo.itens, ...(item.subitens ?? [])].some((o) => o.rota.startsWith(`${item.rota}/`))}
                             /* 44px no toque: a gaveta é usada de luva no pátio. */
                             className={({ isActive }) =>
                               cn(linha(isActive), 'min-h-9 gap-3 px-2.5 py-1.5 text-sm max-lg:min-h-11')

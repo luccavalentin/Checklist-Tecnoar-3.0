@@ -145,7 +145,7 @@ export function ContasApp({ podeEditar }: { podeEditar: boolean }) {
         <EstadoVazio
           icone={<Smartphone />}
           titulo={termo ? 'Nenhuma conta encontrada' : 'Nenhum cliente no app ainda'}
-          descricao={termo ? 'Tente outro nome, telefone ou e-mail.' : 'Quando um cliente criar a conta no app SOS Tecnoar, ela aparece aqui para a central conferir o vínculo.'}
+          descricao={termo ? 'Tente outro nome, telefone ou e-mail.' : 'A lista enche quando o primeiro cliente criar a conta no app.'}
         />
       ) : (
         <Tabela colunas={colunas} linhas={lista} chaveDe={(a) => a.usuario_id} className={cn(consulta.isPlaceholderData && 'opacity-60')} />

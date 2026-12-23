@@ -367,8 +367,8 @@ export function AbaChecklist({
                       {g.negativos > 0 && <Selo tom="critico">{g.negativos}</Selo>}
                       <span
                         className={cn(
-                          'num shrink-0 rounded-full px-2 py-0.5 text-[12.5px]',
-                          completo ? 'bg-ok-soft text-ok-ink' : 'bg-surface-2 text-ink-3',
+                          'num shrink-0 text-[13px]',
+                          completo ? 'font-semibold text-ok-ink' : 'text-ink-3',
                         )}
                       >
                         {g.respondidos}/{g.total}

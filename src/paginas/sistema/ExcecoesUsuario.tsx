@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
-import { Aviso } from '@/componentes/ui/Aviso'
 import { EstadoCarregando, EstadoErro } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
 import { MatrizPermissoes } from './MatrizPermissoes'
@@ -68,12 +67,6 @@ export function ExcecoesUsuario({ usuarioId, perfilNome }: { usuarioId: string; 
 
   return (
     <div className="flex flex-col gap-4">
-      <Aviso tom="info" titulo="Como funciona">
-        Por padrão a pessoa herda tudo do perfil{' '}
-        <strong className="font-semibold text-ink">{perfilNome ?? 'não atribuído'}</strong>. Uma exceção sobrepõe o
-        perfil — para conceder algo a mais ou para bloquear algo que o perfil libera.
-      </Aviso>
-
       <MatrizPermissoes
         somenteLeitura={!podeConfigurar}
         aoRenderizarCelula={(recurso, acao) => {
@@ -96,7 +89,7 @@ export function ExcecoesUsuario({ usuarioId, perfilNome }: { usuarioId: string; 
                     : 'border-line text-ink-3')
               }
             >
-              <option value="herdar">Herdar</option>
+              <option value="herdar">{perfilNome ? `Como ${perfilNome}` : 'Sem perfil'}</option>
               <option value="permitir">Permitir</option>
               <option value="bloquear">Bloquear</option>
             </select>

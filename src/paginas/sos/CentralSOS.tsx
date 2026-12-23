@@ -73,8 +73,8 @@ const TITULOS: Record<AbaSOS, string> = {
   agendamentos: 'Agendamentos',
   catalogo: 'Peças e serviços',
   cobertura: 'Cobertura e despacho',
-  relatorios: 'Relatórios',
-  configuracoes: 'Configurações',
+  relatorios: 'Relatórios SOS',
+  configuracoes: 'Configurações SOS',
 }
 
 /**
@@ -169,7 +169,7 @@ export function CentralSOS() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <CabecalhoPagina titulo="SOS Tecnoar" />
+        <CabecalhoPagina titulo={TITULOS[aba]} />
         <EstadoSemPermissao />
       </div>
     )
@@ -182,7 +182,7 @@ export function CentralSOS() {
   const abas: Array<Aba<AbaSOS>> = [
     { valor: 'operacao', rotulo: 'Ao vivo', icone: <Radar />, contador: aguardando || undefined },
     { valor: 'chamados', rotulo: 'Chamados', icone: <LayoutList /> },
-    { valor: 'mecanicos', rotulo: 'Mecânicos', icone: <HardHat />, contador: ind ? ind.mecanicos_disponiveis : undefined },
+    { valor: 'mecanicos', rotulo: 'Mecânicos', icone: <HardHat />, },
     { valor: 'contas', rotulo: 'Clientes do app', icone: <Smartphone /> },
     { valor: 'contratos', rotulo: 'Contratos e SLA', icone: <Handshake /> },
     { valor: 'agendamentos', rotulo: 'Agendamentos', icone: <CalendarClock />, contador: ind?.agendamentos_pendentes || undefined },
@@ -202,18 +202,18 @@ export function CentralSOS() {
           'gap-3 sm:gap-4',
           !inativo && 'max-sm:[&>div:last-child]:grid max-sm:[&>div:last-child]:w-full max-sm:[&>div:last-child]:auto-cols-fr max-sm:[&>div:last-child]:grid-flow-col max-sm:[&>div:last-child>button]:h-11',
         )}
-        titulo={aba === 'operacao' ? 'SOS Tecnoar' : TITULOS[aba]}
+        titulo={TITULOS[aba]}
         meta={
           !inativo && (
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-2 rounded-full border border-ok/35 bg-ok-soft px-3 py-1">
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="flex items-center gap-2">
                 <span aria-hidden className="pulso-ativo size-1.5 rounded-full bg-ok" />
-                <span className="lbl text-ok-ink">Central ao vivo</span>
+                <span className="lbl text-ok-ink">Ao vivo</span>
               </span>
               <SeloVigia aoClicar={podeConfigurar ? () => mudarAba('configuracoes') : undefined} />
               {aguardando > 0 && (
-                <span className="flex items-center gap-1.5 rounded-full bg-crit px-3 py-1 text-white">
-                  <span aria-hidden className="sos-piscar size-1.5 rounded-full bg-white" />
+                <span className="flex items-center gap-1.5 text-crit-ink">
+                  <span aria-hidden className="sos-piscar size-1.5 rounded-full bg-crit" />
                   <span className="num text-[12.5px] font-semibold">{aguardando}</span>
                   <span className="text-[12.5px] font-medium">aguardando</span>
                 </span>
@@ -238,7 +238,12 @@ export function CentralSOS() {
                 {somLiberado ? 'Som ativo' : 'Ativar som'}
               </Botao>
               {podeCriar && (
-                <Botao variante="primario" iconeInicio={<Plus />} onClick={() => setNovoAberto(true)}>
+                /* Laranja só onde abrir chamado é o trabalho da tela. */
+                <Botao
+                  variante={aba === 'operacao' || aba === 'chamados' ? 'primario' : 'neutro'}
+                  iconeInicio={<Plus />}
+                  onClick={() => setNovoAberto(true)}
+                >
                   Abrir SOS
                 </Botao>
               )}

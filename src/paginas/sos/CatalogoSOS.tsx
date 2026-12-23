@@ -79,18 +79,16 @@ export function CatalogoSOS() {
         />
       </GradeMetricas>
 
-      <div className="rounded-lg border border-cyan/30 bg-cyan-soft px-4 py-3 text-[13px] text-cyan-ink">
-        O SOS usa o <b>mesmo cadastro de produtos e serviços do Checklist</b>. Preço, código e estoque que o mecânico vê no app vêm
-        daqui — para mudar, edite no cadastro.
-        <span className="mt-1 flex flex-wrap gap-x-4">
+      <div className="text-sm text-ink-2 [&_a]:text-cyan-ink">
+        <span className="flex flex-wrap gap-x-4">
           {pode('produtos', 'visualizar') && (
             <Link to="/cadastros/produtos" className="inline-flex min-h-11 items-center gap-1 font-semibold underline-offset-2 hover:underline sm:min-h-8">
-              Abrir Produtos <ArrowUpRight className="size-3.5" />
+              Editar preço e estoque em Produtos <ArrowUpRight className="size-3.5" />
             </Link>
           )}
           {pode('servicos', 'visualizar') && (
             <Link to="/cadastros/servicos" className="inline-flex min-h-11 items-center gap-1 font-semibold underline-offset-2 hover:underline sm:min-h-8">
-              Abrir Serviços <ArrowUpRight className="size-3.5" />
+              Editar em Serviços <ArrowUpRight className="size-3.5" />
             </Link>
           )}
         </span>
@@ -98,7 +96,7 @@ export function CatalogoSOS() {
 
       <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Painel semPadding>
-          <CabecalhoPainel titulo="Catálogo disponível em campo" descricao="O que o mecânico encontra ao lançar peças e serviços." />
+          <CabecalhoPainel titulo="Catálogo disponível em campo" />
           <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <Entrada
@@ -150,7 +148,7 @@ export function CatalogoSOS() {
         </Painel>
 
         <Painel>
-          <CabecalhoPainel className="-mx-5 -mt-5 mb-4" titulo="Mais usados no SOS" descricao="Últimos 30 dias." />
+          <CabecalhoPainel className="-mx-5 -mt-5 mb-4" titulo="Mais usados no SOS em 30 dias" />
           {uso.isLoading ? (
             <Esqueleto className="h-48" />
           ) : !itensUsados.length ? (

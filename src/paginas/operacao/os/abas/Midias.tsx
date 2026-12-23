@@ -15,6 +15,7 @@ import { useToast } from '@/componentes/ui/Toast'
 import { enfileirar } from '@/dados/filaEnvios'
 import type { Evidencia } from '@/componentes/ui/Evidencias'
 import type { OSCompleta } from '../useOS'
+import { plural } from '@/lib/formatos'
 
 const LIMITE_BYTES = 25 * 1024 * 1024
 
@@ -112,7 +113,6 @@ export function AbaMidias({ ordem, podeEditar }: { ordem: OSCompleta; podeEditar
       <Painel semPadding>
         <CabecalhoPainel
           titulo={`Fotos de entrada ${preenchidas}/${SLOTS.length}`}
-          descricao="Vistoria fotográfica do veículo como ele chegou. Principal funciona como capa; as demais seguem a volta técnica."
           acao={
             faltamObrigatorias === 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-md border border-ok/30 bg-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-ok-ink">
@@ -121,7 +121,7 @@ export function AbaMidias({ ordem, podeEditar }: { ordem: OSCompleta; podeEditar
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent-soft px-2.5 py-1 text-[12.5px] font-medium text-accent-ink">
-                Faltam {faltamObrigatorias} obrigatória(s)
+                {faltamObrigatorias === 1 ? 'Falta' : 'Faltam'} {plural(faltamObrigatorias, 'obrigatória', 'obrigatórias')}
               </span>
             )
           }

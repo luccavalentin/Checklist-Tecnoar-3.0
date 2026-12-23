@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { plural } from '@/lib/formatos'
 import { Check, CloudUpload, Loader2, Package, TriangleAlert, User, Users, Wrench } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
@@ -79,8 +80,8 @@ export function EnvioOmie({
     onSuccess: (r) => {
       setConfirmando(null)
       setResultado({ entidade: r.entidade, detalhes: r.detalhes ?? [] })
-      if (r.enviados) toast.ok(`${r.enviados} cadastro(s) enviado(s) para a Omie`)
-      if (r.recusados) toast.erro(`${r.recusados} recusado(s)`, 'Veja o detalhe abaixo.')
+      if (r.enviados) toast.ok(`${plural(r.enviados, 'cadastro enviado', 'cadastros enviados')} para a Omie`)
+      if (r.recusados) toast.erro(plural(r.recusados, 'recusado', 'recusados'), 'Veja o detalhe abaixo.')
       if (!r.enviados && !r.recusados) toast.ok('Nada pendente de envio')
       void qc.invalidateQueries({ queryKey: ['omie-pendentes'] })
       void qc.invalidateQueries({ queryKey: ['clientes'] })
@@ -98,10 +99,9 @@ export function EnvioOmie({
     <Painel semPadding>
       <CabecalhoPainel
         titulo="Enviar cadastros para a Omie"
-        descricao="Registros criados aqui que ainda não existem no ERP. Reenviar não duplica: a Omie atualiza pelo código de integração."
         acao={
           totalPendente > 0 ? (
-            <Selo tom="atencao">{totalPendente} pendente(s)</Selo>
+            <Selo tom="atencao">{plural(totalPendente, 'pendente', 'pendentes')}</Selo>
           ) : (
             <Selo tom="ok">Tudo no ERP</Selo>
           )

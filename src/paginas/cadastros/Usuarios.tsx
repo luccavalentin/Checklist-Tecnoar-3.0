@@ -29,6 +29,7 @@ import { useToast } from '@/componentes/ui/Toast'
 import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { ExcecoesUsuario } from '@/paginas/sistema/ExcecoesUsuario'
 import type { Especialidade, Funcao, PerfilAcesso, SituacaoUsuario, UsuarioListado } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 const SELO: Record<SituacaoUsuario, { rotulo: string; tom: 'ok' | 'atencao' | 'neutro' | 'critico' }> = {
   ativo: { rotulo: 'Ativo', tom: 'ok' },
@@ -333,7 +334,7 @@ export function Usuarios() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Usuários</h1>
+        <TituloPagina>Usuários</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -353,7 +354,7 @@ export function Usuarios() {
             {iniciais(u.nome_completo)}
           </span>
           <div className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-1.5 truncate font-medium text-ink">
+            <span className="flex items-center gap-1.5 font-medium text-ink">
               {u.nome_completo}
               {u.is_admin && <ShieldCheck aria-label="Administrador" className="size-3.5 shrink-0 text-accent" />}
             </span>
@@ -365,35 +366,35 @@ export function Usuarios() {
     {
       chave: 'email',
       cabecalho: 'E-mail',
-      largura: '230px',
+      largura: '196px',
       classeResponsiva: 'hidden lg:table-cell',
       celula: (u) => <span className="truncate text-[12.5px]">{u.email}</span>,
     },
     {
       chave: 'telefone',
       cabecalho: 'Telefone',
-      largura: '150px',
+      largura: '128px',
       classeResponsiva: 'hidden xl:table-cell',
       celula: (u) => (u.telefone ? <span className="num text-[12.5px]">{u.telefone}</span> : <span className="text-ink-3">—</span>),
     },
     {
       chave: 'funcao',
       cabecalho: 'Função',
-      largura: '170px',
+      largura: '124px',
       classeResponsiva: 'hidden md:table-cell',
       celula: (u) => u.funcao?.nome ?? <span className="text-ink-3">—</span>,
     },
     {
       chave: 'perfil',
       cabecalho: 'Perfil',
-      largura: '170px',
+      largura: '140px',
       classeResponsiva: 'hidden lg:table-cell',
       celula: (u) => u.perfil?.nome ?? <span className="text-ink-3">Sem perfil</span>,
     },
     {
       chave: 'especialidades',
-      cabecalho: 'Especialidades do mecânico',
-      largura: '210px',
+      cabecalho: 'Especialidades',
+      largura: '128px',
       classeResponsiva: 'hidden xl:table-cell',
       celula: (u) => {
         const nomes = u.usuario_especialidades.map((v) => v.especialidade?.nome).filter(Boolean) as string[]
@@ -413,7 +414,7 @@ export function Usuarios() {
     {
       chave: 'situacao',
       cabecalho: 'Situação',
-      largura: '120px',
+      largura: '100px',
       celula: (u) => (
         <Selo tom={SELO[u.situacao].tom}>
           {SELO[u.situacao].rotulo}
@@ -423,7 +424,7 @@ export function Usuarios() {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '96px',
+      largura: '72px',
       alinhamento: 'direita',
       celula: (u) => (
         <MenuAcoes
@@ -472,12 +473,12 @@ export function Usuarios() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Usuários</h1>
+          <TituloPagina>Usuários</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lista.total !== null && (
             <span className="num mr-1 text-sm text-ink-3">
-              {lista.total.toLocaleString('pt-BR')} registros
+              {lista.total.toLocaleString('pt-BR')} {lista.total === 1 ? 'registro' : 'registros'}
             </span>
           )}
           {podeCriar && (
@@ -490,44 +491,32 @@ export function Usuarios() {
 
       {/* Cards de Estatísticas */}
       <GradeMetricas colunas={4}>
-        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Total" glosa="usuários" onClick={() => { setFSituacao('todas'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" glosa="no sistema" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.pendentes.toLocaleString('pt-BR') ?? '—'} rotulo="Pendentes" glosa="aguardando" onClick={() => { setFSituacao('pendente'); ctrl.setBusca(''); ctrl.reiniciar() }} />
-        <Metrica valor={stats.data?.inativos.toLocaleString('pt-BR') ?? '—'} rotulo="Inativos" glosa="bloqueados" onClick={() => { setFSituacao('inativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'} rotulo="Todos" ativo={fSituacao === 'todas'} glosa="usuários" onClick={() => { setFSituacao('todas'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'} rotulo="Ativos" ativo={fSituacao === 'ativo'} glosa="no sistema" onClick={() => { setFSituacao('ativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.pendentes.toLocaleString('pt-BR') ?? '—'} rotulo="Esperando aprovação" ativo={fSituacao === 'pendente'} onClick={() => { setFSituacao('pendente'); ctrl.setBusca(''); ctrl.reiniciar() }} />
+        <Metrica valor={stats.data?.inativos.toLocaleString('pt-BR') ?? '—'} rotulo="Inativos" ativo={fSituacao === 'inativo'} glosa="bloqueados" onClick={() => { setFSituacao('inativo'); ctrl.setBusca(''); ctrl.reiniciar() }} />
       </GradeMetricas>
 
       {/* Links Rápidos */}
       {(podeVerFuncoes || podeVerEspecialidades) && (
-        <div className="grid gap-2 rounded-lg border border-line bg-surface p-2 sm:grid-cols-2">
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
           {podeVerFuncoes && (
             <Link
               to="/cadastros/funcoes"
-              className="flex min-w-0 items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-surface-2"
+              className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-cyan-ink underline-offset-4 hover:underline max-lg:min-h-11"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface-2 text-ink-3">
-                <BriefcaseBusiness className="size-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[13px] font-semibold text-ink">Funções e cargos</span>
-                <span className="block truncate text-[12px] text-ink-3">
-                  Define mecânico, laboratório e responsabilidade operacional.
-                </span>
-              </span>
+              <BriefcaseBusiness aria-hidden className="size-4" />
+              Funções e cargos
             </Link>
           )}
 
           {podeVerEspecialidades && (
             <Link
               to="/cadastros/especialidades"
-              className="flex min-w-0 items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-surface-2"
+              className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-cyan-ink underline-offset-4 hover:underline max-lg:min-h-11"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-cyan/25 bg-cyan-soft text-cyan-ink">
-                <Star className="size-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[13px] font-semibold text-ink">Especialidades do mecânico</span>
-                <span className="block truncate text-[12px] text-ink-3">Freios, ABS/EBS, APU, laboratório e afins.</span>
-              </span>
+              <Star aria-hidden className="size-4" />
+              Especialidades do mecânico
             </Link>
           )}
         </div>
@@ -625,7 +614,7 @@ export function Usuarios() {
         />
 
         <Tabela
-          aoDuploClique={podeEditar ? (linha) => setEmEdicao(linha) : undefined}
+          aoClicarLinha={podeEditar ? (linha) => setEmEdicao(linha) : undefined}
           className="rounded-none"
           colunas={colunas}
           linhas={lista.linhas}

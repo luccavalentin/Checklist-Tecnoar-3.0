@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Check, ClipboardList, FileText, Images, Info, PenLine, ReceiptText, Trash2, Wrench, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, dataHora, mensagemErro } from '@/lib/utils'
-import { moeda, paraNumero } from '@/lib/formatos'
+import { plural, moeda, paraNumero } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
@@ -494,7 +494,7 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
             </Grade>
           </Secao>
 
-          <Secao numero="02" titulo="Equipe" descricao="Somente usuários com função habilitada como mecânico.">
+          <Secao numero="02" titulo="Equipe">
             {mecanicosDisponiveis.isSuccess && mecanicosDisponiveis.data.length === 0 ? (
               <Aviso tom="atencao">
                 Nenhum usuário está configurado como mecânico. Ajuste a função em Cadastros › Funções e Cargos e
@@ -534,7 +534,7 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
       {aba === 'servicos' && (
         <div className="flex flex-col gap-4">
           {pendentes > 0 && (
-            <Aviso tom="atencao" titulo={`${pendentes} item(ns) aguardando aprovação`}>
+            <Aviso tom="atencao" titulo={`${plural(pendentes, 'item', 'itens')} aguardando aprovação`}>
               A aprovação pode ser parcial: aprove ou recuse cada linha separadamente.
             </Aviso>
           )}
@@ -630,7 +630,7 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
           </Secao>
 
         <Painel semPadding>
-          <CabecalhoPainel titulo="Linha do tempo" descricao="Registro automático de tudo que aconteceu nesta OS." />
+          <CabecalhoPainel titulo="Linha do tempo" />
           <div className="p-5">
             {eventos.isLoading && <EstadoCarregando rotulo="Carregando histórico…" />}
             {eventos.isSuccess && eventos.data.length === 0 && (
@@ -673,7 +673,7 @@ export function EditorOS({ osId, aoVoltar }: { osId: string; aoVoltar: () => voi
         descricao={
           pendentes > 0 ? (
             <>
-              Ainda há <strong>{pendentes} item(ns)</strong> aguardando aprovação do cliente. Encerrar agora
+              Ainda há <strong>{plural(pendentes, 'item', 'itens')}</strong> aguardando aprovação do cliente. Encerrar agora
               registra a OS como encerrada mesmo assim, e isso fica no histórico.
             </>
           ) : (
@@ -883,7 +883,6 @@ function TabelaItens({
     <Painel semPadding>
       <CabecalhoPainel
         titulo={titulo}
-        descricao={produto ? 'Estado operacional e aprovação por item.' : 'Aprovação por item.'}
       />
 
       {adicionar && <div className="border-b border-line p-4">{adicionar}</div>}

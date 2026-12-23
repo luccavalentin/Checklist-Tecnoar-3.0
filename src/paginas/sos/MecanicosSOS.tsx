@@ -128,13 +128,13 @@ function Pilula({ ativo, onClick, rotulo, n, ponto }: { ativo: boolean; onClick:
       aria-selected={ativo}
       onClick={onClick}
       className={cn(
-        'flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-medium whitespace-nowrap transition-colors',
+        'flex h-10 shrink-0 items-center gap-2 rounded-md border px-3.5 text-[12.5px] font-medium whitespace-nowrap transition-colors',
         ativo ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink-2 hover:text-ink',
       )}
     >
       {ponto && <span aria-hidden className={cn('size-2 rounded-full', ponto)} />}
       {rotulo}
-      <span className={cn('num rounded-full px-1.5 text-[12.5px]', ativo ? 'bg-surface/20' : 'bg-surface-2')}>{n}</span>
+      <span className={cn('num rounded px-1.5 text-[12.5px]', ativo ? 'bg-surface/20' : 'bg-surface-2')}>{n}</span>
     </button>
   )
 }

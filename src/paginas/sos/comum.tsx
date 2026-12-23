@@ -14,6 +14,7 @@ import { DESENHO_OCORRENCIA } from '@/sos/desenhosOcorrencia'
 import { OCORRENCIAS, STATUS_AGUARDANDO, STATUS_EM_CAMPO, linkTelefone, linkWhatsApp } from '@/sos/rotulos'
 import type { MarcadorMapa, TomPinoSOS } from '@/sos/Mapa'
 import type { ChamadoListado, MecanicoMapa, OcorrenciaSOS, SituacaoMecanico, StatusSOS, VigiaStatus } from '@/sos/tipos'
+import { plural } from '@/lib/formatos'
 
 /**
  * Peças comuns da Central SOS: consultas compartilhadas, estados de erro,
@@ -214,7 +215,7 @@ export function SeloVigia({ aoClicar, className }: { aoClicar?: () => void; clas
   const detalhe = vigia.isError
     ? 'Não foi possível consultar o vigia agora.'
     : segundos != null
-      ? `Última execução ${haQuantoSegundos(segundos)}${(vigia.data?.falhas_1h ?? 0) > 0 ? ` · ${vigia.data?.falhas_1h} falha(s) na última hora` : ''}`
+      ? `Última execução ${haQuantoSegundos(segundos)}${(vigia.data?.falhas_1h ?? 0) > 0 ? ` · ${plural(Number(vigia.data?.falhas_1h), 'falha', 'falhas')} na última hora` : ''}`
       : 'O vigia não está agendado no servidor.'
   const Elemento = aoClicar ? 'button' : 'span'
   return (
@@ -223,9 +224,8 @@ export function SeloVigia({ aoClicar, className }: { aoClicar?: () => void; clas
       title={detalhe}
       aria-label={`${rotulo}. ${detalhe}`}
       className={cn(
-        'flex items-center gap-2 rounded-full border px-3 py-1 transition-colors',
-        ativo ? 'border-ok/35 bg-ok-soft' : vigia.isError ? 'border-warn/40 bg-warn-soft' : 'border-crit/40 bg-crit-soft',
-        aoClicar && 'hover:border-ink-3',
+        'flex items-center gap-2',
+        aoClicar && 'rounded underline-offset-4 hover:underline max-lg:min-h-10',
         className,
       )}
     >

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
+import { itemDaTela } from '@/layout/navegacao'
 
 export function Painel({
   children,
@@ -12,6 +14,7 @@ export function Painel({
 }) {
   return (
     <section
+      data-painel=""
       className={cn(
         'relative rounded-lg border border-line bg-surface',
         !semPadding && 'p-5',
@@ -46,6 +49,21 @@ export function CabecalhoPainel({
   )
 }
 
+/**
+ * Nome da tela com o mesmo ícone do menu: quem clicou reconhece onde chegou,
+ * e no celular, com o menu fechado, é o que diz em que tela se está.
+ * O texto é sempre o do item do menu.
+ */
+export function TituloPagina({ children }: { children: ReactNode }) {
+  const Icone = itemDaTela(useLocation().pathname)?.icone
+  return (
+    <h1 className="estreita flex items-center gap-2.5 font-display text-[26px] leading-[1.08] font-semibold text-ink sm:text-[30px]">
+      {Icone && <Icone aria-hidden className="size-6 shrink-0 text-ink-3 sm:size-[26px]" strokeWidth={1.75} />}
+      {children}
+    </h1>
+  )
+}
+
 export function CabecalhoPagina({
   titulo,
   meta,
@@ -61,9 +79,7 @@ export function CabecalhoPagina({
     <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-3', className)}>
       <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="estreita font-display text-[26px] leading-[1.08] font-semibold text-ink sm:text-[30px]">
-            {titulo}
-          </h1>
+          <TituloPagina>{titulo}</TituloPagina>
           {meta}
         </div>
       </div>

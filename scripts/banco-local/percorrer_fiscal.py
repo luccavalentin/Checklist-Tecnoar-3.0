@@ -76,7 +76,7 @@ with Ambiente(5193) as a:
         d.get_by_label("CST do IBS e CBS").fill("000")
         d.get_by_label("Classificação tributária").fill("000001")
         d.get_by_role("button", name="Salvar").click()
-        expect(adm.get_by_text("Produto cadastrado")).to_be_visible()
+        expect(adm.get_by_text("Produto cadastrado", exact=True)).to_be_visible()
 
     def servico_fiscal():
         ir(adm, "/cadastros/servicos")

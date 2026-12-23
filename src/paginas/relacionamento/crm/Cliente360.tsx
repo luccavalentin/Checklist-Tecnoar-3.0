@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { dataHora, mensagemErro } from '@/lib/utils'
-import { data as fmtData, mascaraDocumento, mascaraTelefone, moeda, numeroBR } from '@/lib/formatos'
+import { data as fmtData, mascaraDocumento, mascaraTelefone, moeda, numeroBR, plural } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { Abas } from '@/componentes/ui/Abas'
@@ -312,7 +312,7 @@ export function Cliente360({
                 { rotulo: 'Vendas', valor: String(r.total_vendas) },
                 {
                   rotulo: 'Último atendimento',
-                  valor: r.ultimo_atendimento ? `${r.dias_sem_atendimento} dia(s)` : 'Nunca',
+                  valor: r.ultimo_atendimento ? plural(Number(r.dias_sem_atendimento), 'dia', 'dias') : 'Nunca',
                 },
               ].map((k) => (
                 <div key={k.rotulo} className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-2 p-3.5">

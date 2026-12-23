@@ -77,7 +77,8 @@ const NOS: Array<[number, number]> = [
 
 /** Legendas da montagem deitada: nome da peça, nunca valor. */
 const LEGENDAS: Array<{ de: [number, number]; ate: [number, number]; texto: string; ancora: 'start' | 'end' }> = [
-  { de: [1080, 432], ate: [1080, 168], texto: 'Compressor · Secador de ar', ancora: 'end' },
+  // Abre para fora: para dentro, o texto passava por trás do logo.
+  { de: [1080, 432], ate: [1080, 168], texto: 'Compressor e secador de ar', ancora: 'start' },
   { de: [1150, 690], ate: [1150, 744], texto: 'Eixo dianteiro', ancora: 'end' },
   { de: [310, 212], ate: [310, 168], texto: 'Eixo traseiro em tandem', ancora: 'start' },
   { de: [250, 610], ate: [250, 744], texto: 'Câmara de freio', ancora: 'start' },

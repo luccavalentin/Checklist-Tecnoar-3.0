@@ -13,7 +13,7 @@ import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
 import { Paginacao, Tabela, type Coluna } from '@/componentes/ui/Tabela'
-import { CabecalhoPainel, Painel } from '@/componentes/ui/Painel'
+import { CabecalhoPainel, Painel, TituloPagina } from '@/componentes/ui/Painel'
 import { Modal, PainelLateral } from '@/componentes/ui/Sobreposicoes'
 import { REF_CLIENTE, REF_VEICULO, SeletorRef } from '@/componentes/ui/SeletorRef'
 import { normalizarPlaca, placaValida } from '@/dados/placa'
@@ -30,10 +30,11 @@ import { Placa } from '@/componentes/ui/Placa'
 export { ROTULO_TIPO_CHECKLIST } from './checklists/rotulos'
 
 const TIPOS_CHECKLIST_OPERACAO: TipoChecklist[] = ['tecnico_inicial', 'final_os']
-const DESCRICAO_RECORTE: Record<'todos' | 'tecnico_inicial' | 'final_os', string> = {
-  todos: 'Entrada e saída do veículo dentro da OS, sem checklists diários de abertura/fechamento.',
-  tecnico_inicial: 'Conferência do diagnóstico de entrada.',
-  final_os: 'Conferência da resolução para saída.',
+/** Mesmo nome do menu: três entradas, três títulos. */
+const TITULO_RECORTE: Record<'todos' | 'tecnico_inicial' | 'final_os', string> = {
+  todos: 'Checklist',
+  tecnico_inicial: 'Checklist Entrada',
+  final_os: 'Checklist Saída',
 }
 
 const SELECT_HISTORICO =
@@ -67,7 +68,9 @@ export function Checklists() {
     : 'todos'
 
   const [aba, setAba] = useState<'modelos' | 'historico'>(
-    recorte === 'todos' && !params.get('os') ? 'modelos' : 'historico',
+    /* Quem abre "Checklist Entrada" veio fazer um. O histórico só vem primeiro
+       quando o link pede os checklists de uma OS. */
+    params.get('os') ? 'historico' : 'modelos',
   )
   const [modeloAberto, setModeloAberto] = useState<ChecklistModelo | null>(null)
   const [criandoModelo, setCriandoModelo] = useState(false)
@@ -346,7 +349,7 @@ export function Checklists() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Checklists</h1>
+        <TituloPagina>{TITULO_RECORTE[recorte]}</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -364,7 +367,7 @@ export function Checklists() {
             <ArrowLeft />
           </BotaoIcone>
           <div>
-            <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">{consultando ? 'Checklist' : 'Executar Checklist'}</h1>
+            <TituloPagina>{consultando ? 'Checklist' : 'Executar Checklist'}</TituloPagina>
           </div>
         </div>
         <ExecutarChecklist checklistId={execucaoAberta} aoConcluir={() => setParams({})} />
@@ -384,7 +387,7 @@ export function Checklists() {
               <span className="h-0.5 w-6 rounded-full bg-accent" />
               <p className="text-[12px] font-medium text-ink-3">{ROTULO_TIPO_CHECKLIST[modeloAberto.tipo]}</p>
             </div>
-            <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">{modeloAberto.descricao}</h1>
+            <TituloPagina>{modeloAberto.descricao}</TituloPagina>
           </div>
         </div>
         <EditorModelo modelo={modelos.data?.find((m) => m.id === modeloAberto.id) ?? modeloAberto} />
@@ -502,12 +505,11 @@ export function Checklists() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Checklists</h1>
-          <p className="text-[13px] text-ink-2">{DESCRICAO_RECORTE[recorte]}</p>
+          <TituloPagina>{TITULO_RECORTE[recorte]}</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {podeConfigurar && aba === 'modelos' && (
-            <Botao variante="primario" iconeInicio={<Plus className="size-4" />} onClick={() => setCriandoModelo(true)}>
+            <Botao variante="neutro" iconeInicio={<Plus className="size-4" />} onClick={() => setCriandoModelo(true)}>
               Novo modelo
             </Botao>
           )}
@@ -534,14 +536,14 @@ export function Checklists() {
         abas={[
           {
             valor: 'modelos',
-            rotulo: 'Modelos',
+            rotulo: 'Fazer checklist',
             /* O que a aba mostra, nao o que existe no banco: o total cru
                somava os modelos 5S, que esta tela nunca exibe, e ignorava o
                recorte da rota. Contador que nao conta o que esta na tela e
                so ruido. */
             contador: contadorModelos,
           },
-          { valor: 'historico', rotulo: 'Histórico' },
+          { valor: 'historico', rotulo: 'Já feitos' },
         ]}
       />
 
@@ -555,7 +557,7 @@ export function Checklists() {
             <EstadoVazio
               icone={<ClipboardCheck />}
               titulo="Nenhum modelo cadastrado"
-              descricao="Crie modelos de Checklist Entrada e Checklist Saída para amarrar a conferência ao fluxo da OS."
+              descricao="O modelo é a lista de itens que o mecânico confere."
               acao={
                 podeConfigurar ? (
                   <Botao tamanho="sm" variante="neutro" onClick={() => setCriandoModelo(true)}>Criar o primeiro</Botao>
@@ -570,14 +572,20 @@ export function Checklists() {
               <ul className="flex flex-col divide-y divide-[var(--c-line)]">
                 {lista.map((m) => (
                   <li key={m.id} className="flex flex-wrap items-center gap-3 p-4">
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-[13.5px] font-medium text-ink">{m.descricao}</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-full">
+                      <span className="text-[13.5px] font-medium text-ink sm:truncate">{m.descricao}</span>
                       <span className="num text-[12.5px] text-ink-3">versão {m.versao_atual}</span>
                     </div>
                     {m.situacao === 'inativo' && <Selo tom="neutro">Inativo</Selo>}
                     {podeCriar && m.situacao === 'ativo' && (
-                      <Botao tamanho="sm" variante="secundario" iconeInicio={<Play />} onClick={() => setExecutando(m)}>
-                        Executar
+                      <Botao
+                        tamanho="sm"
+                        /* Na tela de entrada ou de saída, começar é o que se faz. */
+                        variante={recorte !== 'todos' && contadorModelos === 1 ? 'primario' : 'secundario'}
+                        iconeInicio={<Play />}
+                        onClick={() => setExecutando(m)}
+                      >
+                        Começar
                       </Botao>
                     )}
                     <Botao tamanho="sm" variante="neutro" onClick={() => setModeloAberto(m)}>
@@ -653,7 +661,11 @@ export function Checklists() {
             aoClicarLinha={(c) => setParams({ exec: c.id })}
             mensagemVazio={{
               titulo: 'Nenhum checklist executado',
-              descricao: 'O histórico guarda a versão do modelo usada em cada execução.',
+              acao: podeCriar && !ctrl.busca ? (
+                <Botao tamanho="sm" variante="neutro" iconeInicio={<Play />} onClick={() => setAba('modelos')}>
+                  Fazer checklist
+                </Botao>
+              ) : undefined,
             }}
             mensagemErro={{ descricao: mensagemErro(historico.erro), aoTentarNovamente: historico.recarregar }}
           />

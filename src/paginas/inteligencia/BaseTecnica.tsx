@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Brain, Plus, Send } from 'lucide-react'
+import { BookOpen, Brain, Pencil, Plus, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
-import { data as fmtData } from '@/lib/formatos'
+import { data as fmtData, plural } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { CabecalhoPagina } from '@/componentes/ui/Painel'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
@@ -295,23 +296,17 @@ export function BaseTecnica() {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '210px',
+      largura: '64px',
       alinhamento: 'direita',
       celula: (a) => (
-        <div className="flex justify-end gap-1">
-          <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); setLendo(a.id) }}>Ler</Botao>
-          {podeEditar && (
-            <Botao tamanho="sm" variante="fantasma" onClick={(e) => { e.stopPropagation(); abrirEdicao(a) }}>Editar</Botao>
-          )}
-          <Botao
-            tamanho="sm"
-            variante="fantasma"
-            iconeInicio={<Brain />}
-            onClick={(e) => { e.stopPropagation(); perguntarIA.mutate(a) }}
-          >
-            <span className="sr-only">Perguntar à Tecnoar IA</span>
-          </Botao>
-        </div>
+        <MenuAcoes
+          rotulo={`Ações de ${a.titulo}`}
+          acoes={[
+            { rotulo: 'Ler', icone: <BookOpen />, aoClicar: () => setLendo(a.id) },
+            { rotulo: 'Editar', icone: <Pencil />, aoClicar: () => abrirEdicao(a), visivel: podeEditar },
+            { rotulo: 'Perguntar à Tecnoar IA', icone: <Brain />, aoClicar: () => perguntarIA.mutate(a) },
+          ]}
+        />
       ),
     },
   ]
@@ -329,7 +324,7 @@ export function BaseTecnica() {
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
         titulo="Base Técnica"
-        meta={artigos.total !== null ? <span className="num text-[13px] text-ink-3">{artigos.total.toLocaleString('pt-BR')} artigos</span> : undefined}
+        meta={artigos.total !== null ? <span className="num text-[13px] text-ink-3">{plural(artigos.total, 'artigo', 'artigos')}</span> : undefined}
         acoes={
           podeCriar ? (
             <Botao
@@ -389,7 +384,7 @@ export function BaseTecnica() {
             descricao:
               ctrl.busca || chips.length
                 ? 'Ajuste a busca ou os filtros.'
-                : 'A base começa vazia de propósito: nada aqui é conteúdo de exemplo. Escreva o primeiro artigo com o conhecimento real da Tecnoar.',
+                : undefined,
             acao:
               podeCriar && !ctrl.busca && !chips.length ? (
                 <Botao tamanho="sm" variante="neutro" iconeInicio={<BookOpen />} onClick={() => { setForm({ ...VAZIO }); setCriando(true) }}>

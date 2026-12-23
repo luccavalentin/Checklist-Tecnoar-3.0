@@ -4,6 +4,7 @@ import { cn, dataHora } from '@/lib/utils'
 import { Botao } from '@/componentes/ui/Botao'
 import { useToast } from '@/componentes/ui/Toast'
 import { listarPendentes, observarFila, processarFila, type EnvioPendente } from '@/dados/filaEnvios'
+import { plural } from '@/lib/formatos'
 
 /**
  * Aviso de envios presos.
@@ -27,7 +28,7 @@ export function EnviosPendentes() {
       try {
         const r = await processarFila()
         if (avisarResultado) {
-          if (r.enviados > 0) toast.ok(`${r.enviados} envio(s) concluído(s)`)
+          if (r.enviados > 0) toast.ok(plural(r.enviados, 'envio concluído', 'envios concluídos'))
           else if (r.restantes > 0) toast.erro('Ainda sem conexão com o servidor', 'As fotos continuam guardadas.')
         }
       } finally {
@@ -67,7 +68,7 @@ export function EnviosPendentes() {
       <CloudUpload aria-hidden className="size-4 shrink-0 text-warn" />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-[13px] font-medium text-ink">
-          {fila.length} foto(s) aguardando envio
+          {plural(fila.length, 'foto', 'fotos')} aguardando envio
         </span>
         <span className="num text-[12.5px] text-ink-2">
           A mais antiga é de {dataHora(new Date(maisAntigo.criadoEm).toISOString())}

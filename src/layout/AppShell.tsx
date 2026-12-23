@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Bell, HelpCircle, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { Bell, HelpCircle, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/auth/AuthProvider'
 import { useTema } from '@/tema/TemaProvider'
+import { useTrocarTema } from '@/tema/useTrocarTema'
 import { BotaoIcone } from '@/componentes/ui/Botao'
 import { BarraAtalhos } from './BarraAtalhos'
 import { BarraLateral } from './BarraLateral'
@@ -13,6 +14,7 @@ import { MenuConta } from './MenuConta'
 import { PainelNotificacoes, useNaoLidas } from './PainelNotificacoes'
 import { IndicadorOffline } from './StatusApp'
 import { EnviosPendentes } from './EnviosPendentes'
+import { FluxoOficina } from './FluxoOficina'
 import { AlertaSOS, IndicadorSOS } from './AlertaSOS'
 import { ConviteNotificacoes, useNotificacoesDoAparelho } from '@/notificacoes/NotificacoesDoAparelho'
 import '@/busca/fonteNavegacao'
@@ -32,6 +34,7 @@ function lerMenuRecolhido(): boolean {
 export function AppShell() {
   const { usuario } = useAuth()
   const { tema, definirTema } = useTema()
+  const { escuro, trocar } = useTrocarTema()
   const { pathname } = useLocation()
 
   const [menuAberto, setMenuAberto] = useState(false)
@@ -157,6 +160,13 @@ export function AppShell() {
               )}
             </div>
 
+            {/* No celular a troca fica no menu da conta: aqui em cima não cabe. */}
+            <span className="hidden sm:block">
+              <BotaoIcone rotulo={escuro ? 'Usar modo claro' : 'Usar modo escuro'} onClick={() => trocar(escuro ? 'claro' : 'escuro')}>
+                {escuro ? <Sun /> : <Moon />}
+              </BotaoIcone>
+            </span>
+
             <BotaoIcone rotulo="Central de Ajuda" onClick={() => setAjudaAberta(true)}>
               <HelpCircle />
             </BotaoIcone>
@@ -166,6 +176,8 @@ export function AppShell() {
             <MenuConta />
           </div>
         </header>
+
+        <FluxoOficina />
 
         {/* Medida máxima do conteúdo: acima de ~1760px a linha de leitura e as
             tabelas esticariam sem ganho nenhum. O teto centraliza em monitores

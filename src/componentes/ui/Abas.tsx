@@ -53,10 +53,25 @@ export function Abas<T extends string>({
   // dentro do trilho — só na horizontal, sem mexer na rolagem da página.
   useEffect(() => {
     const el = trilho.current
-    const sel = el?.querySelector<HTMLElement>('[aria-selected="true"]')
-    if (!el || !sel) return
-    const fora = sel.offsetLeft < el.scrollLeft || sel.offsetLeft + sel.offsetWidth > el.scrollLeft + el.clientWidth
-    if (fora) el.scrollLeft = sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2
+    if (!el) return
+    const trazer = () => {
+      const sel = el.querySelector<HTMLElement>('[aria-selected="true"]')
+      if (!sel) return
+      /* A ponta esmaecida também conta como escondida. */
+      const folga = el.clientWidth * 0.12
+      const fora =
+        (el.scrollLeft > 0 && sel.offsetLeft < el.scrollLeft + folga) ||
+        (el.scrollLeft + el.clientWidth < el.scrollWidth - 4 &&
+          sel.offsetLeft + sel.offsetWidth > el.scrollLeft + el.clientWidth - folga)
+      if (fora) el.scrollLeft = sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2
+    }
+    trazer()
+    /* A letra da marca chega depois e alarga as abas. */
+    let vivo = true
+    void document.fonts?.ready.then(() => vivo && trazer())
+    return () => {
+      vivo = false
+    }
   }, [ativa])
 
   const mascara = {

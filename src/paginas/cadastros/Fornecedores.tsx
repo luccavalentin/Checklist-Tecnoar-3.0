@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import {
+  ChevronRight,
   Building2,
   Download,
   FileSpreadsheet,
@@ -13,7 +14,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro, cn, escaparCampos, escaparHtml } from '@/lib/utils'
-import { UFS, mascaraCEP, mascaraDocumento, mascaraTelefone, somenteDigitos, validarDocumento } from '@/lib/formatos'
+import { mascaraCEP, mascaraDocumento, mascaraTelefone, plural, somenteDigitos, UFS, validarDocumento } from '@/lib/formatos'
 import { consultarCNPJ } from '@/lib/consultasExternas'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
@@ -27,8 +28,10 @@ import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { Confirmacao, Modal, PainelLateral } from '@/componentes/ui/Sobreposicoes'
 import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
+import { Selo } from '@/componentes/ui/Selo'
 import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import type { Fornecedor, SituacaoRegistro, TipoPessoa } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 /* ═══════════════════════════════════════════════════════════════
    TIPOS
@@ -79,24 +82,8 @@ const VAZIO: FormFornecedor = {
 function StatusBadge({ status, origem }: { status: SituacaoRegistro; origem?: string }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold',
-          status === 'ativo'
-            ? 'bg-ok/10 text-ok border border-ok/20'
-            : 'bg-surface-2 text-ink-3 border border-line'
-        )}
-      >
-        <span
-          className={cn('h-1.5 w-1.5 rounded-full', status === 'ativo' ? 'bg-ok animate-pulse' : 'bg-ink-3')}
-        />
-        {status === 'ativo' ? 'Ativo' : 'Inativo'}
-      </span>
-      {origem === 'omie' && (
-        <span className="rounded bg-blue/10 px-1.5 py-0.5 text-[12px] font-medium text-blue border border-blue/20">
-          Omie
-        </span>
-      )}
+      <Selo tom={status === 'ativo' ? 'ok' : 'neutro'}>{status === 'ativo' ? 'Ativo' : 'Inativo'}</Selo>
+      {origem === 'omie' && <span className="text-[13px] text-ink-3">da Omie</span>}
     </div>
   )
 }
@@ -191,7 +178,7 @@ function ModalExport({
             ${filtroTipo ? ` Tipo: ${filtroTipo === 'fisica' ? 'Pessoa Física' : 'Pessoa Jurídica'} |` : ''}
             ${filtroStatus ? ` Status: ${filtroStatus === 'ativo' ? 'Ativos' : 'Inativos'} |` : ''}
             ${filtroUF ? ` UF: ${escaparHtml(filtroUF)} |` : ''}
-            <strong>Total: ${filtrados.length} registro(s)</strong>
+            <strong>Total: ${plural(filtrados.length, 'registro', 'registros')}</strong>
           </div>
           <table>
             <thead>
@@ -294,7 +281,7 @@ function ModalExport({
             ${filtroTipo ? ` Tipo: ${filtroTipo === 'fisica' ? 'Pessoa Física' : 'Pessoa Jurídica'} |` : ''}
             ${filtroStatus ? ` Status: ${filtroStatus === 'ativo' ? 'Ativos' : 'Inativos'} |` : ''}
             ${filtroUF ? ` UF: ${escaparHtml(filtroUF)} |` : ''}
-            <strong>Total: ${filtrados.length} registro(s)</strong>
+            <strong>Total: ${plural(filtrados.length, 'registro', 'registros')}</strong>
           </div>
           <table>
             <thead>
@@ -350,7 +337,7 @@ function ModalExport({
       aberto={aberto}
       aoFechar={aoFechar}
       titulo="Exportar"
-      descricao={`${total} registro(s) na base`}
+      descricao={`${plural(total, 'registro', 'registros')} na base`}
       rodape={
         <>
           <Botao variante="neutro" onClick={aoFechar}>Cancelar</Botao>
@@ -419,7 +406,7 @@ function ModalExport({
 
           <div className="rounded-lg border border-line bg-surface-2/50 p-3">
             <p className="text-[12px] text-ink-2">
-              <span className="font-bold text-accent">{filtrados.length}</span> fornecedor(es) serão exportados
+              <span className="font-bold text-accent">{filtrados.length}</span>{filtrados.length === 1 ? ' fornecedor será exportado' : ' fornecedores serão exportados'}
             </p>
           </div>
         </div>
@@ -470,14 +457,7 @@ function FornecedorRow({
         <span className="text-[12.5px] text-ink-2">{fornecedor.nome_fantasia || '—'}</span>
       </td>
       <td className="px-4 py-3.5">
-        <span className={cn(
-          'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium',
-          fornecedor.tipo_pessoa === 'fisica'
-            ? 'bg-cyan/10 text-cyan border border-cyan/20'
-            : 'bg-purple/10 text-purple border border-purple/20'
-        )}>
-          {fornecedor.tipo_pessoa === 'fisica' ? 'PF' : 'PJ'}
-        </span>
+        <span className="text-[13.5px] text-ink-2">{fornecedor.tipo_pessoa === 'fisica' ? 'Física' : 'Jurídica'}</span>
       </td>
       <td className="px-4 py-3.5">
         <span className="num text-[12.5px] text-ink-2">
@@ -494,13 +474,16 @@ function FornecedorRow({
         <StatusBadge status={fornecedor.situacao} origem={fornecedor.origem} />
       </td>
       <td className="px-4 py-3.5 text-right">
-        <MenuAcoes
-          rotulo={`Ações de ${fornecedor.descricao}`}
-          acoes={[
-            { rotulo: fornecedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
-            { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
-          ]}
-        />
+        <div className="flex items-center justify-end gap-1">
+          <MenuAcoes
+            rotulo={`Ações de ${fornecedor.descricao}`}
+            acoes={[
+              { rotulo: fornecedor.situacao === 'ativo' ? 'Inativar' : 'Reativar', aoClicar: () => onSituacao?.(), visivel: Boolean(onSituacao) },
+              { rotulo: 'Excluir', aoClicar: () => onExcluir?.(), visivel: Boolean(onExcluir), perigo: true },
+            ]}
+          />
+          {onEdit && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />}
+        </div>
       </td>
     </tr>
   )
@@ -535,21 +518,15 @@ function FornecedorCartao({
             </p>
           )}
         </div>
-        <StatusBadge status={fornecedor.situacao} origem={fornecedor.origem} />
+        <span className="flex shrink-0 items-center gap-2">
+          <StatusBadge status={fornecedor.situacao} origem={fornecedor.origem} />
+          {onEdit && <ChevronRight aria-hidden className="size-4 text-ink-3" />}
+        </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
         <span className="num text-[12.5px] text-ink-3">#{String(fornecedor.codigo).padStart(6, '0')}</span>
-        <span
-          className={cn(
-            'inline-flex items-center rounded-md px-2 py-0.5 text-[12px] font-medium',
-            fornecedor.tipo_pessoa === 'fisica'
-              ? 'border border-cyan/20 bg-cyan/10 text-cyan'
-              : 'border border-purple/20 bg-purple/10 text-purple',
-          )}
-        >
-          {fornecedor.tipo_pessoa === 'fisica' ? 'PF' : 'PJ'}
-        </span>
+        <span>{fornecedor.tipo_pessoa === 'fisica' ? 'Pessoa física' : 'Pessoa jurídica'}</span>
         {fornecedor.documento && <span className="num text-[12.5px]">{mascaraDocumento(fornecedor.documento)}</span>}
       </div>
 
@@ -1035,26 +1012,30 @@ export function Fornecedores() {
       <GradeMetricas colunas={4}>
         <Metrica
           valor={stats.data?.total.toLocaleString('pt-BR') ?? '—'}
-          rotulo="Total"
+          rotulo="Todos"
           glosa="cadastrados"
-          onClick={() => { setFSituacao(''); ctrl.reiniciar() }}
+          ativo={!fTipo && !fSituacao}
+          onClick={() => { setFTipo(''); setFSituacao(''); ctrl.reiniciar() }}
         />
         <Metrica
           valor={stats.data?.ativos.toLocaleString('pt-BR') ?? '—'}
           rotulo="Ativos"
           glosa="disponíveis"
-          onClick={() => { setFSituacao('ativo'); ctrl.reiniciar() }}
+          ativo={!fTipo && fSituacao === 'ativo'}
+          onClick={() => { setFTipo(''); setFSituacao('ativo'); ctrl.reiniciar() }}
         />
         <Metrica
           valor={stats.data?.pj.toLocaleString('pt-BR') ?? '—'}
           rotulo="Pessoa jurídica"
           glosa="empresas"
+          ativo={fTipo === 'juridica'}
           onClick={() => { setFTipo('juridica'); ctrl.reiniciar() }}
         />
         <Metrica
           valor={stats.data?.pf.toLocaleString('pt-BR') ?? '—'}
           rotulo="Pessoa física"
           glosa="autônomos"
+          ativo={fTipo === 'fisica'}
           onClick={() => { setFTipo('fisica'); ctrl.reiniciar() }}
         />
       </GradeMetricas>
@@ -1167,7 +1148,7 @@ export function Fornecedores() {
                 descricao={
                   ctrl.busca || temFiltros
                     ? 'Ajuste a busca ou os filtros.'
-                    : 'Os fornecedores abastecem o cadastro de produtos e as compras.'
+                    : undefined
                 }
                 acao={
                   podeCriar && !ctrl.busca && !temFiltros ? (
@@ -1248,12 +1229,12 @@ function CabecalhoFornecedores({ total, acao }: { total: number | null; acao?: R
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-0.5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Fornecedores</h1>
+        <TituloPagina>Fornecedores</TituloPagina>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {total !== null && (
           <span className="num mr-1 text-sm text-ink-3">
-            {total.toLocaleString('pt-BR')} registros
+            {total.toLocaleString('pt-BR')} {total === 1 ? 'registro' : 'registros'}
           </span>
         )}
         {acao}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileWarning, Plus, Printer, ShieldCheck, Undo2 } from 'lucide-react'
+import { FileWarning, PenLine, Plus, Printer, ShieldCheck, Undo2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { dataHora, mensagemErro } from '@/lib/utils'
 import { data as fmtData, numeroBR } from '@/lib/formatos'
@@ -8,6 +8,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Abas } from '@/componentes/ui/Abas'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Segmentado, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
@@ -26,6 +27,7 @@ import type {
   TermoRecusa,
   TipoItemGarantia,
 } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 const TOM_GARANTIA: Record<SituacaoGarantia, 'ok' | 'neutro' | 'atencao' | 'critico'> = {
   vigente: 'ok',
@@ -246,7 +248,7 @@ export function Garantias() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Garantias e Retornos</h1>
+        <TituloPagina>Garantias e Retornos</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -348,17 +350,16 @@ export function Garantias() {
     {
       chave: 'acoes',
       cabecalho: '',
-      largura: '200px',
+      largura: '130px',
       alinhamento: 'direita',
       celula: (x) => (
-        <div className="flex justify-end gap-1">
-          {!x.assinado_em && podeEditar && (
-            <Botao tamanho="sm" variante="fantasma" onClick={() => setAssinando(x)}>Assinar</Botao>
-          )}
-          <Botao tamanho="sm" variante="fantasma" iconeInicio={<Printer />} onClick={() => setTermoAberto(x)}>
-            Documento
-          </Botao>
-        </div>
+        <MenuAcoes
+          rotulo={`Ações do termo ${x.numero}`}
+          acoes={[
+            { rotulo: 'Assinar', icone: <PenLine />, aoClicar: () => setAssinando(x), visivel: !x.assinado_em && podeEditar },
+            { rotulo: 'Documento', icone: <Printer />, aoClicar: () => setTermoAberto(x) },
+          ]}
+        />
       ),
     },
   ]
@@ -368,8 +369,7 @@ export function Garantias() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Garantias e Retornos</h1>
-          <p className="text-[13px] text-ink-2">Gestão de garantias, retornos e termos de recusa</p>
+          <TituloPagina>Garantias e Retornos</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {podeCriar && (
@@ -421,7 +421,7 @@ export function Garantias() {
             <EstadoVazio
               icone={<ShieldCheck />}
               titulo="Nenhuma garantia registrada"
-              descricao="A garantia é vinculada a um item específico — produto ou serviço — e não à OS inteira."
+              acao={podeCriar ? <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={() => { setErro(null); setCriandoGarantia(true) }}>Nova garantia</Botao> : undefined}
             />
           )}
           {garantias.isSuccess && garantias.data.length > 0 && (
@@ -434,7 +434,7 @@ export function Garantias() {
         <>
           {retornos.isLoading && <EstadoCarregando rotulo="Carregando retornos…" />}
           {retornos.isSuccess && retornos.data.length === 0 && (
-            <EstadoVazio icone={<Undo2 />} titulo="Nenhum retorno registrado" descricao="Registre o retorno para analisar procedência e histórico." />
+            <EstadoVazio icone={<Undo2 />} titulo="Nenhum retorno registrado" acao={podeCriar ? <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={() => { setErro(null); setCriandoRetorno(true) }}>Registrar retorno</Botao> : undefined} />
           )}
           {retornos.isSuccess && retornos.data.length > 0 && (
             <Tabela colunas={colunasRetornos} linhas={retornos.data} chaveDe={(x) => x.id} estado="ok" />
@@ -444,13 +444,12 @@ export function Garantias() {
 
       {aba === 'recusas' && (
         <>
-          <Aviso tom="info" titulo="Termo de Ciência e Responsabilidade">
-            Emitido quando o cliente não aprova um problema identificado. Depois de assinado, o documento vira
-            registro imutável — qualquer mudança exige um novo termo.
-          </Aviso>
+          {(termos.data?.length ?? 0) > 0 && (
+            <p className="text-sm text-ink-2">Depois de assinado, o termo não muda. Para corrigir, emita outro.</p>
+          )}
           {termos.isLoading && <EstadoCarregando rotulo="Carregando termos…" />}
           {termos.isSuccess && termos.data.length === 0 && (
-            <EstadoVazio icone={<FileWarning />} titulo="Nenhum termo emitido" descricao="Emita o termo quando o cliente recusar um serviço recomendado." />
+            <EstadoVazio icone={<FileWarning />} titulo="Nenhum termo emitido" descricao="Para o cliente que recusou um serviço recomendado." acao={podeCriar ? <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={() => { setErro(null); setCriandoTermo(true) }}>Emitir termo</Botao> : undefined} />
           )}
           {termos.isSuccess && termos.data.length > 0 && (
             <Tabela colunas={colunasTermos} linhas={termos.data} chaveDe={(x) => x.id} estado="ok" />

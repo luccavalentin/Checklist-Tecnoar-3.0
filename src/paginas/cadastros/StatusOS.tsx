@@ -7,7 +7,7 @@ import { cn, mensagemErro } from '@/lib/utils'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
-import { Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
+import { Painel, CabecalhoPainel, TituloPagina } from '@/componentes/ui/Painel'
 import { Botao, BotaoIcone } from '@/componentes/ui/Botao'
 import { Alternador, AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Confirmacao, PainelLateral } from '@/componentes/ui/Sobreposicoes'
@@ -188,7 +188,7 @@ export function StatusOS() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Status da OS</h1>
+        <TituloPagina>Status da OS</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -207,7 +207,7 @@ export function StatusOS() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-0.5">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Status da OS</h1>
+          <TituloPagina>Status da OS</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {stats && (
@@ -234,30 +234,25 @@ export function StatusOS() {
         </GradeMetricas>
       )}
 
-      <Aviso tom="info">
-        A ordem define a sequência das colunas no Painel do Pátio e no Modo TV. "Conta no pátio" determina se o veículo continua ocupando posição enquanto estiver neste status.
-      </Aviso>
-
       <Painel semPadding>
-        <CabecalhoPainel titulo="Fluxo da ordem de serviço" descricao="Da entrada até a entrega." />
+        <CabecalhoPainel titulo="Fluxo da ordem de serviço" />
         <div className="p-2">
           {lista.isLoading && <EstadoCarregando rotulo="Carregando status…" />}
           {lista.isError && (
             <EstadoErro descricao={mensagemErro(lista.error)} aoTentarNovamente={() => void lista.refetch()} />
           )}
           {lista.isSuccess && lista.data.length === 0 && (
-            <EstadoVazio icone={<ListChecks />} titulo="Nenhum status configurado" descricao="Crie o primeiro status do fluxo." compacto />
+            <EstadoVazio icone={<ListChecks />} titulo="Nenhum status configurado" compacto acao={podeCriar ? <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={() => setCriando(true)}>Novo Status</Botao> : undefined} />
           )}
           {lista.isSuccess &&
             lista.data.map((s, i) => (
               <div
                 key={s.id}
-                /* Mesmo atalho das tabelas: dois cliques abrem a edição. */
-                onDoubleClick={
+                onClick={
                   podeEditar
-                    ? () => {
-                        window.getSelection?.()?.removeAllRanges()
-                        setEditando(s)
+                    ? (e) => {
+                        const alvo = e.target as HTMLElement
+                        if (e.currentTarget.contains(alvo) && !alvo.closest('button, a, input')) setEditando(s)
                       }
                     : undefined
                 }

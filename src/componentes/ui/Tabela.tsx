@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EstadoCarregando, EstadoErro, EstadoSemPermissao, EstadoVazio } from './Estados'
@@ -22,15 +22,8 @@ export interface TabelaProps<T> {
   chaveDe: (linha: T) => string
   estado?: EstadoLista
   densidade?: 'confortavel' | 'compacta'
+  /** Abre o registro. Clique simples, em qualquer ponto livre da linha. */
   aoClicarLinha?: (linha: T) => void
-  /**
-   * Duplo clique na linha.
-   *
-   * Atalho de quem passa o dia na tabela: abre a edição sem mirar no botão.
-   * O botão "Editar" continua existindo — o duplo clique é adicional, não
-   * substituto, porque ninguém descobre um gesto invisível sozinho.
-   */
-  aoDuploClique?: (linha: T) => void
   selecionadas?: Set<string>
   aoSelecionar?: (chaves: Set<string>) => void
   mensagemVazio?: { titulo?: string; descricao?: ReactNode; acao?: ReactNode }
@@ -51,7 +44,6 @@ export function Tabela<T>({
   estado: estadoPedido = 'ok',
   densidade = 'confortavel',
   aoClicarLinha,
-  aoDuploClique,
   selecionadas,
   aoSelecionar,
   mensagemVazio,
@@ -103,6 +95,25 @@ export function Tabela<T>({
     )
   }
 
+  /* Botão, link, campo e menu dentro da linha fazem o que dizem, sem abrir o
+     registro junto. Arrastar para copiar um documento também não é clique. */
+  function abrirLinha(linha: T) {
+    if (!aoClicarLinha) return {}
+    return {
+      tabIndex: 0,
+      onClick: (e: MouseEvent<HTMLElement>) => {
+        const alvo = e.target as HTMLElement
+        if (!e.currentTarget.contains(alvo)) return
+        if (alvo.closest('button, a, input, select, textarea, label, [role="menu"], [role="combobox"]')) return
+        if (window.getSelection()?.toString()) return
+        aoClicarLinha(linha)
+      },
+      onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+        if (e.key === 'Enter' && e.target === e.currentTarget) aoClicarLinha(linha)
+      },
+    }
+  }
+
   const todasSelecionadas = selecionavel && linhas.length > 0 && linhas.every((l) => selecionadas!.has(chaveDe(l)))
 
   function alternarTodas() {
@@ -132,18 +143,10 @@ export function Tabela<T>({
           return (
             <article
               key={chave}
-              onClick={aoClicarLinha ? () => aoClicarLinha(linha) : undefined}
-              onDoubleClick={
-                aoDuploClique
-                  ? () => {
-                      window.getSelection?.()?.removeAllRanges()
-                      aoDuploClique(linha)
-                    }
-                  : undefined
-              }
+              {...abrirLinha(linha)}
               className={cn(
                 'flex flex-col gap-3 p-3.5',
-                (aoClicarLinha || aoDuploClique) && 'cursor-pointer',
+                aoClicarLinha && 'cursor-pointer',
                 marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2/60',
               )}
             >
@@ -161,6 +164,7 @@ export function Tabela<T>({
                 <div className="min-w-0 flex-1">
                   <div className="min-w-0 text-sm font-medium text-ink">{principal?.celula(linha)}</div>
                 </div>
+                {aoClicarLinha && <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />}
               </div>
               <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 sm:grid-cols-2">
                 {demais
@@ -212,6 +216,7 @@ export function Tabela<T>({
                 {c.cabecalho}
               </th>
             ))}
+            {aoClicarLinha && <th aria-hidden className="sticky top-0 z-10 w-10 border-b border-line bg-surface-2" />}
           </tr>
         </thead>
         <tbody>
@@ -221,19 +226,10 @@ export function Tabela<T>({
             return (
               <tr
                 key={chave}
-                onClick={aoClicarLinha ? () => aoClicarLinha(linha) : undefined}
-                onDoubleClick={
-                  aoDuploClique
-                    ? () => {
-                        /* Some com a seleção que o duplo clique deixa na célula. */
-                        window.getSelection?.()?.removeAllRanges()
-                        aoDuploClique(linha)
-                      }
-                    : undefined
-                }
+                {...abrirLinha(linha)}
                 className={cn(
                   'group border-b border-line transition-colors last:border-b-0',
-                  (aoClicarLinha || aoDuploClique) && 'cursor-pointer',
+                  aoClicarLinha && 'cursor-pointer focus-visible:bg-surface-2',
                   marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2',
                 )}
               >
@@ -265,6 +261,12 @@ export function Tabela<T>({
                     {c.celula(linha)}
                   </td>
                 ))}
+                {/* A seta diz que a linha abre; sem ela só o cursor contava. */}
+                {aoClicarLinha && (
+                  <td aria-hidden className="pr-3 text-ink-3 transition-colors group-hover:text-ink">
+                    <ChevronRight className="ml-auto size-4" />
+                  </td>
+                )}
               </tr>
             )
           })}

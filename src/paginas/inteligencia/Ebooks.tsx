@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, ChevronDown, ChevronUp, Eye, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
-import { data as fmtData } from '@/lib/formatos'
+import { data as fmtData, plural } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { CabecalhoPagina, Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
@@ -173,18 +173,13 @@ export function Ebooks() {
     <div className="flex flex-col gap-5">
       <CabecalhoPagina
         titulo="E-books"
-        meta={<span className="num text-[13px] text-ink-3">{ebooks.data?.length ?? 0} documento(s)</span>}
+        meta={<span className="num text-[13px] text-ink-3">{plural(ebooks.data?.length ?? 0, 'documento', 'documentos')}</span>}
         acoes={
           podeCriar ? (
             <Botao variante="primario" iconeInicio={<Plus />} onClick={() => setCriando(true)}>Novo e-book</Botao>
           ) : undefined
         }
       />
-
-      <Aviso tom="info" titulo="Só entra conteúdo aprovado">
-        Os capítulos são artigos da Base Técnica com situação “publicado”. Nada é gerado automaticamente e nenhum
-        texto é inventado para preencher o documento.
-      </Aviso>
 
       <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
         <Painel semPadding>
@@ -195,7 +190,7 @@ export function Ebooks() {
             ) : ebooks.isError ? (
               <EstadoErro descricao={mensagemErro(ebooks.error)} aoTentarNovamente={() => void ebooks.refetch()} />
             ) : (ebooks.data?.length ?? 0) === 0 ? (
-              <EstadoVazio compacto titulo="Nenhum e-book" descricao="Crie o primeiro documento a partir dos artigos publicados." />
+              <EstadoVazio compacto className="px-3! py-2!" titulo="Nenhum e-book" />
             ) : (
               <ul className="flex flex-col gap-1">
                 {(ebooks.data ?? []).map((e) => (
@@ -223,11 +218,20 @@ export function Ebooks() {
         </Painel>
 
         {!selecionado ? (
-          <Painel className="flex items-center justify-center">
-            <EstadoVazio
-              titulo="Selecione um e-book"
-              descricao="Escolha um documento à esquerda para montar o índice e visualizar."
-            />
+          <Painel>
+            {(ebooks.data?.length ?? 0) === 0 ? (
+              <EstadoVazio
+                titulo="Monte o primeiro e-book"
+                descricao="Os capítulos são os artigos publicados na Base Técnica."
+                acao={
+                  podeCriar ? (
+                    <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={() => setCriando(true)}>Novo e-book</Botao>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <EstadoVazio titulo="Escolha um documento na lista" />
+            )}
           </Painel>
         ) : (
           <div className="flex flex-col gap-5">
@@ -274,7 +278,7 @@ export function Ebooks() {
 
             {desatualizados.length > 0 && (
               <Aviso tom="atencao" titulo="Capítulos com artigo fora do ar">
-                {desatualizados.length} capítulo(s) apontam para artigos que não estão mais publicados. Eles aparecem
+                {plural(desatualizados.length, 'capítulo aponta', 'capítulos apontam')} para artigos que não estão mais publicados. Eles aparecem
                 marcados no índice e ficam de fora do documento gerado.
               </Aviso>
             )}
@@ -282,8 +286,7 @@ export function Ebooks() {
             <Painel semPadding>
               <CabecalhoPainel
                 titulo="Índice"
-                descricao="A ordem dos capítulos é a ordem do documento."
-                acao={<span className="num text-[12px] text-ink-3">{capitulos.data?.length ?? 0} capítulo(s)</span>}
+                acao={<span className="num text-[12px] text-ink-3">{plural(capitulos.data?.length ?? 0, 'capítulo', 'capítulos')}</span>}
               />
               <div className="p-5">
                 {capitulos.isLoading ? (
@@ -335,7 +338,7 @@ export function Ebooks() {
 
             {podeEditar && (
               <Painel semPadding>
-                <CabecalhoPainel titulo="Adicionar capítulo" descricao="Somente artigos publicados na Base Técnica." />
+                <CabecalhoPainel titulo="Adicionar artigo publicado" />
                 <div className="p-5">
                   {publicados.isLoading ? (
                     <EstadoCarregando />

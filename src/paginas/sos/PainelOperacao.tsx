@@ -721,12 +721,6 @@ function FilaChamados({
         )}
       </header>
 
-      {lista.length > 0 && (
-        <p className="shrink-0 border-b border-line bg-surface-2/50 px-4 py-1.5 text-[12.5px] text-ink-3">
-          Toque para ver no mapa · toque de novo ou em <span className="font-semibold text-ink-2">Abrir</span> para o painel completo
-        </p>
-      )}
-
       <div ref={rolagem} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3">
         {consulta.isLoading && (
           <div className="flex flex-col gap-2.5" role="status" aria-label="Carregando fila">

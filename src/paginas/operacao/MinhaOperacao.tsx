@@ -29,6 +29,7 @@ import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
 import type { MinhaTarefa } from '@/tipos/db'
 import { Placa } from '@/componentes/ui/Placa'
 import { EstadoVazio } from '@/componentes/ui/Estados'
+import { plural } from '@/lib/formatos'
 
 /* ═══════════════════════════════════════════════════════════════
    COLUNAS DO QUADRO — cores semânticas do sistema, não decorativas:
@@ -89,10 +90,7 @@ function ColunaQuadro({
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
         <div className="flex flex-col gap-2.5">
           {tarefas.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-8 text-center">
-              <CheckCircle2 aria-hidden className="size-5 text-ink-3" />
-              <p className="text-[12.5px] text-ink-3">Nenhuma tarefa</p>
-            </div>
+            <p className="px-1 py-1.5 text-[13px] text-ink-3">Nenhuma tarefa</p>
           ) : (
             tarefas.map((t) => (
               <CardTarefa key={t.os_id} tarefa={t} onAction={onAction} carregando={carregando} podeAgir={podeAgir} />
@@ -210,7 +208,7 @@ function CardTarefa({
           <div className="flex items-center gap-1.5 rounded-md border border-warn/30 bg-warn-soft px-2.5 py-1.5">
             <ClipboardCheck aria-hidden className="size-3.5 text-warn-ink" />
             <span className="text-[12.5px] font-medium text-warn-ink">
-              {tarefa.checklists_abertos} checklist(s) em aberto
+              {plural(Number(tarefa.checklists_abertos), 'checklist', 'checklists')} em aberto
             </span>
           </div>
         )}
@@ -415,7 +413,7 @@ export function MinhaOperacao() {
       <CabecalhoPagina
         titulo="Minha Operação"
         meta={
-          <span className="flex items-center gap-2 rounded-full border border-ok/35 bg-ok-soft px-3 py-1">
+          <span className="flex items-center gap-2">
             <span aria-hidden className="pulso-ativo size-1.5 rounded-full bg-ok" />
             <span className="lbl text-ok-ink">Ao vivo</span>
           </span>
@@ -487,7 +485,7 @@ export function MinhaOperacao() {
         titulo="Concluir serviço"
         descricao={
           concluindo && concluindo.checklists_abertos > 0
-            ? `Atenção: esta OS ainda tem ${concluindo.checklists_abertos} checklist(s) em aberto. O que foi executado fica registrado na linha do tempo da OS.`
+            ? `Atenção: esta OS ainda tem ${plural(Number(concluindo.checklists_abertos), 'checklist', 'checklists')} em aberto. O que foi executado fica registrado na linha do tempo da OS.`
             : 'O que foi executado fica registrado na linha do tempo da OS.'
         }
         rotulo="Observação"

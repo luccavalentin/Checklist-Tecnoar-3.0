@@ -7,7 +7,7 @@ import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { IconeWhatsApp } from '@/componentes/marca/IconeWhatsApp'
 import { Botao } from '@/componentes/ui/Botao'
 import { Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
-import { EstadoCarregando, EstadoErro } from '@/componentes/ui/Estados'
+import { EstadoCarregando, EstadoErro, EstadoVazio } from '@/componentes/ui/Estados'
 import { REF_CLIENTE, SeletorRef } from '@/componentes/ui/SeletorRef'
 import { Modal } from '@/componentes/ui/Sobreposicoes'
 import { PainelConversa } from './PainelConversa'
@@ -42,16 +42,15 @@ export function Conversas({ situacao }: { situacao: Situacao }) {
 
   if (!canais.length) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-surface px-6 py-16 text-center">
-        <IconeWhatsApp oficial aria-hidden className="size-10" />
-        <h2 className="font-display text-lg font-semibold text-ink">Nenhum número ligado a você</h2>
-        <p className="max-w-md text-sm text-ink-3">
-          As conversas aparecem aqui assim que um WhatsApp da oficina, do seu setor ou o seu particular for conectado.
-        </p>
-        <Botao variante="primario" onClick={() => navegar('/atendimento/numeros')}>
-          Ver números
-        </Botao>
-      </div>
+      <EstadoVazio
+        titulo="Nenhum número ligado a você"
+        descricao="As conversas aparecem aqui assim que um WhatsApp da oficina, do seu setor ou o seu particular for conectado."
+        acao={
+          <Botao variante="primario" onClick={() => navegar('/atendimento/numeros')}>
+            Ver números
+          </Botao>
+        }
+      />
     )
   }
 

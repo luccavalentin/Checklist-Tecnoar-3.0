@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronDown, Download, LogOut, Monitor, Moon, Settings2, Sun } from 'lucide-react'
-import { cn, emSegundoPlano, iniciais } from '@/lib/utils'
-import { supabase } from '@/lib/supabase'
+import { cn, iniciais } from '@/lib/utils'
 import { useAuth } from '@/auth/AuthProvider'
-import { useTema } from '@/tema/TemaProvider'
+import { useTrocarTema } from '@/tema/useTrocarTema'
 import { Segmentado } from '@/componentes/ui/Campo'
 import { Confirmacao } from '@/componentes/ui/Sobreposicoes'
-import type { TemaInterface } from '@/tipos/db'
 import { useInstalacao } from './ConviteInstalacao'
 
 export function MenuConta() {
   const { usuario, sair } = useAuth()
-  const { tema, definirTema } = useTema()
+  const { tema, trocar: mudarTema } = useTrocarTema()
   const instalacao = useInstalacao()
   const navegar = useNavigate()
   const [aberto, setAberto] = useState(false)
@@ -35,14 +33,6 @@ export function MenuConta() {
       document.removeEventListener('keydown', onEsc)
     }
   }, [aberto])
-
-  function mudarTema(t: TemaInterface) {
-    definirTema(t)
-    // Preferência acompanha o usuário em qualquer dispositivo.
-    if (usuario) {
-      emSegundoPlano(supabase.from('usuarios').update({ tema: t }).eq('id', usuario.id), 'preferência de tema')
-    }
-  }
 
   async function confirmarSaida() {
     setSaindo(true)

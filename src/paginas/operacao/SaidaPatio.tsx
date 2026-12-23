@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Selo } from '@/componentes/ui/Selo'
+import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
+import { Placa } from '@/componentes/ui/Placa'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
 import { moeda } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
-import { Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
+import { Painel, CabecalhoPainel, TituloPagina } from '@/componentes/ui/Painel'
 import { EstadoSemPermissao } from '@/componentes/ui/Estados'
 import { Tabela, type Coluna } from '@/componentes/ui/Tabela'
 import { Modal } from '@/componentes/ui/Sobreposicoes'
@@ -57,24 +60,18 @@ export function SaidaPatio() {
       chave: 'veiculo',
       cabecalho: 'Placa',
       largura: '120px',
-      celula: (o) => <span className="num font-medium text-ink">{o.veiculo?.placa ?? '—'}</span>,
+      celula: (o) => (o.veiculo?.placa ? <Placa placa={o.veiculo.placa} /> : '—'),
     },
     { chave: 'cliente', cabecalho: 'Cliente', celula: (o) => o.cliente?.nome_razao ?? '—' },
     {
       chave: 'status',
       cabecalho: 'Situação',
-      largura: '150px',
+      largura: '180px',
       celula: (o) =>
         o.encerrada_em ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-soft/50 px-2 py-0.5 text-[12.5px] font-medium text-ok-ink">
-            <span className="size-1.5 rounded-full bg-ok" />
-            Encerrada
-          </span>
+          <Selo tom="ok">Encerrada</Selo>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft/50 px-2 py-0.5 text-[12.5px] font-medium text-warn-ink">
-            <span className="size-1.5 rounded-full bg-warn" />
-            {o.status?.nome ?? 'Em aberto'}
-          </span>
+          <Selo tom={TOM_COR_STATUS[o.status?.cor ?? 'neutro'] ?? 'neutro'}>{o.status?.nome ?? 'Em aberto'}</Selo>
         ),
     },
     {
@@ -121,7 +118,7 @@ export function SaidaPatio() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Saída do Pátio</h1>
+        <TituloPagina>Saída do Pátio</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -139,8 +136,7 @@ export function SaidaPatio() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Saída do Pátio</h1>
-          <p className="text-[13px] text-ink-2">Fechamento da OS, recibo do cliente e liberação do veículo</p>
+          <TituloPagina>Saída do Pátio</TituloPagina>
         </div>
       </div>
 
@@ -161,7 +157,6 @@ export function SaidaPatio() {
       <Painel semPadding>
         <CabecalhoPainel
           titulo="Veículos no pátio"
-          descricao="Ordens ainda sem saída registrada. Selecione uma para iniciar o fluxo de liberação."
           acao={
             fila.isSuccess ? (
               <span className="num text-[12px] text-ink-3">{fila.data.length} na fila</span>
@@ -180,7 +175,6 @@ export function SaidaPatio() {
           }}
           mensagemVazio={{
             titulo: 'Nenhum veículo aguardando saída',
-            descricao: 'Toda ordem ativa já teve a saída registrada.',
           }}
           mensagemErro={{
             descricao: mensagemErro(fila.error),

@@ -11,6 +11,7 @@ import { Selo } from '@/componentes/ui/Selo'
 import { EstadoVazio } from '@/componentes/ui/Estados'
 import { useToast } from '@/componentes/ui/Toast'
 import type { AvariaVeiculo, TipoAvaria, TipoVeiculo } from '@/tipos/db'
+import { plural } from '@/lib/formatos'
 
 /**
  * Legenda de avarias.
@@ -169,10 +170,9 @@ export function MapaAvarias({
     <Painel semPadding>
       <CabecalhoPainel
         titulo="Avarias na entrada"
-        descricao="Estado em que o veículo chegou. Vai impresso no Checklist de Entrada."
         acao={
           (avarias.data?.length ?? 0) > 0 ? (
-            <span className="num text-[12px] text-ink-3">{avarias.data?.length} registro(s)</span>
+            <span className="num text-[12px] text-ink-3">{plural(avarias.data?.length ?? 0, 'registro', 'registros')}</span>
           ) : undefined
         }
       />

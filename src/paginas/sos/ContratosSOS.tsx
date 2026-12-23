@@ -170,12 +170,12 @@ export function ContratosSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           titulo={todos.length === 0 ? 'Nenhum contrato cadastrado' : 'Nenhum contrato neste filtro'}
           descricao={
             todos.length === 0
-              ? 'Cadastre os frotistas com prazo de chegada combinado: o SOS deles já nasce com o prazo e a prioridade do contrato, e o vigia avisa a central quando o prazo estoura.'
+              ? 'Frotista com prazo de chegada combinado entra na frente no SOS.'
               : 'Troque o filtro ou a busca para ver os demais.'
           }
           acao={
             todos.length === 0 && podeConfigurar ? (
-              <Botao variante="primario" iconeInicio={<Plus />} onClick={() => setEditando('novo')}>
+              <Botao variante="neutro" iconeInicio={<Plus />} onClick={() => setEditando('novo')}>
                 Novo contrato
               </Botao>
             ) : undefined

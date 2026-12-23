@@ -120,9 +120,7 @@ export function DebitosFiscais() {
       <CabecalhoPagina titulo={TITULO} />
 
       <Aviso tom="info" titulo="Isto é o débito das ordens de serviço, não a apuração do período">
-        O que o período deve recolher é o débito menos o crédito. O crédito nasce das notas de entrada, que o sistema
-        ainda não guarda — então aqui só aparece o débito destacado nas ordens de serviço. IBS e CBS ficam em colunas
-        separadas porque um não compensa o outro.
+        Falta descontar o crédito das notas de entrada, que o sistema ainda não guarda.
       </Aviso>
 
       {linhas.length > 0 && (
@@ -142,7 +140,7 @@ export function DebitosFiscais() {
         mensagemVazio={{
           titulo: 'Nenhuma competência apurada',
           descricao:
-            'Só entram aqui as ordens de serviço ativas com IBS e CBS apurados. Sem alíquota cadastrada para a data da OS, não há apuração — e o sistema deixa em branco em vez de registrar zero.',
+            'Nenhuma ordem de serviço ativa tem IBS e CBS calculados. Sem alíquota cadastrada para a data da OS, o cálculo não acontece.',
         }}
         mensagemErro={{
           descricao: mensagemErro(consulta.error),

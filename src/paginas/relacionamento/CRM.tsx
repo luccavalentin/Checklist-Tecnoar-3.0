@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
-import { data as fmtData, mascaraDocumento, moeda, numeroBR } from '@/lib/formatos'
+import { data as fmtData, mascaraDocumento, moeda, numeroBR, plural } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { Botao } from '@/componentes/ui/Botao'
@@ -22,6 +22,7 @@ import { useToast } from '@/componentes/ui/Toast'
 import { Metrica, GradeMetricas } from '@/componentes/ui/Metrica'
 import { Cliente360 } from './crm/Cliente360'
 import type { ClienteRelacionamento, IndicadoresCRM } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 const SELECT_LISTA =
   'id, codigo, nome_razao, nome_fantasia, documento, celular, telefone, email, municipio, uf, situacao, ' +
@@ -58,17 +59,17 @@ function ClienteRow({
   return (
     <button
       onClick={onClick}
-      className="entrada-suave group flex w-full flex-col gap-3 border-b border-line/50 p-4 text-left transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-4 sm:p-3.5 sm:py-3.5"
+      className="entrada-suave group relative flex w-full flex-col gap-3 border-b border-line/50 p-4 text-left transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-4 sm:p-3.5 sm:py-3.5"
     >
       {/* Indicador de status */}
       <div className={cn(
-        'h-2.5 w-2.5 shrink-0 rounded-full',
+        'h-2.5 w-2.5 shrink-0 rounded-full max-sm:hidden',
         badgeClasse,
       )} />
 
       {/* Cliente */}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="truncate text-[14px] font-medium text-ink sm:text-[13.5px]">{cliente.nome_razao}</p>
+        <p className="truncate text-[14px] font-medium text-ink max-sm:pr-7">{cliente.nome_razao}</p>
         <p className="truncate text-[12px] text-ink-3 sm:text-[12.5px]">
           {[cliente.documento ? mascaraDocumento(cliente.documento) : null, [cliente.municipio, cliente.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ') || '—'}
         </p>
@@ -83,7 +84,7 @@ function ClienteRow({
         ) : (
           <div className="flex items-center gap-1.5">
             <span className="text-[12px] text-ink">{fmtData(cliente.ultimo_atendimento)}</span>
-            <Selo tom={tomInat}>{d}d</Selo>
+            <Selo tom={tomInat}>{d === 0 ? 'hoje' : `há ${plural(d, 'dia', 'dias')}`}</Selo>
           </div>
         )}
       </div>
@@ -107,21 +108,23 @@ function ClienteRow({
         ) : (
           <div className="flex flex-col gap-1">
             <span className="text-[12.5px] text-ink">{fmtData(cliente.ultimo_atendimento)}</span>
-            <Selo tom={tomInat}>{d}d</Selo>
+            <Selo tom={tomInat}>{d === 0 ? 'hoje' : `há ${plural(d, 'dia', 'dias')}`}</Selo>
           </div>
         )}
       </div>
 
       {/* Follow-ups */}
-      {cliente.follow_ups_abertos > 0 && (
-        <div className="flex items-center gap-1 px-1">
-          <Bell aria-hidden className="size-3.5 text-warn-ink" />
-          <span className="text-[12px] font-medium text-warn-ink">{cliente.follow_ups_abertos}</span>
-        </div>
-      )}
+      <div className={cn('flex items-center gap-1 px-1 sm:w-10 sm:shrink-0', !cliente.follow_ups_abertos && 'max-sm:hidden')}>
+        {cliente.follow_ups_abertos > 0 && (
+          <>
+            <Bell aria-hidden className="size-3.5 text-warn-ink" />
+            <span className="text-[12px] font-medium text-warn-ink">{cliente.follow_ups_abertos}</span>
+          </>
+        )}
+      </div>
 
       {/* Seta */}
-      <ChevronRight className="hidden size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-accent sm:block" />
+      <ChevronRight className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink max-sm:absolute max-sm:top-4 max-sm:right-4" />
     </button>
   )
 }
@@ -215,7 +218,7 @@ export function CRM() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">CRM</h1>
+        <TituloPagina>CRM</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -232,11 +235,11 @@ export function CRM() {
     <div className="flex flex-col gap-4 sm:gap-5">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">CRM</h1>
+        <TituloPagina>CRM</TituloPagina>
         {podeConfigurar && (
           <Botao variante="neutro" tamanho="sm" className="gap-1.5 self-start sm:self-auto" onClick={() => setConfigurando(true)}>
             <Settings2 className="size-3.5" />
-            Períodos
+            Mudar os períodos
           </Botao>
         )}
       </div>
@@ -244,35 +247,35 @@ export function CRM() {
       {/* Métricas */}
       <GradeMetricas colunas={5}>
         <Metrica
-          rotulo="Ativos"
+          rotulo="Todos"
           valor={numeroBR(ind?.clientes_ativos, 0)}
           tom="cyan"
           ativo={faixa === ''}
           onClick={() => { setFaixa(''); ctrl.reiniciar() }}
         />
         <Metrica
-          rotulo="Nunca at."
+          rotulo="Nunca atendidos"
           valor={numeroBR(ind?.sem_historico, 0)}
           tom="neutro"
           ativo={faixa === 'sem'}
           onClick={() => { setFaixa('sem'); ctrl.reiniciar() }}
         />
         <Metrica
-          rotulo={`${f1}+d`}
+          rotulo={`${rotuloFaixa.f1} sem vir`}
           valor={numeroBR(ind?.faixa1, 0)}
           tom="accent"
           ativo={faixa === 'f1'}
           onClick={() => { setFaixa('f1'); ctrl.reiniciar() }}
         />
         <Metrica
-          rotulo={`${f2}+d`}
+          rotulo={`${rotuloFaixa.f2} sem vir`}
           valor={numeroBR(ind?.faixa2, 0)}
           tom="atencao"
           ativo={faixa === 'f2'}
           onClick={() => { setFaixa('f2'); ctrl.reiniciar() }}
         />
         <Metrica
-          rotulo={`${f3}+d`}
+          rotulo={`${rotuloFaixa.f3} sem vir`}
           valor={numeroBR(ind?.faixa3, 0)}
           tom="critico"
           ativo={faixa === 'f3'}
@@ -285,8 +288,8 @@ export function CRM() {
         <div className="flex items-center gap-3 rounded-lg border border-warn/35 bg-warn-soft px-4 py-3">
           <Bell aria-hidden className="size-4 shrink-0 text-warn-ink" />
           <div className="flex-1">
-            <p className="text-[13px] font-medium text-ink">{ind.follow_ups_abertos} follow-up(s) em aberto</p>
-            {ind.follow_ups_atrasados > 0 && <p className="text-[12.5px] text-warn-ink">{ind.follow_ups_atrasados} vencido(s)</p>}
+            <p className="text-[13px] font-medium text-ink">{plural(Number(ind.follow_ups_abertos), 'follow-up', 'follow-ups')} em aberto</p>
+            {ind.follow_ups_atrasados > 0 && <p className="text-[12.5px] text-warn-ink">{plural(Number(ind.follow_ups_atrasados), 'vencido', 'vencidos')}</p>}
           </div>
         </div>
       )}
@@ -298,20 +301,20 @@ export function CRM() {
             type="text"
             value={ctrl.busca}
             onChange={(e) => ctrl.setBusca(e.target.value)}
-            placeholder="Buscar cliente..."
+            placeholder="Buscar cliente"
             className="h-10 w-full rounded-lg border border-line-strong bg-surface pl-10 pr-4 text-[13.5px] text-ink placeholder:text-ink-3 transition-colors focus:border-cyan focus:outline-none focus:ring-2 focus:ring-cyan/20"
           />
           <svg className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:shrink-0">
           <Selecao
             value={faixa}
             onChange={(e) => { setFaixa(e.target.value as Faixa); ctrl.reiniciar() }}
-            className="h-10 min-w-[140px] flex-1 text-[12px] sm:flex-none"
+            className="h-10 min-w-[140px] flex-1 text-[13px] sm:w-48 sm:flex-none"
           >
-            <option value="">Todas inatividade</option>
+            <option value="">Qualquer inatividade</option>
             <option value="sem">Nunca atendidos</option>
             <option value="f1">{rotuloFaixa.f1}</option>
             <option value="f2">{rotuloFaixa.f2}</option>
@@ -322,7 +325,7 @@ export function CRM() {
             maxLength={2}
             onChange={(e) => { setUf(e.target.value.toUpperCase()); ctrl.reiniciar() }}
             placeholder="UF"
-            className="h-10 w-14 text-[12px] flex-none"
+            className="h-10 w-14 flex-none text-[13px]"
           />
           {(faixa || uf) && (
             <Botao variante="fantasma" tamanho="sm" onClick={() => { setFaixa(''); setUf(''); ctrl.reiniciar() }}>
@@ -349,6 +352,9 @@ export function CRM() {
           <div className="hidden w-36 md:block">
             <span className="text-[12px] font-medium text-ink-3">Último atendimento</span>
           </div>
+          {/* Mesma largura do sino e da seta da linha, para as colunas baterem. */}
+          <div className="w-10" />
+          <div className="w-4" />
         </div>
 
         {/* Loading */}

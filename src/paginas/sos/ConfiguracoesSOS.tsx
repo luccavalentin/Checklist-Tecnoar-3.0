@@ -395,7 +395,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
             key={id}
             type="button"
             onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="flex min-h-11 shrink-0 items-center rounded-full border border-line-strong bg-surface px-3.5 text-[12.5px] font-medium whitespace-nowrap text-ink-2 transition-colors hover:border-accent hover:text-ink lg:min-h-8"
+            className="flex min-h-11 shrink-0 items-center rounded-md border border-line-strong bg-surface px-3.5 text-[12.5px] font-medium whitespace-nowrap text-ink-2 transition-colors hover:border-ink-3 hover:text-ink lg:min-h-8"
           >
             {rotulo}
           </button>
@@ -409,7 +409,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
         <div className="flex min-w-0 flex-col gap-4 max-xl:contents">
           <Secao id="cfg-distribuicao" className="max-xl:order-1">
             <Painel semPadding>
-              <CabecalhoPainel titulo="Distribuição dos chamados" descricao="Como o SOS chega aos mecânicos." />
+              <CabecalhoPainel titulo="Distribuição dos chamados" />
               <div className="flex flex-col gap-4 p-5">
                 <div role="radiogroup" aria-label="Modo de distribuição" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <OpcaoModo
@@ -417,14 +417,14 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
                     onClick={() => mudar('modo_distribuicao', 'inteligente')}
                     icone={<Brain />}
                     titulo="Inteligente"
-                    texto="O SOS é oferecido em etapas — primeiro a equipe Tecnoar na área prioritária, depois o parceiro autorizado — e o primeiro que aceitar atende. Esgotadas as etapas, ou passado o limite de busca, a central assume. As etapas ficam em Cobertura e despacho."
+                    texto="Chama a equipe Tecnoar, depois os parceiros. O primeiro que aceitar atende."
                   />
                   <OpcaoModo
                     ativo={form.modo_distribuicao === 'manual'}
                     onClick={() => mudar('modo_distribuicao', 'manual')}
                     icone={<Hand />}
                     titulo="Manual"
-                    texto="O SOS para na central, que escolhe o mecânico — com a sugestão ranqueada ao lado."
+                    texto="A central escolhe o mecânico de cada chamado."
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -463,7 +463,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
 
           <Secao id="cfg-contatos" className="max-xl:order-3">
             <Painel semPadding>
-              <CabecalhoPainel titulo="Contatos no app" descricao="Os números dos botões “Ligar” e “WhatsApp” do app SOS — login, início, contato e chamado." />
+              <CabecalhoPainel titulo="Contatos no app" />
               <div className="flex flex-col gap-4 p-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Campo rotulo="Telefone para ligar" erro={erros.telefone_central} dica="Vazio: usa o telefone do cadastro da empresa.">
@@ -527,7 +527,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
 
           <Secao id="cfg-atendimento" className="max-xl:order-3">
             <Painel semPadding>
-              <CabecalhoPainel titulo="Atendimento" descricao="Cancelamento, mensagem de espera e o que acontece ao finalizar." />
+              <CabecalhoPainel titulo="Atendimento" />
               <div className="flex flex-col gap-4 p-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Campo rotulo="Cliente pode cancelar até" dica="A partir desta etapa, só a central cancela.">
@@ -558,7 +558,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
 
           <Secao id="cfg-orcamento" className="max-xl:order-4">
             <Painel semPadding>
-              <CabecalhoPainel titulo="Orçamento pelo app" descricao="O cliente aprova os itens assinando na tela do celular." />
+              <CabecalhoPainel titulo="Orçamento pelo app" />
               <div className="flex flex-col gap-3 p-5">
                 <ol className="grid grid-cols-1 gap-2 text-[12.5px] leading-snug text-ink-2 sm:grid-cols-3">
                   {[
@@ -595,7 +595,7 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
         <div className="flex min-w-0 flex-col gap-4 max-xl:contents">
           <Secao id="cfg-vigia" className="max-xl:order-2">
             <Painel semPadding>
-              <CabecalhoPainel titulo="Vigia automático" descricao="Roda no servidor a cada 30 segundos, mesmo com todas as telas fechadas." />
+              <CabecalhoPainel titulo="Vigia automático" />
               <div className="flex flex-col gap-4 p-5">
                 <StatusVigia />
                 <ul className="flex flex-col gap-2 text-[13px] leading-snug text-ink-2">
@@ -653,7 +653,6 @@ export function ConfiguracoesSOS({ podeConfigurar }: { podeConfigurar: boolean }
             <Painel semPadding>
               <CabecalhoPainel
                 titulo="Lembretes de manutenção"
-                descricao="Avisos no app para quem está há tempo ou km demais sem passar na oficina."
                 acao={
                   <Botao tamanho="sm" variante="neutro" iconeInicio={<BellRing />} onClick={() => setGerandoLembretes(true)} disabled={lembretes.isPending} className="max-lg:h-11">
                     Gerar lembretes agora
@@ -845,7 +844,7 @@ function PainelDeslocamento({ form, erros, mudar }: PropsPainel) {
 
   return (
     <Painel semPadding>
-      <CabecalhoPainel titulo="Taxa de deslocamento" descricao="Lançada sozinha como item quando o mecânico chega ao local." />
+      <CabecalhoPainel titulo="Taxa de deslocamento" />
       <div className="flex flex-col gap-4 p-5">
         <LinhaAlternador
           rotulo="Cobrar deslocamento"
@@ -1054,7 +1053,6 @@ function PainelIA({
     <Painel semPadding>
       <CabecalhoPainel
         titulo="Inteligência artificial"
-        descricao="TECNO IA no app do cliente, leitura de fotos, kit sugerido e resumo para a OS. A chave fica no servidor e nunca volta para a tela."
         acao={
           <Selo tom={config.ia_ativa ? 'ok' : 'neutro'}>
             {config.ia_ativa ? `Ligada · ${PROVEDORES_IA[config.ia_provedor ?? 'anthropic']?.nome.split(' ')[0] ?? config.ia_provedor}` : 'Desligada'}
@@ -1113,7 +1111,7 @@ function PainelIA({
                           onClick={() => mudarVarios({ ia_provedor: p.provedor, ia_modelo: p.modelo || PROVEDORES_IA[p.provedor].modelos[0] })}
                           className={cn(
                             'flex min-h-12 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors',
-                            ativo ? 'border-accent bg-accent-soft ring-1 ring-accent/30' : 'border-line-strong hover:border-ink-3',
+                            ativo ? 'border-cyan bg-surface ring-1 ring-cyan' : 'border-line-strong hover:border-ink-3',
                           )}
                         >
                           <span aria-hidden className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border-2', ativo ? 'border-accent' : 'border-line-strong')}>
@@ -1389,7 +1387,7 @@ function ChaveSeraRemovida({ aoDesfazer }: { aoDesfazer: () => void }) {
 function PainelWhatsApp({ form, erros, mudar, chaveDefinida }: PropsPainel & { chaveDefinida: boolean }) {
   return (
     <Painel semPadding>
-      <CabecalhoPainel titulo="WhatsApp da central" descricao="Canal extra: cada SOS novo também chega no WhatsApp (Evolution API)." />
+      <CabecalhoPainel titulo="WhatsApp da central" />
       <div className="flex flex-col gap-4 p-5">
         <LinhaAlternador
           rotulo="Avisar novos SOS no WhatsApp"
@@ -1441,16 +1439,16 @@ function OpcaoModo({ ativo, onClick, icone, titulo, texto }: { ativo: boolean; o
       aria-checked={ativo}
       onClick={onClick}
       className={cn(
-        'flex min-w-0 flex-col gap-1.5 rounded-xl border p-3.5 text-left transition-colors',
-        ativo ? 'border-accent bg-accent-soft ring-1 ring-accent/30' : 'border-line-strong hover:border-ink-3',
+        'flex min-w-0 flex-col gap-1.5 rounded-lg border p-3.5 text-left transition-colors',
+        ativo ? 'border-cyan bg-surface ring-1 ring-cyan' : 'border-line-strong hover:border-ink-3',
       )}
     >
       <span className="flex items-center gap-2">
-        <span aria-hidden className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4', ativo ? 'bg-accent text-on-accent' : 'bg-surface-2 text-ink-2')}>
+        <span aria-hidden className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4', ativo ? 'bg-cyan-soft text-cyan-ink' : 'bg-surface-2 text-ink-2')}>
           {icone}
         </span>
         <span className="min-w-0 font-display text-[14px] leading-tight font-semibold text-ink">{titulo}</span>
-        {ativo && <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-accent-ink">Em uso</span>}
+        {ativo && <span className="ml-auto shrink-0 text-[12.5px] font-semibold text-cyan-ink">Em uso</span>}
       </span>
       <span className="text-[12.5px] leading-relaxed text-ink-2">{texto}</span>
     </button>

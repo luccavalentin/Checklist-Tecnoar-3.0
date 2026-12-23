@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Printer, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
-import { data as fmtData, mascaraDocumento } from '@/lib/formatos'
+import { data as fmtData, mascaraDocumento, plural } from '@/lib/formatos'
 import { Botao } from '@/componentes/ui/Botao'
 import { Aviso } from '@/componentes/ui/Aviso'
 import { EstadoCarregando, EstadoErro } from '@/componentes/ui/Estados'
@@ -83,7 +83,7 @@ export function DocumentoEbook({ ebook, aoFechar }: { ebook: Ebook; aoFechar: ()
           <>
             {fora.length > 0 && (
               <div className="sem-impressao mb-5">
-                <Aviso tom="atencao" titulo={`${fora.length} capítulo(s) fora do documento`}>
+                <Aviso tom="atencao" titulo={`${plural(fora.length, 'capítulo', 'capítulos')} fora do documento`}>
                   {fora.map((c) => c.titulo).join(' · ')} — o artigo não está publicado.
                 </Aviso>
               </div>

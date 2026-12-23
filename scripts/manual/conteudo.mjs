@@ -116,7 +116,7 @@ export const SECOES = [
         tipo: 'fluxo',
         etapas: [
           '01 Recepção',
-          '02 Ordem de Serviço',
+          '02 Ordens de Serviço',
           '03 Checklist de Entrada',
           'Execução do serviço',
           '04 Checklist de Saída',
@@ -138,7 +138,7 @@ export const SECOES = [
       },
       {
         tipo: 'passos',
-        titulo: '02 — Ordem de Serviço',
+        titulo: '02 — Ordens de Serviço',
         paragrafos: [
           'A OS reúne tudo do atendimento: problema alegado, diagnóstico, equipe, peças, serviços, fotos e pagamento.',
         ],

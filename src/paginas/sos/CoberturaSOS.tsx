@@ -28,6 +28,7 @@ import { sosCoberturaPendente, sosListarBases, sosPoliticaCompleta, sosSalvarBas
 import { SITUACOES_MECANICO, dataHoraCurta, formatarDistancia } from '@/sos/rotulos'
 import type { BaseListada, BaseSOS, OndaDespacho } from '@/sos/tipos'
 import { ErroSOS, LinhaAlternador, lerNumero, useConfigSOS } from './comum'
+import { plural } from '@/lib/formatos'
 
 const CHAVE_BASES = ['sos', 'bases'] as const
 const CHAVE_POLITICA = ['sos', 'politica-completa'] as const
@@ -130,7 +131,7 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
           Nenhuma base da Tecnoar tem ponto no mapa, então não há de onde medir os {matriz?.raio_cobertura_km ?? 80} km. Enquanto isso, o
           chamado é oferecido pela distância até o mecânico, como antes, e as etapas que exigem cobertura não barram ninguém
           {pendente.data.chamados_sem_medicao_30d > 0
-            ? ` — ${pendente.data.chamados_sem_medicao_30d} chamado(s) dos últimos 30 dias entraram sem medição.`
+            ? ` — ${plural(Number(pendente.data.chamados_sem_medicao_30d), 'chamado', 'chamados')} dos últimos 30 dias sem medição.`
             : '.'}
         </Aviso>
       )}
@@ -146,7 +147,6 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
       <Painel semPadding>
         <CabecalhoPainel
           titulo="Bases e filiais"
-          descricao="De onde a área prioritária é medida. Cada base tem seu raio: a matriz cobre a área cheia, uma filial nova pode cobrir menos enquanto não tem equipe."
           acao={
             podeConfigurar && (
               <Botao variante="secundario" iconeInicio={<Plus />} onClick={() => setBaseEditando('nova')}>
@@ -254,13 +254,12 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
       {/* ── etapas do despacho ──────────────────────────────────────────── */}
       <Painel semPadding>
         <CabecalhoPainel
-          titulo="Etapas do despacho"
-          descricao="A ordem em que o chamado é oferecido. O raio de cada etapa é a distância até o MECÂNICO; a área prioritária é medida da base, acima."
+          titulo="Quem recebe o chamado, em ordem"
           acao={
             vigente != null && (
               <Selo tom="neutro">
                 versão {vigente}
-                {versaoAtual?.chamados ? ` · ${versaoAtual.chamados} chamado(s)` : ''}
+                {versaoAtual?.chamados ? ` · ${plural(Number(versaoAtual.chamados), 'chamado', 'chamados')}` : ''}
               </Selo>
             )
           }
@@ -297,7 +296,7 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
                   </p>
                   <p className="mt-0.5 text-[12.5px] text-ink-3">
                     {o.situacoes.map((s) => SITUACOES_MECANICO[s]?.rotulo ?? s).join(', ')}
-                    {o.max_ofertas > 0 ? ` · até ${o.max_ofertas} oferta(s)` : ''}
+                    {o.max_ofertas > 0 ? ` · até ${plural(o.max_ofertas, 'oferta', 'ofertas')}` : ''}
                   </p>
                   {o.observacoes && <p className="mt-1 text-[12.5px] text-ink-3">{o.observacoes}</p>}
                 </div>
@@ -337,8 +336,7 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
       {versoes.length > 1 && (
         <Painel semPadding>
           <CabecalhoPainel
-            titulo="Versões da política"
-            descricao="Alterar uma etapa publica uma versão nova. Chamado em andamento continua na versão com que foi despachado — é o que mantém o histórico verdadeiro."
+            titulo="Versões anteriores"
           />
           <ul className="flex flex-col divide-y divide-line">
             {versoes.map((v) => (
@@ -354,7 +352,7 @@ export function CoberturaSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
                   </div>
                   <p className="mt-0.5 text-[12.5px] text-ink-3">
                     {dataHoraCurta(v.criada_em)} · {v.ondas} etapa{v.ondas === 1 ? '' : 's'} ·{' '}
-                    {v.chamados ? `${v.chamados} chamado(s) despachado(s)` : 'nenhum chamado ainda'}
+                    {v.chamados ? plural(Number(v.chamados), 'chamado despachado', 'chamados despachados') : 'nenhum chamado ainda'}
                   </p>
                   {v.observacoes && <p className="mt-0.5 text-[12.5px] text-ink-2">{v.observacoes}</p>}
                 </div>

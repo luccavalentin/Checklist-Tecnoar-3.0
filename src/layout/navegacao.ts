@@ -9,7 +9,8 @@ import {
   Building2,
   CalendarCheck,
   CalendarClock,
-  CircleDollarSign,
+  DoorOpen,
+  Factory,
   ClipboardCheck,
   ClipboardList,
   Cog,
@@ -26,6 +27,7 @@ import {
   ListChecks,
   LogIn,
   LogOut,
+  MessagesSquare,
   MonitorPlay,
   Package,
   PackageSearch,
@@ -103,7 +105,7 @@ export const NAVEGACAO: GrupoMenu[] = [
     itens: [
       { rotulo: 'Central ao vivo', rota: '/sos', icone: Siren, etapa: 15, recurso: 'sos' },
       { rotulo: 'Chamados', rota: '/sos/chamados', icone: LayoutList, etapa: 15, recurso: 'sos' },
-      { rotulo: 'Chat Tecnoar', rota: '/sos/chat', icone: PhoneCall, etapa: 15, recurso: 'sos' },
+      { rotulo: 'Chat Tecnoar', rota: '/sos/chat', icone: MessagesSquare, etapa: 15, recurso: 'sos' },
       { rotulo: 'Mecânicos em campo', rota: '/sos/mecanicos', icone: HardHat, etapa: 15, recurso: 'sos' },
       { rotulo: 'Clientes do app', rota: '/sos/clientes', icone: Smartphone, etapa: 15, recurso: 'sos' },
       { rotulo: 'Contratos e SLA', rota: '/sos/contratos', icone: Handshake, etapa: 15, recurso: 'sos' },
@@ -119,7 +121,7 @@ export const NAVEGACAO: GrupoMenu[] = [
     rotulo: 'Cadastros',
     itens: [
       { rotulo: 'Clientes', rota: '/cadastros/clientes', icone: Users, etapa: 3, recurso: 'clientes' },
-      { rotulo: 'Fornecedores', rota: '/cadastros/fornecedores', icone: Building2, etapa: 3, recurso: 'fornecedores' },
+      { rotulo: 'Fornecedores', rota: '/cadastros/fornecedores', icone: Factory, etapa: 3, recurso: 'fornecedores' },
       { rotulo: 'Vendedores', rota: '/cadastros/vendedores', icone: Store, etapa: 3, recurso: 'vendedores' },
       {
         rotulo: 'Usuários',
@@ -154,7 +156,7 @@ export const NAVEGACAO: GrupoMenu[] = [
        * então é liberado. O menu conta essa história.
        */
       { rotulo: '01 Recepção', rota: '/operacao/recepcao', icone: ClipboardList, etapa: 6, recurso: 'recepcao' },
-      { rotulo: '02 Ordem de Serviço', rota: '/operacao/ordens-de-servico', icone: FileText, etapa: 7, recurso: 'ordens_servico' },
+      { rotulo: '02 Ordens de Serviço', rota: '/operacao/ordens-de-servico', icone: FileText, etapa: 7, recurso: 'ordens_servico' },
       {
         rotulo: 'Checklist',
         rota: '/operacao/checklists',
@@ -166,7 +168,7 @@ export const NAVEGACAO: GrupoMenu[] = [
           { rotulo: '04 Checklist Saída', rota: '/operacao/checklists/saida', icone: LogOut, etapa: 8, recurso: 'checklists' },
         ],
       },
-      { rotulo: '05 Saída do Pátio', rota: '/operacao/saida', icone: CircleDollarSign, etapa: 10, recurso: 'ordens_servico' },
+      { rotulo: '05 Saída do Pátio', rota: '/operacao/saida', icone: DoorOpen, etapa: 10, recurso: 'ordens_servico' },
       { rotulo: 'Garantias e Retornos', rota: '/operacao/garantias', icone: ShieldCheck, etapa: 11, recurso: 'garantias' },
       { rotulo: 'Peças em Teste', rota: '/operacao/pecas-em-teste', icone: FlaskConical, etapa: 11, recurso: 'pecas_em_teste' },
       {
@@ -227,7 +229,7 @@ export const NAVEGACAO: GrupoMenu[] = [
       },
       { rotulo: 'Performance', rota: '/gestao/performance', icone: TrendingUp, etapa: 13, recurso: 'performance' },
       {
-        rotulo: 'Checklist de Abertura e Fechamento',
+        rotulo: 'Abertura e Fechamento',
         rota: '/gestao/checklist-5s',
         icone: ScrollText,
         etapa: 9,
@@ -271,6 +273,13 @@ export const TODOS_ITENS: ItemMenu[] = NAVEGACAO.flatMap((g) => achatarItens(g.i
 
 export function itemPorRota(rota: string): ItemMenu | undefined {
   return TODOS_ITENS.find((i) => i.rota === rota)
+}
+
+/** Item da tela aberta, valendo também para endereços abaixo dele. */
+export function itemDaTela(pathname: string): ItemMenu | undefined {
+  return TODOS_ITENS.filter((i) => pathname === i.rota || pathname.startsWith(`${i.rota}/`)).sort(
+    (a, b) => b.rota.length - a.rota.length,
+  )[0]
 }
 
 export function grupoDaRota(rota: string): GrupoMenu | undefined {

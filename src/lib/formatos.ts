@@ -123,3 +123,8 @@ export function data(iso?: string | null): string {
   const d = new Date(iso.length <= 10 ? `${iso}T12:00:00` : iso)
   return Number.isNaN(d.getTime()) ? '—' : fmtData.format(d)
 }
+
+/** "1 parcela", "3 parcelas": o "parcela(s)" obriga quem lê a resolver a frase. */
+export function plural(n: number, um: string, varios: string): string {
+  return `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
+}

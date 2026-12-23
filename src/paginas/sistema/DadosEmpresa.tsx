@@ -188,7 +188,7 @@ export function DadosEmpresa() {
       {erro && <Aviso tom="critico">{erro}</Aviso>}
 
       <Painel semPadding>
-        <CabecalhoPainel titulo="Identificação" descricao="Usada nos documentos gerados pelo sistema." />
+        <CabecalhoPainel titulo="Identificação" />
         <div className="grid gap-4 p-5 sm:grid-cols-2">
           <Campo rotulo="Razão social" erro={e.razao_social?.message}>
             {(p) => <Entrada {...p} {...form.register('razao_social')} placeholder="Não informado" />}
@@ -255,7 +255,6 @@ export function DadosEmpresa() {
       <Painel semPadding>
         <CabecalhoPainel
           titulo="Suporte e documentos"
-          descricao="Aparecem na Central de Ajuda e na tela de login."
         />
         <div className="grid gap-4 p-5 sm:grid-cols-3">
           <Campo rotulo="Responsável pelo suporte" erro={e.suporte_nome?.message}>

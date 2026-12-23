@@ -33,6 +33,7 @@ import type {
   StatusIntegracao,
   TipoSincronizacao,
 } from '@/tipos/db'
+import { plural } from '@/lib/formatos'
 
 const SELO_STATUS: Record<StatusIntegracao, { rotulo: string; tom: 'neutro' | 'info' | 'ok' | 'critico'; descricao: string }> = {
   nao_configurada: { rotulo: 'Não configurada', tom: 'neutro', descricao: 'Nenhuma credencial foi informada.' },
@@ -214,7 +215,7 @@ export function Integracoes() {
       } else {
         const novos = resumo.reduce((s, r) => s + r.novos, 0)
         const atualizados = resumo.reduce((s, r) => s + r.atualizados, 0)
-        toast.ok('Sincronização concluída', `${novos} novo(s), ${atualizados} atualizado(s).`)
+        toast.ok('Sincronização concluída', `${plural(novos, 'novo', 'novos')}, ${plural(atualizados, 'atualizado', 'atualizados')}.`)
       }
       void qc.invalidateQueries({ queryKey: ['sincronizacoes'] })
       void qc.invalidateQueries({ queryKey: ['conflitos-sincronizacao'] })
@@ -320,11 +321,6 @@ export function Integracoes() {
         }
       />
 
-      <Aviso tom="info" titulo="A Omie é opcional">
-        O Tecnoar funciona por completo com os próprios cadastros. A integração apenas traz para a mesma base os
-        registros que já existem na Omie — cadastros manuais e sincronizados convivem lado a lado.
-      </Aviso>
-
       {estado.isLoading && <EstadoCarregando rotulo="Carregando integração…" />}
       {estado.isError && <EstadoErro descricao={mensagemErro(estado.error)} aoTentarNovamente={() => void estado.refetch()} />}
 
@@ -333,7 +329,6 @@ export function Integracoes() {
           <Painel semPadding>
             <CabecalhoPainel
               titulo="Omie"
-              descricao="ERP financeiro e de cadastros."
               acao={
                 <div className="flex flex-wrap gap-2">
                   {podeConfigurar && (
@@ -401,7 +396,6 @@ export function Integracoes() {
           <Painel semPadding>
             <CabecalhoPainel
               titulo="Sincronização"
-              descricao="Cada tipo entra na base correspondente do Tecnoar."
               acao={
                 podeSincronizar && e?.tem_credenciais ? (
                   <Botao
@@ -466,7 +460,6 @@ export function Integracoes() {
             <Painel semPadding>
               <CabecalhoPainel
                 titulo="Aguardando revisão"
-                descricao="Registros que não foram unidos automaticamente por falta de correspondência segura."
               />
               <ul className="flex flex-col divide-y divide-[var(--c-line)]">
                 {conflitos.data.map((c) => (
@@ -496,7 +489,7 @@ export function Integracoes() {
           )}
 
           <Painel semPadding>
-            <CabecalhoPainel titulo="Histórico de sincronizações" descricao="Números reais de cada execução." />
+            <CabecalhoPainel titulo="Histórico de sincronizações" />
             <div className="p-5">
               {historico.isLoading && <EstadoCarregando rotulo="Carregando histórico…" />}
               {historico.isError && (

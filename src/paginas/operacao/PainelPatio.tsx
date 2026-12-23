@@ -149,7 +149,7 @@ export function PainelPatio() {
       <CabecalhoPagina
         titulo="Painel do Pátio"
         meta={
-          <span className="flex items-center gap-2 rounded-full border border-ok/35 bg-ok-soft px-3 py-1">
+          <span className="flex items-center gap-2">
             <span aria-hidden className="pulso-ativo size-1.5 rounded-full bg-ok" />
             <span className="lbl text-ok-ink">Ao vivo</span>
             <span className="num text-[12.5px] text-ink-3">
@@ -172,7 +172,7 @@ export function PainelPatio() {
       {indicadores.isError ? (
         <EstadoErro descricao={mensagemErro(indicadores.error)} aoTentarNovamente={() => void indicadores.refetch()} compacto />
       ) : (
-        <GradeMetricas colunas={5} modo="faixa">
+        <GradeMetricas>
           {KPIS.map((k) => (
             <Metrica
               key={k.rotulo}
@@ -233,7 +233,7 @@ export function PainelPatio() {
           titulo={filtro === 'todos' ? 'Nenhum veículo no pátio' : 'Nenhum veículo neste filtro'}
           descricao={
             filtro === 'todos'
-              ? 'Registre a entrada de um veículo na Recepção e abra a OS para acompanhar o fluxo aqui.'
+              ? undefined
               : 'Ajuste o filtro para ver o pátio completo.'
           }
           acao={
@@ -400,14 +400,14 @@ export function CartaoPatio({
       </div>
       </button>
 
-      <div className="mx-3 mb-3 ml-3.5 flex items-center justify-between gap-2 border-t border-line pt-2">
+      <div className="mx-3 mb-3 ml-3.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line pt-2">
         <span className="flex min-w-0 items-center gap-1.5">
           {v.mecanicos.length === 0 ? (
             aoAtribuir ? (
               <button
                 type="button"
                 onClick={aoAtribuir}
-                className="flex items-center gap-1.5 rounded px-1 py-0.5 text-[12.5px] font-medium text-cyan-ink transition-colors hover:bg-cyan-soft"
+                className="flex items-center gap-1.5 rounded px-1 py-0.5 text-[12.5px] font-medium whitespace-nowrap text-cyan-ink transition-colors hover:bg-cyan-soft"
               >
                 <UserPlus aria-hidden className="size-3 shrink-0" />
                 Atribuir mecânico
@@ -425,7 +425,8 @@ export function CartaoPatio({
           )}
         </span>
 
-        {alerta && (
+        {/* "Atribuir mecânico" já diz que falta mecânico. */}
+        {alerta && !(aoAtribuir && alerta.texto === 'Sem mecânico atribuído') && (
           <span
             className={cn(
               'flex shrink-0 items-center gap-1 text-[12px] font-semibold',

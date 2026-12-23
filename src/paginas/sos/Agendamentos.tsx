@@ -99,12 +99,12 @@ export function Agendamentos({ podeEditar }: { podeEditar: boolean }) {
               aria-selected={filtro === f.valor}
               onClick={() => setFiltro(f.valor)}
               className={cn(
-                'flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-medium transition-colors',
+                'flex h-10 shrink-0 items-center gap-2 rounded-md border px-3.5 text-[12.5px] font-medium transition-colors',
                 filtro === f.valor ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink-2 hover:text-ink',
               )}
             >
               {f.rotulo}
-              <span className={cn('num rounded-full px-1.5 text-[12.5px]', filtro === f.valor ? 'bg-surface/20' : 'bg-surface-2')}>{contagem[f.valor]}</span>
+              <span className={cn('num rounded px-1.5 text-[12.5px]', filtro === f.valor ? 'bg-surface/20' : 'bg-surface-2')}>{contagem[f.valor]}</span>
             </button>
           ))}
         </div>
@@ -127,7 +127,7 @@ export function Agendamentos({ podeEditar }: { podeEditar: boolean }) {
           titulo={filtro === 'solicitado' ? 'Nenhum pedido pendente' : 'Nada por aqui'}
           descricao={
             filtro === 'solicitado'
-              ? 'Quando um cliente pedir revisão ou manutenção pelo app, o pedido aparece aqui e a central recebe uma notificação.'
+              ? 'Os pedidos de revisão e manutenção chegam pelo app do cliente.'
               : 'Nenhum agendamento nesta situação.'
           }
         />

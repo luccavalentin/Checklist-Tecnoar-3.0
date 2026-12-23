@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, BarChart3, Printer, RefreshCw } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn, mensagemErro } from '@/lib/utils'
-import { data as fmtData, moeda, numeroBR } from '@/lib/formatos'
+import { data as fmtData, moeda, numeroBR, plural } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { CabecalhoPagina, Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
 import { Botao } from '@/componentes/ui/Botao'
@@ -49,17 +49,6 @@ function periodoAnterior(de: string, ate: string): { de: string; ate: string } {
   const inicioAnterior = new Date(fimAnterior.getTime() - (dias - 1) * 86_400_000)
   const iso = (d: Date) => d.toISOString().slice(0, 10)
   return { de: iso(inicioAnterior), ate: iso(fimAnterior) }
-}
-
-function descricaoGrupo(titulo: string) {
-  const mapa: Record<string, string> = {
-    Oficina: 'Fluxo do pátio, aprovação, peça e entrega.',
-    Qualidade: 'Retorno, garantia e conformidade diária.',
-    Laboratório: 'Fila e SLA de protocolos em teste.',
-    'Comercial e relacionamento': 'Vendas, estoque e clientes sem retorno.',
-    Pendências: 'Compromissos vencidos que precisam de dono.',
-  }
-  return mapa[titulo] ?? undefined
 }
 
 function LinhaRelatorio({ rotulo, valor }: { rotulo: string; valor: string }) {
@@ -316,7 +305,7 @@ export function Indicadores() {
             <CartaoDestaque
               rotulo="Faturamento"
               valor={moeda(Number(d.faturamento_periodo))}
-              detalhe={`${numeroBR(d.vendas_periodo, 0)} venda(s) no período`}
+              detalhe={`${plural(Number(d.vendas_periodo), 'venda', 'vendas')} no período`}
               tom="accent"
               variacao={
                 a
@@ -336,8 +325,7 @@ export function Indicadores() {
           <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.5fr)]">
             <Painel semPadding>
               <CabecalhoPainel
-                titulo="Onde o fluxo trava"
-                descricao="Quantidade parada em cada gargalo agora — não é do período, é deste instante."
+                titulo="Parado agora, por motivo"
               />
               <div className="p-4">
                 <BarraRanque
@@ -352,7 +340,7 @@ export function Indicadores() {
             </Painel>
 
             <Painel semPadding>
-              <CabecalhoPainel titulo="Relatório executivo" descricao="Leitura compacta para reunião de operação." />
+              <CabecalhoPainel titulo="Resumo do período" />
               <div className="flex flex-col gap-3 p-4">
                 <LinhaRelatorio rotulo="Fluxo" valor={`${numeroBR(d.veiculos_patio, 0)} no pátio · ${numeroBR(d.os_concluidas_periodo, 0)} entregues`} />
                 <LinhaRelatorio rotulo="Financeiro" valor={`${moeda(Number(d.faturamento_periodo))} em vendas · ${numeroBR(d.vendas_periodo, 0)} vendas`} />
@@ -368,7 +356,6 @@ export function Indicadores() {
                 <Painel key={g.titulo} semPadding>
                   <CabecalhoPainel
                     titulo={g.titulo}
-                    descricao={descricaoGrupo(g.titulo)}
                     acao={<Selo tom={g.cartoes.some((c) => c.alerta) ? 'atencao' : 'ok'}>{g.cartoes.some((c) => c.alerta) ? 'Atenção' : 'Estável'}</Selo>}
                   />
                   <div className="grid gap-3 p-4 sm:grid-cols-2 2xl:grid-cols-3">
@@ -390,7 +377,6 @@ export function Indicadores() {
             <Painel semPadding>
               <CabecalhoPainel
                 titulo="Gargalos"
-                descricao="Onde a operação está perdendo velocidade agora."
                 acao={<BarChart3 aria-hidden className="size-4 text-cyan" />}
               />
               <div className="flex flex-col gap-3 p-4">
@@ -430,11 +416,10 @@ export function Indicadores() {
 
       <Painel semPadding>
         <CabecalhoPainel
-          titulo="Alertas — prazos vencidos"
-          descricao="Ações corretivas, follow-ups, peças em teste e OS que passaram da data prometida."
+          titulo="Prazos vencidos"
           acao={
             alertas.data && alertas.data.length > 0 ? (
-              <Selo tom="critico">{alertas.data.length} pendência(s)</Selo>
+              <Selo tom="critico">{plural(alertas.data.length, 'pendência', 'pendências')}</Selo>
             ) : undefined
           }
         />
@@ -461,7 +446,7 @@ export function Indicadores() {
                   {a.detalhe && <span className="hidden min-w-0 truncate text-[12.5px] text-ink-3 lg:block">{a.detalhe}</span>}
                   <span className="text-[12px] text-ink-3">{a.responsavel ?? 'Sem responsável'}</span>
                   <span className="num shrink-0 text-[12.5px] font-semibold text-crit">
-                    {a.dias_vencido} dia(s) em atraso
+                    {plural(Number(a.dias_vencido), 'dia', 'dias')} em atraso
                   </span>
                 </li>
               ))}

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Download, Loader2, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
-import { mascaraDocumento, mascaraTelefone } from '@/lib/formatos'
+import { mascaraDocumento, mascaraTelefone, plural } from '@/lib/formatos'
 import { Botao } from '@/componentes/ui/Botao'
 import { Modal } from '@/componentes/ui/Sobreposicoes'
 import { Aviso } from '@/componentes/ui/Aviso'
@@ -206,7 +206,7 @@ export function ReciboSaida({ osId, aoFechar }: { osId: string; aoFechar: () => 
               : `Saldo de ${saldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} parcelado. As parcelas saem impressas no recibo.`}
           </Aviso>
           {(dados.data?.garantias.length ?? 0) > 0 && (
-            <Aviso tom="info" titulo={`${dados.data?.garantias.length} garantia(s) aberta(s)`}>
+            <Aviso tom="info" titulo={plural(dados.data?.garantias.length ?? 0, 'garantia aberta', 'garantias abertas')}>
               Já aparecem em Garantias e Retornos e no cadastro do cliente.
             </Aviso>
           )}

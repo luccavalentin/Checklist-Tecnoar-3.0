@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
-import { data as fmtData, moeda, numeroBR, paraNumero } from '@/lib/formatos'
+import { data as fmtData, moeda, numeroBR, paraNumero, plural } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { sincronizarOmie } from '@/dados/omie'
@@ -118,7 +118,7 @@ export function PainelVendas() {
       else {
         const n = resumo.reduce((s, r) => s + r.novos, 0)
         const a = resumo.reduce((s, r) => s + r.atualizados, 0)
-        toast.ok('Sincronização concluída', `${n} nova(s), ${a} atualizada(s).`)
+        toast.ok('Sincronização concluída', `${plural(n, 'nova', 'novas')}, ${plural(a, 'atualizada', 'atualizadas')}.`)
       }
       void qc.invalidateQueries({ queryKey: ['vendas'] })
       void qc.invalidateQueries({ queryKey: ['vendas-indicadores'] })
@@ -319,7 +319,7 @@ export function PainelVendas() {
 
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <Painel semPadding>
-          <CabecalhoPainel titulo="Evolução mensal" descricao="Últimos 12 meses, somando as vendas registradas." />
+          <CabecalhoPainel titulo="Vendas nos últimos 12 meses" />
           <div className="p-5">
             {evolucao.isLoading ? (
               <EstadoCarregando />
@@ -329,7 +329,7 @@ export function PainelVendas() {
               <EstadoVazio
                 compacto
                 titulo="Sem vendas no período"
-                descricao="O gráfico aparece assim que existir a primeira venda registrada ou sincronizada."
+
               />
             ) : (
               <ul className="flex flex-col gap-2">
@@ -353,7 +353,7 @@ export function PainelVendas() {
         </Painel>
 
         <Painel semPadding>
-          <CabecalhoPainel titulo="Peças mais vendidas" descricao="Somatório do ano corrente, por valor." />
+          <CabecalhoPainel titulo="Peças mais vendidas no ano" />
           <div className="p-5">
             {maisVendidos.isLoading ? (
               <EstadoCarregando />
@@ -363,7 +363,7 @@ export function PainelVendas() {
               <EstadoVazio
                 compacto
                 titulo="Nenhum item vendido"
-                descricao="A lista é montada a partir dos itens das vendas — nenhum número é estimado."
+
               />
             ) : (
               <ol className="flex flex-col gap-1.5">

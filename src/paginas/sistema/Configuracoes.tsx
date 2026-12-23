@@ -144,7 +144,7 @@ export function Configuracoes() {
       <CabecalhoPagina titulo="Configurações" />
 
       <Painel semPadding>
-        <CabecalhoPainel titulo="Seus dados" descricao="Aparecem no cabeçalho e nos registros do sistema." />
+        <CabecalhoPainel titulo="Seus dados" />
         <form
           noValidate
           onSubmit={formPerfil.handleSubmit(salvarPerfil)}
@@ -233,7 +233,7 @@ export function Configuracoes() {
       </Painel>
 
       <Painel semPadding>
-        <CabecalhoPainel titulo="Aparência" descricao="A preferência acompanha sua conta em qualquer dispositivo." />
+        <CabecalhoPainel titulo="Aparência" />
         <div className="flex flex-col gap-3 p-5">
           <Segmentado
             className="max-w-md"
@@ -253,7 +253,7 @@ export function Configuracoes() {
       </Painel>
 
       <Painel semPadding>
-        <CabecalhoPainel titulo="Segurança" descricao="Alterar a senha de acesso." />
+        <CabecalhoPainel titulo="Segurança" />
         <form noValidate onSubmit={formSenha.handleSubmit(alterarSenha)} className="flex flex-col gap-4 p-5">
           {erroSenha && <Aviso tom="critico">{erroSenha}</Aviso>}
 

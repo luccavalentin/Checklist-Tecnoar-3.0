@@ -119,7 +119,7 @@ export function RelatoriosSOS() {
           <MetricasPremium r={r} carregando={dados.isLoading} />
 
           <Painel semPadding>
-            <CabecalhoPainel titulo="Tempos médios" descricao="Do pedido do cliente até o serviço pronto." />
+            <CabecalhoPainel titulo="Tempos médios" />
             <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
               {[
                 ['Aceite', r?.tempo_medio_aceite_seg, 'do pedido ao mecânico aceitar'],
@@ -144,7 +144,7 @@ export function RelatoriosSOS() {
               {dados.isLoading ? <Esqueleto className="h-40" /> : <GraficoDias r={r} />}
             </Painel>
             <Painel>
-              <CabecalhoPainel className="-mx-5 -mt-5 mb-4" titulo="Horário dos pedidos" descricao="Onde a escala de plantão precisa estar mais forte." />
+              <CabecalhoPainel className="-mx-5 -mt-5 mb-4" titulo="Horário dos pedidos" />
               {dados.isLoading ? <Esqueleto className="h-40" /> : <GraficoHoras r={r} />}
             </Painel>
           </div>
@@ -152,7 +152,7 @@ export function RelatoriosSOS() {
           <Painel semPadding>
             <CabecalhoPainel
               titulo="Onde os caminhões param"
-              descricao="Mapa de calor dos SOS do período, agrupados a cada ~1 km. Círculo maior, mais chamados; vermelho, houve emergência."
+              descricao="Círculo maior: mais chamados. Vermelho: houve emergência."
             />
             <div className="p-4 sm:p-5">
               {dados.isLoading ? <Esqueleto className="h-72 rounded-xl sm:h-96" /> : <MapaCalor pontos={r?.pontos ?? []} />}
@@ -184,7 +184,7 @@ export function RelatoriosSOS() {
           </div>
 
           <Painel semPadding>
-            <CabecalhoPainel titulo="Desempenho dos mecânicos" descricao="Atendimentos, prazos, recusas, nota e o que cada um lançou." />
+            <CabecalhoPainel titulo="Desempenho dos mecânicos" />
             {!r?.por_mecanico.length ? (
               <p className="px-5 py-8 text-center text-[13px] text-ink-3">{dados.isLoading ? 'Carregando…' : 'Nenhum atendimento no período.'}</p>
             ) : (
@@ -248,7 +248,7 @@ export function RelatoriosSOS() {
 
           <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Painel>
-              <CabecalhoPainel className="-mx-5 -mt-5 mb-4" titulo="Peças e serviços mais usados" descricao="Lançados do catálogo do Checklist nos atendimentos." />
+              <CabecalhoPainel className="-mx-5 -mt-5 mb-4" titulo="Peças e serviços mais usados" />
               <ListaItens itens={r?.itens ?? []} carregando={dados.isLoading} />
             </Painel>
             <Painel>

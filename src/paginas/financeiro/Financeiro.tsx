@@ -3,12 +3,12 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { cn, mensagemErro } from '@/lib/utils'
-import { data as fmtData, moeda } from '@/lib/formatos'
+import { data as fmtData, moeda, plural } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { Abas } from '@/componentes/ui/Abas'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
 import { Botao } from '@/componentes/ui/Botao'
-import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
+import { AreaTexto, Campo, Entrada, Selecao, Segmentado } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
 import { CabecalhoPagina, Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
 import { Selo, type TomSelo } from '@/componentes/ui/Selo'
@@ -177,13 +177,13 @@ function VisaoGeralFinanceira() {
         <CartaoValor
           rotulo="A receber"
           valor={totalAberto}
-          detalhe={`${abertas.length} parcela(s) em aberto`}
+          detalhe={`${plural(abertas.length, 'parcela', 'parcelas')} em aberto`}
           carregando={carregando}
         />
         <CartaoValor
           rotulo="Vencido"
           valor={totalVencido}
-          detalhe={vencidas.length ? `${vencidas.length} parcela(s) atrasada(s)` : 'nada em atraso'}
+          detalhe={vencidas.length ? plural(vencidas.length, 'parcela atrasada', 'parcelas atrasadas') : 'nada em atraso'}
           tom={totalVencido > 0 ? 'critico' : 'neutro'}
           carregando={carregando}
         />
@@ -196,7 +196,7 @@ function VisaoGeralFinanceira() {
         <CartaoValor
           rotulo="Faturado no mês"
           valor={totalFaturado}
-          detalhe={`${(faturado.data ?? []).length} fatura(s) emitida(s)`}
+          detalhe={plural((faturado.data ?? []).length, 'fatura emitida', 'faturas emitidas')}
           carregando={carregando}
         />
       </GradeMetricas>
@@ -204,8 +204,7 @@ function VisaoGeralFinanceira() {
       <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
         <Painel semPadding>
           <CabecalhoPainel
-            titulo="Idade da carteira"
-            descricao="Há quanto tempo cada parcela em aberto está vencida."
+            titulo="Há quanto tempo está vencido"
           />
           <div className="p-4 sm:p-5">
             {carregando ? (
@@ -240,7 +239,7 @@ function VisaoGeralFinanceira() {
         </Painel>
 
         <Painel semPadding>
-          <CabecalhoPainel titulo="Maiores saldos" descricao="Clientes com mais valor em aberto." />
+          <CabecalhoPainel titulo="Clientes que mais devem" />
           <div className="p-4 sm:p-5">
             {carregando ? (
               <EstadoCarregando rotulo="" />
@@ -298,7 +297,7 @@ function AReceber({ podeBaixar }: { podeBaixar: boolean }) {
           <div className="flex min-w-0 flex-col">
             <span className="num text-ink">{fmtData(p.vencimento)}</span>
             <span className={cn('text-[12.5px]', d > 0 ? 'text-crit-ink' : 'text-ink-3')}>
-              {d > 0 ? `${d} dia(s) em atraso` : d === 0 ? 'vence hoje' : `em ${-d} dia(s)`}
+              {d > 0 ? `${plural(d, 'dia', 'dias')} em atraso` : d === 0 ? 'vence hoje' : `em ${plural(-d, 'dia', 'dias')}`}
             </span>
           </div>
         )
@@ -370,23 +369,19 @@ function AReceber({ podeBaixar }: { podeBaixar: boolean }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {([
-            { v: '', r: 'Todas' },
-            { v: 'vencidas', r: 'Vencidas' },
-            { v: 'a_vencer', r: 'A vencer' },
-          ] as const).map((o) => (
-            <Botao
-              key={o.v}
-              tamanho="sm"
-              variante={fFaixa === o.v ? 'primario' : 'neutro'}
-              onClick={() => setFFaixa(o.v)}
-            >
-              {o.r}
-            </Botao>
-          ))}
+          <Segmentado
+            valor={fFaixa}
+            rotuloGrupo="Situação das parcelas"
+            onChange={setFFaixa}
+            opcoes={[
+              { valor: '' as typeof fFaixa, rotulo: 'Todas' },
+              { valor: 'vencidas' as typeof fFaixa, rotulo: 'Vencidas' },
+              { valor: 'a_vencer' as typeof fFaixa, rotulo: 'A vencer' },
+            ]}
+          />
         </div>
         <span className="rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] text-ink-2">
-          {linhas.length} parcela(s) · <strong className="num font-semibold text-ink">{moeda(total)}</strong>
+          {plural(linhas.length, 'parcela', 'parcelas')}, <strong className="num font-semibold text-ink">{moeda(total)}</strong>
         </span>
       </div>
 
@@ -560,12 +555,12 @@ function Recebido() {
 
       <GradeMetricas colunas={3} modo="faixa">
         <CartaoValor rotulo="Total recebido" valor={totalParcelas + totalOS} detalhe="no período" carregando={carregando} />
-        <CartaoValor rotulo="Em parcelas" valor={totalParcelas} detalhe={`${(parcelas.data ?? []).length} baixa(s)`} carregando={carregando} />
+        <CartaoValor rotulo="Em parcelas" valor={totalParcelas} detalhe={plural((parcelas.data ?? []).length, 'baixa', 'baixas')} carregando={carregando} />
         <CartaoValor rotulo="À vista na OS" valor={totalOS} detalhe={`${(naOS.data ?? []).length} OS`} carregando={carregando} />
       </GradeMetricas>
 
       <Painel semPadding>
-        <CabecalhoPainel titulo="Por forma de pagamento" descricao="Soma do período, parcelas e pagamentos na OS." />
+        <CabecalhoPainel titulo="Por forma de pagamento" />
         <div className="p-4 sm:p-5">
           {carregando ? (
             <EstadoCarregando rotulo="" />
@@ -675,13 +670,13 @@ function Faturamento() {
 
       <GradeMetricas colunas={3} modo="faixa">
         <CartaoValor rotulo="Faturado" valor={total} detalhe="no período" carregando={consulta.isLoading} />
-        <CartaoValor rotulo="Ticket médio" valor={ticket} detalhe={`${qtd} fatura(s)`} carregando={consulta.isLoading} />
+        <CartaoValor rotulo="Ticket médio" valor={ticket} detalhe={plural(qtd, 'fatura', 'faturas')} carregando={consulta.isLoading} />
         <CartaoValor rotulo="Faturas" valor={qtd} detalhe="emitidas" carregando={consulta.isLoading} formato="numero" />
       </GradeMetricas>
 
       {porMes.length > 1 && (
         <Painel semPadding>
-          <CabecalhoPainel titulo="Faturamento por mês" descricao="Somatório das faturas emitidas em cada mês do período." />
+          <CabecalhoPainel titulo="Faturamento por mês" />
           <div className="p-4 sm:p-5">
             <ul className="flex flex-col gap-2.5">
               {porMes.map((m) => (

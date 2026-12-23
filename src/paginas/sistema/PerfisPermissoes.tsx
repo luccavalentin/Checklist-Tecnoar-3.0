@@ -161,7 +161,7 @@ export function PerfisPermissoes() {
 
       <div className="grid gap-4 lg:grid-cols-[290px_1fr] lg:items-start">
         <Painel semPadding>
-          <CabecalhoPainel titulo="Perfis" descricao="Cada perfil reúne um conjunto de permissões." />
+          <CabecalhoPainel titulo="Perfis" />
           <div className="p-2">
             {perfis.isLoading && <EstadoCarregando rotulo="Carregando perfis…" className="min-h-40" />}
             {perfis.isError && (
@@ -172,7 +172,7 @@ export function PerfisPermissoes() {
               />
             )}
             {perfis.isSuccess && perfis.data.length === 0 && (
-              <EstadoVazio icone={<Shield />} titulo="Nenhum perfil" descricao="Crie o primeiro perfil de acesso." compacto />
+              <EstadoVazio icone={<Shield />} titulo="Nenhum perfil" descricao="Crie o primeiro perfil de acesso." compacto className="px-3! py-2!" />
             )}
             {perfis.isSuccess &&
               perfis.data.map((p) => (
@@ -182,7 +182,7 @@ export function PerfisPermissoes() {
                   onClick={() => setSelecionado(p.id)}
                   className={
                     'flex w-full flex-col gap-1 rounded-md px-3 py-2.5 text-left transition-colors ' +
-                    (p.id === selecionado ? 'bg-accent-soft' : 'hover:bg-surface-2')
+                    (p.id === selecionado ? 'bg-surface-2 shadow-[inset_0_0_0_1px_var(--c-line-strong)]' : 'hover:bg-surface-2')
                   }
                 >
                   <span className="flex items-center gap-2">
@@ -199,11 +199,6 @@ export function PerfisPermissoes() {
         <Painel semPadding>
           <CabecalhoPainel
             titulo={perfilAtual ? `Permissões — ${perfilAtual.nome}` : 'Permissões'}
-            descricao={
-              perfilAtual?.is_system
-                ? 'Perfil de sistema: tem acesso total e não é editável.'
-                : 'Marque o que este perfil pode fazer. A regra vale no servidor, não só na tela.'
-            }
             acao={
               perfilAtual && !perfilAtual.is_system ? (
                 <div className="flex gap-1.5">

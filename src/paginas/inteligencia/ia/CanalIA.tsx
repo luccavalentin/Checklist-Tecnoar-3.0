@@ -34,6 +34,7 @@ import {
   type AnexoPreparado,
 } from '@/dados/midiaIA'
 import type { IAConversa, IAMensagem } from '@/tipos/db'
+import { plural } from '@/lib/formatos'
 
 interface AnexoGravado {
   tipo: string
@@ -75,7 +76,7 @@ async function motivoDaFuncao(erro: unknown): Promise<Error> {
   return new Error(msg && msg.trim() ? msg : String(erro))
 }
 
-export function CanalIA({ configurada }: { configurada: boolean }) {
+export function CanalIA({ configurada, aoConfigurar }: { configurada: boolean; aoConfigurar?: () => void }) {
   const { usuario } = useAuth()
   const qc = useQueryClient()
   const toast = useToast()
@@ -419,12 +420,12 @@ export function CanalIA({ configurada }: { configurada: boolean }) {
       </aside>
 
       {/* conversa */}
-      <section className="aresta flex min-h-[70vh] flex-col rounded-lg border border-line bg-surface lg:min-h-[calc(100dvh-14rem)]">
+      <section data-painel="" className="aresta flex min-h-[70vh] flex-col rounded-lg border border-line bg-surface lg:min-h-[calc(100dvh-14rem)]">
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
           {!selecionada ? (
             <EstadoVazio
               titulo="Fale com a perita"
-              descricao="Descreva o sintoma, grave um áudio, mande a foto da peça ou filme o vazamento. Ela é especialista em freio a ar, ABS, EBS, pneumática e diagnóstico eletrônico de pesados."
+              descricao="Descreva o sintoma, grave um áudio, mande a foto da peça ou filme o vazamento."
             />
           ) : mensagens.isLoading ? (
             <EstadoCarregando rotulo="Carregando conversa…" />
@@ -456,8 +457,18 @@ export function CanalIA({ configurada }: { configurada: boolean }) {
           <div className="mx-auto flex max-w-3xl flex-col gap-3">
             {erro && <Aviso tom="critico">{erro}</Aviso>}
             {!configurada && (
-              <Aviso tom="atencao" titulo="IA não configurada">
-                Informe uma chave em Configurações para que a perita possa responder.
+              <Aviso
+                tom="atencao"
+                titulo="A IA ainda não responde"
+                acao={
+                  aoConfigurar && (
+                    <Botao tamanho="sm" variante="neutro" onClick={aoConfigurar}>
+                      Configurar
+                    </Botao>
+                  )
+                }
+              >
+                {aoConfigurar ? 'Falta cadastrar a chave do fornecedor.' : 'Peça ao administrador para cadastrar a chave do fornecedor.'}
               </Aviso>
             )}
 
@@ -641,7 +652,7 @@ function Mensagem({
           {m.conteudo && <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-ink">{m.conteudo}</p>}
           {Array.isArray(m.anexos) && m.anexos.length > 0 && (
             <p className="mt-1 text-[12.5px] text-ink-3">
-              {(m.anexos as unknown as AnexoGravado[]).length} anexo(s)
+              {plural((m.anexos as unknown as AnexoGravado[]).length, 'anexo', 'anexos')}
             </p>
           )}
         </div>

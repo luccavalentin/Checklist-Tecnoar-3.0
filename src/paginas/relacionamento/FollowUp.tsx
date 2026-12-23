@@ -8,6 +8,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { CabecalhoPagina } from '@/componentes/ui/Painel'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
 import { Grade } from '@/componentes/ui/Secao'
@@ -425,24 +426,13 @@ export function FollowUp() {
                       Concluir
                     </Botao>
                   )}
-                  {podeEditar && (
-                    <Botao
-                      tamanho="sm"
-                      variante="fantasma"
-                      onClick={(e) => { e.stopPropagation(); abrirEdicao(f) }}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Botao>
-                  )}
-                  {podeExcluir && (
-                    <Botao
-                      tamanho="sm"
-                      variante="fantasma"
-                      onClick={(e) => { e.stopPropagation(); setExcluindo(f) }}
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Botao>
-                  )}
+                  <MenuAcoes
+                    rotulo="Mais ações do follow-up"
+                    acoes={[
+                      { rotulo: 'Editar', icone: <Pencil />, aoClicar: () => abrirEdicao(f), visivel: podeEditar },
+                      { rotulo: 'Excluir', icone: <Trash2 />, aoClicar: () => setExcluindo(f), perigo: true, visivel: podeExcluir },
+                    ]}
+                  />
                 </div>
               ),
             },
@@ -450,12 +440,12 @@ export function FollowUp() {
           linhas={lista.linhas}
           chaveDe={(f) => f.id}
           estado={lista.estado}
-          aoDuploClique={podeEditar ? abrirEdicao : undefined}
+          aoClicarLinha={podeEditar ? abrirEdicao : undefined}
           mensagemVazio={{
             titulo: ctrl.busca || chips.length ? 'Nenhum resultado' : 'Nenhum follow-up em aberto',
             descricao: ctrl.busca || chips.length
               ? 'Ajuste a busca ou os filtros.'
-              : 'Quando agendar uma próxima ação com um cliente, ela aparece aqui.',
+              : undefined,
             acao: podeCriar && !ctrl.busca && !chips.length ? (
               <Botao tamanho="sm" variante="neutro" iconeInicio={<Plus />} onClick={abrirNovo}>
                 Agendar follow-up
@@ -475,7 +465,7 @@ export function FollowUp() {
         aoFechar={() => { setCriando(false); setEditando(null) }}
         largura="md"
         titulo={editando ? 'Editar follow-up' : 'Novo follow-up'}
-        descricao={editando ? undefined : 'Agende uma próxima ação com o cliente.'}
+
         rodape={
           <>
             <Botao variante="neutro" onClick={() => { setCriando(false); setEditando(null) }}>Cancelar</Botao>

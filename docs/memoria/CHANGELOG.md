@@ -9,6 +9,14 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   modais e menu passaram para a linguagem aprovada (ver `DESIGN_SYSTEM.md`).
 - Novos `Placa`, `TrilhoOS` e `MenuAcoes`; cadastros com ações no ⋯.
 - SOS aguardando no cabeçalho; Minha Operação com o vazio fora das colunas.
+- Acabamento: ⋯ também em Garantias, Peças em Teste, Follow-up, Base Técnica e
+  Checklist 5S; pódio da Performance refeito; vazio sem caixa dentro de painel;
+  plurais corretos; legenda do login fora do logo; SOS sem pílulas.
+- Tela que se explica: modo claro como padrão com botão no cabeçalho, título
+  igual ao menu, caminho do veículo, um clique abre a linha, legendas fora,
+  vazio com botão, busca do menu por apelido. Teste cego com 53 telas: nota
+  máxima em 14 antes, 37 depois.
+- Corrigido: contadores de Peças em Teste ignoravam peça recebida e reprovada.
 
 ## Sessão de 23/12/2026 — tela de acesso nova
 

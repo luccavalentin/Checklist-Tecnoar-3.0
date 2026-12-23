@@ -9,7 +9,7 @@ import { mascaraDocumento, mascaraTelefone } from '@/lib/formatos'
 import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { GradeMetricas, Metrica } from '@/componentes/ui/Metrica'
-import { Painel, CabecalhoPainel } from '@/componentes/ui/Painel'
+import { Painel, CabecalhoPainel, TituloPagina } from '@/componentes/ui/Painel'
 import { Abas } from '@/componentes/ui/Abas'
 import { Botao } from '@/componentes/ui/Botao'
 import { AreaTexto, Campo, Entrada } from '@/componentes/ui/Campo'
@@ -211,7 +211,7 @@ export function Recepcao() {
   if (!podeVer) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Recepção</h1>
+        <TituloPagina>Recepção</TituloPagina>
         <EstadoSemPermissao />
       </div>
     )
@@ -231,8 +231,7 @@ export function Recepcao() {
       {/* Header Premium */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Recepção</h1>
-          <p className="text-[13px] text-ink-2">Entrada de veículo no pátio</p>
+          <TituloPagina>Recepção</TituloPagina>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {entradaSalva && aba === 'nova' && (
@@ -246,7 +245,7 @@ export function Recepcao() {
       {/* Cards de Estatísticas */}
       {stats && (
         <GradeMetricas colunas={4}>
-          <Metrica valor={stats.noPatio} rotulo="No Pátio"
+          <Metrica valor={stats.noPatio} rotulo="Entradas em aberto"
           />
           <Metrica valor={stats.hoje} rotulo="Hoje"
           />
@@ -313,7 +312,7 @@ export function Recepcao() {
             <form className="flex flex-col gap-4 pb-24 sm:pb-0">
               {erro && <Aviso tom="critico">{erro}</Aviso>}
 
-              <Secao numero="01" titulo="Cliente e veículo" descricao="Sempre da base central — nada é duplicado.">
+              <Secao numero="01" titulo="Cliente e veículo">
                 <Grade>
                   <Campo className="sm:col-span-6" rotulo="Veículo" obrigatorio dica="Busque por placa, descrição ou número de frota.">
                     {(p) => (
@@ -371,7 +370,9 @@ export function Recepcao() {
                     dica={
                       kmAnterior !== null
                         ? `Último registrado: ${kmAnterior.toLocaleString('pt-BR')} km (${tempoRelativo(ultimoKm.data?.registrado_em)})`
-                        : 'Nenhum KM registrado antes para este veículo.'
+                        : veiculoId && ultimoKm.isSuccess
+                          ? 'Primeiro KM deste veículo.'
+                          : undefined
                     }
                   >
                     {(p) => (
@@ -433,7 +434,7 @@ export function Recepcao() {
                 </Grade>
               </Secao>
 
-              <Secao numero="04" titulo="Condição de entrada" descricao="Registre o que já vem com o veículo.">
+              <Secao numero="04" titulo="Condição de entrada">
                 <Grade>
                   <Campo className="sm:col-span-12" rotulo="Avarias e condições pré-existentes">
                     {(p) => <AreaTexto {...p} {...form.register('condicao_entrada')} rows={3} placeholder="Ex.: para-choque dianteiro amassado, lanterna traseira direita trincada" />}
@@ -512,14 +513,14 @@ export function Recepcao() {
         </div>
 
         <Painel semPadding className="xl:sticky xl:top-20">
-          <CabecalhoPainel titulo="No pátio agora" descricao="Entradas ainda não encerradas." />
+          <CabecalhoPainel titulo="Entradas em aberto" />
           <div className="p-3">
             {noPatio.isLoading && <EstadoCarregando rotulo="Carregando…" className="min-h-32" />}
             {noPatio.isError && (
               <EstadoErro descricao={mensagemErro(noPatio.error)} aoTentarNovamente={() => void noPatio.refetch()} compacto />
             )}
             {noPatio.isSuccess && noPatio.data.length === 0 && (
-              <EstadoVazio icone={<Truck />} titulo="Pátio vazio" descricao="Nenhum veículo aguardando." compacto />
+              <EstadoVazio icone={<Truck />} titulo="Nenhuma entrada em aberto" compacto />
             )}
             {noPatio.isSuccess && noPatio.data.length > 0 && (
               <ul className="flex flex-col gap-2">

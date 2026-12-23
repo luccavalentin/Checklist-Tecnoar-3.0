@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { FileText, Plus } from 'lucide-react'
+import { FileText, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mensagemErro } from '@/lib/utils'
 import { data as fmtData, moeda } from '@/lib/formatos'
@@ -10,6 +10,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useExclusao, DialogoExclusao } from '@/dados/exclusao'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
+import { MenuAcoes } from '@/componentes/ui/MenuAcoes'
 import { Botao } from '@/componentes/ui/Botao'
 import { BarraFiltros } from '@/componentes/ui/BarraFiltros'
 import { AreaTexto, Campo, Entrada, Selecao } from '@/componentes/ui/Campo'
@@ -27,6 +28,7 @@ import { TOM_COR_STATUS } from '@/paginas/cadastros/StatusOS'
 import { EditorOS } from './os/EditorOS'
 import { useStatusOS } from './os/useOS'
 import type { TipoOS } from '@/tipos/db'
+import { TituloPagina } from '@/componentes/ui/Painel'
 
 type OSListada = {
   id: string
@@ -239,18 +241,13 @@ function ListaOrdensServico({
             largura: '84px',
             alinhamento: 'direita' as const,
             celula: (o: OSListada) => (
-              <Botao
-                tamanho="sm"
-                variante="fantasma"
-                onClick={(e) => {
-                  /* A linha inteira abre a OS; sem isto o clique em excluir
-                     abriria o editor por baixo da confirmação. */
-                  e.stopPropagation()
-                  exclusao.pedir(o.id)
-                }}
-              >
-                Excluir
-              </Botao>
+              <MenuAcoes
+                rotulo={`Ações da OS ${nº(o.numero)}`}
+                acoes={[
+                  { rotulo: 'Abrir', icone: <FileText />, aoClicar: () => onAbrir(o.id) },
+                  { rotulo: 'Excluir', icone: <Trash2 />, aoClicar: () => exclusao.pedir(o.id), perigo: true },
+                ]}
+              />
             ),
           } satisfies Coluna<OSListada>,
         ]
@@ -326,7 +323,7 @@ function ListaOrdensServico({
             descricao:
               ctrl.busca || chips.length
                 ? 'Ajuste a busca ou os filtros.'
-                : 'As ordens abertas na recepção e no balcão aparecem aqui.',
+                : undefined,
             acao:
               podeCriar && !ctrl.busca && !chips.length ? (
                 <Botao tamanho="sm" variante="neutro" iconeInicio={<FileText />} onClick={onNova}>
@@ -357,12 +354,12 @@ function Cabecalho({ total, acao }: { total: number | null; acao?: React.ReactNo
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="space-y-0.5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold text-ink">Ordens de Serviço</h1>
+        <TituloPagina>Ordens de Serviço</TituloPagina>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {total !== null && (
           <span className="num mr-1 text-sm text-ink-3">
-            {total.toLocaleString('pt-BR')} registros
+            {total.toLocaleString('pt-BR')} {total === 1 ? 'registro' : 'registros'}
           </span>
         )}
         {acao}

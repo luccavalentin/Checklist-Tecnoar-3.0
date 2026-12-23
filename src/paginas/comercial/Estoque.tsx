@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import { ArrowLeftRight, RefreshCw } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { dataHora, mensagemErro } from '@/lib/utils'
-import { moeda, numeroBR, paraNumero } from '@/lib/formatos'
+import { moeda, numeroBR, paraNumero, plural } from '@/lib/formatos'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
 import { useControleListagem, useListagem, termoBusca, type Consulta } from '@/dados/useListagem'
 import { sincronizarOmie } from '@/dados/omie'
@@ -69,6 +70,7 @@ export function Estoque() {
 }
 
 function PainelEstoque() {
+  const navegar = useNavigate()
   const { pode } = usePermissoes()
   const qc = useQueryClient()
   const toast = useToast()
@@ -134,7 +136,7 @@ function PainelEstoque() {
       } else {
         const n = resumo.reduce((s, r) => s + r.novos, 0)
         const a = resumo.reduce((s, r) => s + r.atualizados, 0)
-        toast.ok('Sincronização concluída', `${n} novo(s), ${a} atualizado(s).`)
+        toast.ok('Sincronização concluída', `${plural(n, 'novo', 'novos')}, ${plural(a, 'atualizado', 'atualizados')}.`)
       }
       void qc.invalidateQueries({ queryKey: ['estoque'] })
       void qc.invalidateQueries({ queryKey: ['estoque-indicadores'] })
@@ -306,13 +308,6 @@ function PainelEstoque() {
         />
       </GradeMetricas>
 
-      {ind && ind.valor_custo === 0 && ind.itens > 0 && (
-        <Aviso tom="info" titulo="Valor a custo em zero">
-          Nenhum produto tem preço de custo preenchido. Informe o custo em Cadastros › Produtos para que este
-          indicador tenha significado.
-        </Aviso>
-      )}
-
       {podeSincronizar && (
         <Painel>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -321,23 +316,23 @@ function PainelEstoque() {
               <span className="text-[12.5px] text-ink-3">
                 {integracao.isLoading
                   ? 'Verificando…'
-                  : conectada
-                    ? 'Conectada. É possível trazer produtos e a posição de estoque.'
-                    : 'Não conectada — o estoque funciona normalmente com a base do próprio sistema.'}
+                  : conectada ? 'Conectada' : 'Não conectada'}
               </span>
             </div>
             {progresso && <span className="num text-[12.5px] text-cyan">{progresso}</span>}
-            <Botao
+            {!conectada && !integracao.isLoading && (
+              <Botao variante="secundario" onClick={() => navegar('/sistema/integracoes')}>Conectar</Botao>
+            )}
+            {conectada && <Botao
               variante="secundario"
               iconeInicio={<RefreshCw />}
-              disabled={!conectada}
               carregando={sincronizar.isPending}
               onClick={() => sincronizar.mutate()}
             >
               {/* O rótulo inteiro não cabe numa tela de 320px. */}
               <span className="sm:hidden">Sincronizar</span>
               <span className="hidden sm:inline">Sincronizar produtos e estoque</span>
-            </Botao>
+            </Botao>}
           </div>
         </Painel>
       )}
@@ -377,7 +372,13 @@ function PainelEstoque() {
             descricao:
               ctrl.busca || chips.length
                 ? 'Ajuste a busca ou os filtros.'
-                : 'O estoque usa a mesma base de Cadastros › Produtos. Cadastre o primeiro produto por lá.',
+                : undefined,
+            acao:
+              !ctrl.busca && !chips.length && pode('produtos', 'criar') ? (
+                <Botao tamanho="sm" variante="neutro" onClick={() => navegar('/cadastros/produtos')}>
+                  Cadastrar em Produtos
+                </Botao>
+              ) : undefined,
           }}
           mensagemErro={{ descricao: mensagemErro(lista.erro), aoTentarNovamente: lista.recarregar }}
         />
