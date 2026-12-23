@@ -27,13 +27,13 @@ export function FluxoOficina() {
       <ol className="mx-auto flex max-w-[1760px] items-center px-4 sm:px-6">
         {passos.map((p, i) => (
           <Fragment key={p.rota}>
-            {i > 0 && <li aria-hidden className="h-px min-w-2 flex-1 bg-line-strong sm:max-w-14" />}
+            {i > 0 && <li aria-hidden className="h-px min-w-1 flex-1 bg-line-strong min-[360px]:min-w-2 sm:max-w-14" />}
             <li className="shrink-0">
               <NavLink
                 to={p.rota}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-11 items-center gap-2 px-1.5 text-[13.5px] whitespace-nowrap transition-colors duration-150 sm:px-2.5',
+                    'group flex min-h-11 items-center gap-1.5 px-0.5 text-[13.5px] whitespace-nowrap min-[360px]:gap-2 min-[360px]:px-1.5 transition-colors duration-150 sm:px-2.5',
                     isActive ? 'font-semibold text-ink' : 'text-ink-3 hover:text-ink',
                   )
                 }
@@ -44,7 +44,8 @@ export function FluxoOficina() {
                       aria-hidden
                       className={cn(
                         'num flex size-6 items-center justify-center rounded-sm border text-[12.5px] font-semibold',
-                        isActive ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface',
+                        'transition-[background-color,border-color,color,scale] duration-150 ease-out group-active:scale-90',
+                        isActive ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface group-hover:border-ink-3',
                       )}
                     >
                       {i + 1}

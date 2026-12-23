@@ -52,7 +52,7 @@ export function MenuConta() {
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-haspopup="menu"
-        className="flex items-center gap-2.5 rounded-lg py-1 pr-1.5 pl-1 transition-colors hover:bg-surface-2 sm:pr-2"
+        className="flex items-center gap-2.5 rounded-lg py-1 pr-1.5 pl-1 transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 active:scale-[0.98] sm:pr-2"
       >
         <span
           aria-hidden

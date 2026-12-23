@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { useMarcador } from './useMarcador'
 
 export interface Aba<T extends string> {
   valor: T
@@ -27,6 +28,7 @@ export function Abas<T extends string>({
    * lado em que realmente há conteúdo escondido.
    */
   const trilho = useRef<HTMLDivElement>(null)
+  const marcador = useMarcador({ trilho, seletor: '[aria-selected="true"]', eixo: 'x', chave: ativa })
   const [borda, setBorda] = useState<'nenhuma' | 'fim' | 'inicio' | 'ambas'>('nenhuma')
 
   useEffect(() => {
@@ -92,6 +94,11 @@ export function Abas<T extends string>({
         className,
       )}
     >
+      <span
+        ref={marcador}
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-[100px] origin-left bg-accent opacity-0 transition-transform duration-[220ms] ease-out"
+      />
       {abas.map((a) => {
         const sel = a.valor === ativa
         return (
@@ -102,9 +109,9 @@ export function Abas<T extends string>({
             aria-selected={sel}
             onClick={() => aoMudar(a.valor)}
             className={cn(
-              'relative flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 whitespace-nowrap',
-              'text-sm transition-colors duration-150 [&_svg]:size-4',
-              sel ? 'border-accent font-semibold text-ink' : 'border-transparent text-ink-2 hover:text-ink',
+              'relative flex h-11 shrink-0 items-center gap-2 px-3 whitespace-nowrap',
+              'text-sm transition-[color,scale] duration-150 ease-out active:scale-[0.97] [&_svg]:size-4',
+              sel ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink',
             )}
           >
             {a.icone}

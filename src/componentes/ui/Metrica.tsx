@@ -72,7 +72,7 @@ function MetricaLinha({ rotulo, valor, glosa, tom = 'neutro', alerta, carregando
       title={typeof glosa === 'string' ? glosa : undefined}
       className={cn(
         'relative flex min-h-11 min-w-0 items-baseline gap-2 px-4 py-2.5 text-left',
-        onClick && 'cursor-pointer transition-colors duration-150 hover:bg-surface-2',
+        onClick && 'cursor-pointer transition-colors duration-150 hover:bg-surface-2 active:bg-line/70',
         ativo && 'bg-surface-2 after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-cyan',
         className,
       )}

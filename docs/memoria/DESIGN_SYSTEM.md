@@ -104,6 +104,24 @@ Pedido do Lucca: entender onde está e o que fazer **sem legenda** do tipo
   resolve, quando existe.
 - Texto só para o que o desenho não diz: consequência, prazo, motivo do erro.
 
+### Checklist: menu e resposta ao clique (23/12/2026)
+
+- **Item aberto é uma aba laranja** (`--c-menu-aba`) com texto marinho, nos
+  dois temas, encostada na página; pedido do Lucca, para contrastar. É uma peça só, que anda até a tela escolhida (`useMarcador`, em
+  `ui/`); a mesma peça marca as `Abas` e a barra do celular, em laranja.
+- Grupo fechado mostra só a tela em uso e a contagem do que espera lá dentro.
+  O grupo que abriu sozinho fecha ao sair dele e não é gravado como escolha.
+- Subitens pendurados num fio que desce do ícone de cima; sem barra de rolagem,
+  a ponta esmaece do lado em que há mais itens. Recolhido, o nome aparece na
+  hora ao lado do ícone.
+- Clique: botão e item de menu encolhem de 2 a 5%, linha e número escurecem,
+  ícone da barra do celular afunda. Curvas `--ease-out` e `--ease-gaveta`.
+- **Armadilha do Tailwind 4:** `scale-*`, `rotate-*` e `translate-*` são
+  propriedades próprias. `transition-[…,transform]` não anima nenhuma delas;
+  escrever `transition-[…,scale]`.
+- Animação de saída precisa de `@keyframes` com nome próprio: repetir o nome da
+  entrada com `reverse` faz a peça sumir de uma vez.
+
 ### Telas de acesso (23/12/2026)
 
 - Palco por tema: claro em `--c-canvas` com logo positivo; escuro em

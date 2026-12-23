@@ -119,7 +119,8 @@ export function VisaoQuadro({ quadro, abrir }: { quadro: Quadro; abrir: (id: str
         ))}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(210px,1fr))] lg:overflow-x-auto lg:pb-2">
+      {/* `relative`: sem ele, os textos só para leitor de tela escapam da rolagem e alargam a página. */}
+      <div className="relative grid gap-3 lg:grid-cols-[repeat(5,minmax(210px,1fr))] lg:overflow-x-auto lg:pb-2">
         {STATUS.map((s) => {
           const lista = visiveis
             .filter((t) => t.status === s.id)

@@ -121,8 +121,8 @@ export function MenuAcoes({
         'flex h-9 w-full items-center gap-2.5 rounded-[5px] px-2.5 text-left text-sm transition-colors duration-100 outline-none',
         'disabled:cursor-not-allowed disabled:opacity-45 max-lg:h-11 [&_svg]:size-4 [&_svg]:shrink-0',
         a.perigo
-          ? 'text-crit-ink hover:bg-crit-soft focus-visible:bg-crit-soft'
-          : 'text-ink hover:bg-surface-2 focus-visible:bg-surface-2 [&_svg]:text-ink-3',
+          ? 'text-crit-ink hover:bg-crit-soft focus-visible:bg-crit-soft active:bg-crit/20'
+          : 'text-ink hover:bg-surface-2 focus-visible:bg-surface-2 active:bg-line/70 [&_svg]:text-ink-3',
       )}
     >
       {a.icone}
@@ -145,7 +145,7 @@ export function MenuAcoes({
         }}
         onDoubleClick={(e) => e.stopPropagation()}
         className={cn(
-          'inline-flex size-9 items-center justify-center rounded-md text-ink-3 transition-[background-color,color,transform] duration-150 ease-out',
+          'inline-flex size-9 items-center justify-center rounded-md text-ink-3 transition-[background-color,color,scale] duration-150 ease-out',
           'hover:bg-surface-2 hover:text-ink active:scale-95 aria-expanded:bg-surface-2 aria-expanded:text-ink max-lg:size-11',
           className,
         )}

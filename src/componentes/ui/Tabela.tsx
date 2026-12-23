@@ -146,7 +146,7 @@ export function Tabela<T>({
               {...abrirLinha(linha)}
               className={cn(
                 'flex flex-col gap-3 p-3.5',
-                aoClicarLinha && 'cursor-pointer',
+                aoClicarLinha && 'cursor-pointer active:bg-line/70',
                 marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2/60',
               )}
             >
@@ -229,7 +229,7 @@ export function Tabela<T>({
                 {...abrirLinha(linha)}
                 className={cn(
                   'group border-b border-line transition-colors last:border-b-0',
-                  aoClicarLinha && 'cursor-pointer focus-visible:bg-surface-2',
+                  aoClicarLinha && 'cursor-pointer focus-visible:bg-surface-2 active:bg-line/70',
                   marcada ? 'bg-cyan-soft' : 'hover:bg-surface-2',
                 )}
               >

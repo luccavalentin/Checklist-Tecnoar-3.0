@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Bell, HelpCircle, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -37,7 +37,7 @@ export function AppShell() {
   const { escuro, trocar } = useTrocarTema()
   const { pathname } = useLocation()
 
-  const [menuAberto, setMenuAberto] = useState(false)
+  const [gaveta, setGaveta] = useState<'fechada' | 'aberta' | 'saindo'>('fechada')
   const [menuRecolhido, setMenuRecolhido] = useState(lerMenuRecolhido)
   const [buscaAberta, setBuscaAberta] = useState(false)
   const [notificacoesAbertas, setNotificacoesAbertas] = useState(false)
@@ -66,9 +66,21 @@ export function AppShell() {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
+  /* A gaveta sai antes de sumir: sem a volta, parece que a tela piscou. */
+  const fecharGaveta = useCallback(() => setGaveta((g) => (g === 'aberta' ? 'saindo' : g)), [])
+
+  useEffect(fecharGaveta, [pathname, fecharGaveta])
+
   useEffect(() => {
-    setMenuAberto(false)
-  }, [pathname])
+    if (gaveta === 'fechada') return
+    if (gaveta === 'saindo') {
+      const t = setTimeout(() => setGaveta('fechada'), 180)
+      return () => clearTimeout(t)
+    }
+    const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && fecharGaveta()
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+  }, [gaveta, fecharGaveta])
 
   useEffect(() => {
     try {
@@ -97,11 +109,20 @@ export function AppShell() {
         </div>
       </aside>
 
-      {menuAberto && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-overlay" onClick={() => setMenuAberto(false)} aria-hidden />
-          <div className="entrada-suave relative h-dvh w-72 max-w-[85vw] shadow-e3">
-            <BarraLateral aoNavegar={() => setMenuAberto(false)} />
+      {gaveta !== 'fechada' && (
+        <div className="fixed inset-0 z-50 overflow-hidden lg:hidden">
+          <div
+            className={cn('absolute inset-0 bg-overlay', gaveta === 'saindo' ? 'fundo-saindo' : 'fundo-entrando')}
+            onClick={fecharGaveta}
+            aria-hidden
+          />
+          <div
+            className={cn(
+              'relative h-dvh w-72 max-w-[85vw] shadow-e3',
+              gaveta === 'saindo' ? 'gaveta-saindo' : 'gaveta-entrando',
+            )}
+          >
+            <BarraLateral aoNavegar={fecharGaveta} />
           </div>
         </div>
       )}
@@ -111,7 +132,7 @@ export function AppShell() {
             o cabeçalho cresce essa faixa para os botões ficarem abaixo dela. */}
         <header className="topo-seguro sticky top-0 z-30 flex h-[calc(3.75rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-5">
           <div className="lg:hidden">
-            <BotaoIcone rotulo="Abrir menu" onClick={() => setMenuAberto(true)}>
+            <BotaoIcone rotulo="Abrir menu" onClick={() => setGaveta('aberta')}>
               <Menu />
             </BotaoIcone>
           </div>
@@ -128,15 +149,15 @@ export function AppShell() {
             type="button"
             onClick={() => setBuscaAberta(true)}
             className={cn(
-              'flex h-[38px] min-w-0 flex-1 items-center gap-2.5 rounded-md border border-line-strong bg-inset px-3 text-left max-lg:h-11',
-              'transition-colors hover:border-ink-3 sm:max-w-xl',
+              'flex h-[38px] min-w-0 flex-1 items-center gap-2.5 rounded-md border border-line-strong bg-inset px-3 text-left max-lg:h-11 max-[359px]:justify-center max-[359px]:px-0',
+              'transition-[border-color,background-color] duration-150 hover:border-ink-3 active:bg-surface-2 sm:max-w-xl',
             )}
           >
             <Search aria-hidden className="size-[15px] shrink-0 text-ink-3" />
             <span className="hidden truncate text-sm text-ink-3 sm:block">
               Buscar placa, OS, cliente ou produto
             </span>
-            <span className="truncate text-sm text-ink-3 sm:hidden">Buscar…</span>
+            <span className="truncate text-sm text-ink-3 max-[359px]:sr-only sm:hidden">Buscar…</span>
             <kbd className="num ml-auto hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[12.5px] text-ink-3 sm:block">
               Ctrl K
             </kbd>
@@ -191,7 +212,7 @@ export function AppShell() {
         </main>
       </div>
 
-      <BarraAtalhos aoAbrirMenu={() => setMenuAberto(true)} />
+      <BarraAtalhos aoAbrirMenu={() => setGaveta('aberta')} />
 
       {usuario && <ConviteNotificacoes usuarioId={usuario.id} />}
       {/* SOS novo avisa em qualquer tela — o componente só aparece para quem vê o SOS. */}

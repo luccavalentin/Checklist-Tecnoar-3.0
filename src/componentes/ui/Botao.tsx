@@ -57,7 +57,7 @@ export const Botao = forwardRef<HTMLButtonElement, BotaoProps>(function Botao(
       className={cn(
         'inline-flex items-center justify-center rounded-md font-medium',
         /* Ao pressionar, encolhe 3%: o dedo sente que pegou. */
-        'transition-[background-color,border-color,color,transform] duration-150 ease-out select-none whitespace-nowrap',
+        'transition-[background-color,border-color,color,scale] duration-150 ease-out select-none whitespace-nowrap',
         'active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
         VARIANTES[variante],
         TAMANHOS[tamanho],
@@ -96,7 +96,7 @@ export const BotaoIcone = forwardRef<HTMLButtonElement, BotaoIconeProps>(functio
       title={rotulo}
       aria-label={rotulo}
       className={cn(
-        'inline-flex items-center justify-center rounded-md transition-[background-color,border-color,color,transform] duration-150 ease-out',
+        'inline-flex items-center justify-center rounded-md transition-[background-color,border-color,color,scale] duration-150 ease-out',
         'active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
         variante === 'fantasma'
           ? 'text-ink-3 hover:bg-surface-2 hover:text-ink border border-transparent'

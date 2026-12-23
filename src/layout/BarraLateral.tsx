@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, LogOut, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LogoNegativo } from '@/componentes/marca/Logo'
 import { Confirmacao } from '@/componentes/ui/Sobreposicoes'
+import { useMarcador } from '@/componentes/ui/useMarcador'
 import { useAuth } from '@/auth/AuthProvider'
 import { NAVEGACAO, grupoDaRota, type ItemMenu } from './navegacao'
 import { usePermissoes } from '@/permissoes/PermissoesProvider'
@@ -40,7 +41,13 @@ export function BarraLateral({
   const indicadoresSos = useIndicadoresSOS(podeVer('sos'))
   const sosAguardando = indicadoresSos.data && indicadoresSos.data.ok !== false ? indicadoresSos.data.aguardando ?? 0 : 0
   const conversasEsperando = useAtendimentosEsperando(podeVer('atendimento'))
+  const grupoAtivo = useMemo(() => grupoDaRota(pathname)?.id, [pathname])
   const [abertos, setAbertos] = useState<string[]>(lerGruposAbertos)
+  /** Grupo que o menu abriu sozinho, para acompanhar a tela. */
+  const abertoSozinho = useRef<string | null>(null)
+  /** Grupo que a pessoa acabou de abrir: só os itens dele entram com movimento. */
+  const [recemAberto, setRecemAberto] = useState<string | null>(null)
+  const [dica, setDica] = useState<{ texto: string; y: number } | null>(null)
   const [confirmandoSaida, setConfirmandoSaida] = useState(false)
   const [saindo, setSaindo] = useState(false)
 
@@ -52,7 +59,21 @@ export function BarraLateral({
     navegar('/entrar', { replace: true })
   }
 
-  const grupoAtivo = useMemo(() => grupoDaRota(pathname)?.id, [pathname])
+  /* Entrou numa tela: o grupo dela abre. O que tinha sido aberto por esse mesmo
+     motivo fecha, senão o menu cresce a cada visita. Escolha da pessoa fica. */
+  useLayoutEffect(() => {
+    if (!grupoAtivo) return
+    const anterior = abertoSozinho.current
+    const jaAberto = abertos.includes(grupoAtivo)
+    if (anterior === grupoAtivo || (jaAberto && !anterior)) return
+    abertoSozinho.current = jaAberto ? null : grupoAtivo
+    setAbertos((atual) => {
+      const base = atual.filter((g) => g !== anterior)
+      return base.includes(grupoAtivo) ? base : [...base, grupoAtivo]
+    })
+    // Só a troca de tela decide; abrir e fechar à mão não passa por aqui.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grupoAtivo])
 
   /** `recurso: null` é público; senão vale o recurso ou qualquer alternativa. */
   const liberado = useCallback(
@@ -79,7 +100,8 @@ export function BarraLateral({
 
   useEffect(() => {
     try {
-      localStorage.setItem(CHAVE_GRUPOS, JSON.stringify(abertos))
+      /* O que o menu abriu sozinho não vira escolha da pessoa. */
+      localStorage.setItem(CHAVE_GRUPOS, JSON.stringify(abertos.filter((g) => g !== abertoSozinho.current)))
     } catch {
       /* ignora */
     }
@@ -97,22 +119,69 @@ export function BarraLateral({
     if (i.top < n.top + 40 || i.bottom > n.bottom - 24) nav.scrollTop += i.top - n.top - n.height / 2
   }, [pathname, recolhido, grupos])
 
+  const marcador = useMarcador({
+    trilho: menu,
+    seletor: '[aria-current="page"]',
+    eixo: 'y',
+    chave: `${recolhido}${pathname}`,
+  })
+
+  /* A ponta esmaece só do lado em que há item escondido. */
+  useEffect(() => {
+    const nav = menu.current
+    if (!nav) return
+    const medir = () => {
+      nav.style.setProperty('--menu-topo', nav.scrollTop > 4 ? '28px' : '0px')
+      nav.style.setProperty('--menu-fim', nav.scrollTop + nav.clientHeight < nav.scrollHeight - 4 ? '28px' : '0px')
+    }
+    medir()
+    nav.addEventListener('scroll', medir, { passive: true })
+    const observador = new ResizeObserver(medir)
+    observador.observe(nav)
+    for (const filho of nav.children) observador.observe(filho)
+    return () => {
+      nav.removeEventListener('scroll', medir)
+      observador.disconnect()
+    }
+  }, [recolhido])
+
   function alternar(id: string) {
+    if (abertoSozinho.current === id) abertoSozinho.current = null
+    setRecemAberto(abertos.includes(id) ? null : id)
     setAbertos((atual) => (atual.includes(id) ? atual.filter((g) => g !== id) : [...atual, id]))
   }
 
   const linha = (isActive: boolean) =>
     cn(
-      'flex items-center rounded-md transition-colors',
+      'relative flex items-center rounded-md transition-[background-color,color,scale] duration-150 ease-out',
+      'origin-left active:scale-[0.975] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan',
       isActive
-        ? 'bg-menu-ativo font-medium text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]'
-        : 'text-menu-tinta hover:bg-menu-ativo/60 hover:text-white',
+        ? 'font-semibold text-menu-aba-tinta'
+        : 'text-menu-tinta hover:bg-menu-ativo hover:text-white active:bg-menu-ativo',
     )
+
+  /** A aba do item aberto: uma peça só, que anda até a tela escolhida. */
+  const aba = (
+    <span
+      ref={marcador}
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute top-0 right-0 rounded-l-md bg-menu-aba opacity-0',
+        'transition-transform duration-[220ms] ease-out',
+        recolhido ? 'left-2.5' : 'left-3',
+      )}
+    />
+  )
 
   const contador = (rota: string) =>
     rota === '/sos' ? { n: sosAguardando, dica: `${sosAguardando} aguardando mecânico` }
     : rota === '/atendimento' ? { n: conversasEsperando, dica: `${conversasEsperando} conversas aguardando a equipe` }
     : null
+
+  function mostrarDica(alvo: HTMLElement, rotulo: string) {
+    const r = alvo.getBoundingClientRect()
+    setDica({ texto: semNumeracao(rotulo), y: r.top + r.height / 2 })
+  }
 
   if (recolhido) {
     const itens = grupos.flatMap((g) => achatarMenu(g.itens))
@@ -125,7 +194,13 @@ export function BarraLateral({
           </NavLink>
         </div>
 
-        <nav ref={menu} aria-label="Navegação principal recolhida" className="menu-rolagem flex-1 overflow-y-auto px-2.5 pb-4">
+        <nav
+          ref={menu}
+          aria-label="Navegação principal recolhida"
+          onScroll={() => setDica(null)}
+          className="menu-rolagem relative flex-1 overflow-y-auto px-2.5 pb-4"
+        >
+          {aba}
           {grupos.map((g, i) => (
             <ul key={g.id} className={cn('flex flex-col items-center gap-0.5 py-2', i > 0 && 'border-t border-white/10')}>
               {achatarMenu(g.itens).map((item) => {
@@ -135,13 +210,16 @@ export function BarraLateral({
                     <NavLink
                       to={item.rota}
                       end={itens.some((o) => o.rota.startsWith(`${item.rota}/`))}
-                      title={semNumeracao(item.rotulo)}
+                      onMouseEnter={(e) => mostrarDica(e.currentTarget, item.rotulo)}
+                      onFocus={(e) => mostrarDica(e.currentTarget, item.rotulo)}
+                      onMouseLeave={() => setDica(null)}
+                      onBlur={() => setDica(null)}
                       aria-label={conta?.n ? `${semNumeracao(item.rotulo)}, ${conta.dica}` : semNumeracao(item.rotulo)}
                       className={({ isActive }) => cn(linha(isActive), 'relative size-10 justify-center')}
                     >
                       <item.icone aria-hidden className="size-[18px]" strokeWidth={1.75} />
                       {Boolean(conta?.n) && (
-                        <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-accent" />
+                        <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-accent in-aria-[current=page]:bg-menu-aba-tinta" />
                       )}
                     </NavLink>
                   </li>
@@ -150,6 +228,17 @@ export function BarraLateral({
             </ul>
           ))}
         </nav>
+
+        {/* O nome aparece na hora, ao lado do ícone; quem lê a tela já o tem no link. */}
+        {dica && (
+          <span
+            aria-hidden
+            style={{ top: dica.y }}
+            className="pointer-events-none fixed left-[72px] z-40 -translate-y-1/2 rounded-md bg-menu px-3 py-1.5 text-[13.5px] font-medium whitespace-nowrap text-white shadow-e2 ring-1 ring-white/15"
+          >
+            {dica.texto}
+          </span>
+        )}
       </div>
     )
   }
@@ -173,12 +262,16 @@ export function BarraLateral({
         )}
       </div>
 
-      <nav ref={menu} aria-label="Navegação principal" className="menu-rolagem flex-1 overflow-y-auto px-3 pt-2 pb-4">
+      <nav ref={menu} aria-label="Navegação principal" className="menu-rolagem relative flex-1 overflow-y-auto px-3 pt-2 pb-4">
+        {aba}
         <ul className="flex flex-col gap-3">
           {grupos.map((grupo) => {
-            // A rota em uso nunca some por causa do estado do menu.
-            const aberto = abertos.includes(grupo.id) || grupo.id === grupoAtivo
             const fixo = grupo.id === 'inicio'
+            const aberto = fixo || abertos.includes(grupo.id)
+            /* Grupo fechado guarda a tela em uso à vista: só ela continua na lista. */
+            const itens = aberto ? grupo.itens : grupo.id === grupoAtivo ? soOAberto(grupo.itens, pathname) : []
+            /* Fechado, o grupo responde pelo que espera lá dentro. */
+            const esperando = aberto ? 0 : grupo.itens.reduce((n, i) => n + (contador(i.rota)?.n ?? 0), 0)
 
             return (
               <li key={grupo.id} className="flex flex-col gap-0.5">
@@ -188,21 +281,32 @@ export function BarraLateral({
                     onClick={() => alternar(grupo.id)}
                     aria-expanded={aberto}
                     className={cn(
-                      'flex min-h-8 items-center justify-between rounded-md px-2.5 text-[12.5px] transition-colors hover:text-white max-lg:min-h-11',
-                      grupo.id === grupoAtivo ? 'text-white' : 'text-menu-apagado',
+                      'group/nome flex min-h-9 items-center gap-2 rounded-md px-2.5 text-[13px] font-medium max-lg:min-h-11',
+                      'origin-left transition-[background-color,color,scale] duration-150 ease-out hover:bg-menu-ativo hover:text-white active:scale-[0.975]',
+                      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan',
+                      aberto || grupo.id === grupoAtivo ? 'text-white' : 'text-menu-apagado',
                     )}
                   >
                     {grupo.rotulo}
+                    {esperando > 0 && (
+                      <span className="num ml-auto font-mono text-[12.5px] font-semibold text-[#ff8a4c]" aria-label={`${esperando} aguardando`}>
+                        {esperando}
+                      </span>
+                    )}
                     <ChevronRight
                       aria-hidden
-                      className={cn('size-3.5 transition-transform duration-150', aberto && 'rotate-90')}
+                      className={cn(
+                        'size-3.5 text-menu-apagado transition-[rotate,color] duration-200 ease-out group-hover/nome:text-white',
+                        !esperando && 'ml-auto',
+                        aberto && 'rotate-90',
+                      )}
                     />
                   </button>
                 )}
 
-                {(aberto || fixo) && (
-                  <ul className="flex flex-col gap-0.5">
-                    {grupo.itens.map((item) => {
+                {itens.length > 0 && (
+                  <ul className={cn('flex flex-col gap-0.5', recemAberto === grupo.id && 'grupo-abrindo')}>
+                    {itens.map((item) => {
                       const conta = contador(item.rota)
                       return (
                         <li key={item.rota}>
@@ -216,14 +320,15 @@ export function BarraLateral({
                               cn(linha(isActive), 'min-h-9 gap-3 px-2.5 py-1.5 text-sm max-lg:min-h-11')
                             }
                           >
-                            <item.icone aria-hidden className="size-[17px] shrink-0 opacity-80" strokeWidth={1.75} />
+                            <item.icone aria-hidden className="size-[17px] shrink-0" strokeWidth={1.75} />
                             <span className="min-w-0 truncate">{semNumeracao(item.rotulo)}</span>
                             {conta && conta.n > 0 && (
                               /* Contagem em texto, não pastilha: o laranja fica só para a ação principal. */
                               <span
                                 className={cn(
                                   'num ml-auto font-mono text-[12.5px] font-semibold',
-                                  item.rota === '/sos' ? 'text-[#ff8a4c]' : 'text-white',
+                                  /* Sobre a aba laranja o número laranja sumiria: ali vale a cor do texto. */
+                                  item.rota === '/sos' && pathname !== '/sos' && 'text-[#ff8a4c]',
                                 )}
                                 aria-label={conta.dica}
                               >
@@ -232,14 +337,18 @@ export function BarraLateral({
                             )}
                           </NavLink>
                           {item.subitens && item.subitens.length > 0 && (
-                            <ul className="mt-0.5 flex flex-col gap-0.5">
+                            <ul className="mt-0.5 flex flex-col">
                               {item.subitens.map((subitem) => (
-                                <li key={subitem.rota}>
+                                /* O fio desce do ícone de cima e se interrompe sob a aba laranja. */
+                                <li
+                                  key={subitem.rota}
+                                  className="relative pt-0.5 before:absolute before:inset-y-0 before:left-[18px] before:w-px before:bg-white/15 has-aria-[current=page]:before:hidden"
+                                >
                                   <NavLink
                                     to={subitem.rota}
                                     onClick={aoNavegar}
                                     className={({ isActive }) =>
-                                      cn(linha(isActive), 'min-h-8 py-1 pr-2.5 pl-[39px] text-[13.5px] max-lg:min-h-11')
+                                      cn(linha(isActive), 'ml-7 min-h-8 px-[11px] py-1 text-[13.5px] max-lg:min-h-11')
                                     }
                                   >
                                     <span className="truncate">{semNumeracao(subitem.rotulo)}</span>
@@ -265,9 +374,9 @@ export function BarraLateral({
         <button
           type="button"
           onClick={() => setConfirmandoSaida(true)}
-          className="flex min-h-9 w-full items-center gap-3 rounded-md px-2.5 text-sm text-menu-tinta transition-colors hover:bg-menu-ativo/60 hover:text-white max-lg:min-h-11"
+          className="flex min-h-9 w-full items-center origin-left gap-3 rounded-md px-2.5 text-sm text-menu-tinta transition-[background-color,color,scale] duration-150 ease-out hover:bg-menu-ativo hover:text-white active:scale-[0.975] max-lg:min-h-11"
         >
-          <LogOut aria-hidden className="size-[17px] shrink-0 opacity-80" strokeWidth={1.75} />
+          <LogOut aria-hidden className="size-[17px] shrink-0" strokeWidth={1.75} />
           Sair
         </button>
       </div>
@@ -299,6 +408,17 @@ const ORDEM_GRUPOS = ['inicio', 'operacao', 'sos', 'relacionamento', 'comercial'
 function posicaoGrupo(id: string): number {
   const i = ORDEM_GRUPOS.indexOf(id)
   return i === -1 ? ORDEM_GRUPOS.length - 1.5 : i
+}
+
+/** Só o caminho até a tela em uso, para o grupo fechado. */
+function soOAberto(itens: ItemMenu[], pathname: string): ItemMenu[] {
+  const dentro = (rota: string) => pathname === rota || pathname.startsWith(`${rota}/`)
+  const candidatos = achatarMenu(itens).filter((i) => dentro(i.rota))
+  /* A rota mais comprida é a mais exata: "/sos/chamados" ganha de "/sos". */
+  const atual = candidatos.sort((a, b) => b.rota.length - a.rota.length)[0]
+  if (!atual) return []
+  const pai = itens.find((i) => i.rota === atual.rota || i.subitens?.some((s) => s.rota === atual.rota))
+  return pai ? [{ ...pai, subitens: pai.subitens?.filter((s) => s.rota === atual.rota) }] : []
 }
 
 function semNumeracao(rotulo: string): string {

@@ -16,6 +16,11 @@ Nível 3: consulta rara. Para o diário de interface com mais detalhe, ver
   igual ao menu, caminho do veículo, um clique abre a linha, legendas fora,
   vazio com botão, busca do menu por apelido. Teste cego com 53 telas: nota
   máxima em 14 antes, 37 depois.
+- Menu: item aberto vira aba laranja encostada na página e desliza entre telas; grupos
+  fechados avisam o que espera dentro; gaveta do celular entra e sai pela
+  borda; clique com resposta em botões, abas, linhas e menus.
+- Responsividade medida de 320 a 2560 px: corrigidas Tarefas em notebook,
+  Contratos em tablet, Performance, busca e caminho do veículo em 320 px.
 - Corrigido: contadores de Peças em Teste ignoravam peça recebida e reprovada.
 
 ## Sessão de 23/12/2026 — tela de acesso nova

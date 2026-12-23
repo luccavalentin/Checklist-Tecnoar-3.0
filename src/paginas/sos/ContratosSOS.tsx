@@ -123,7 +123,7 @@ export function ContratosSOS({ podeConfigurar }: { podeConfigurar: boolean }) {
       </GradeMetricas>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1 sm:max-w-sm">
+        <div className="min-w-0 flex-1 sm:max-lg:max-w-60 lg:max-w-sm">
           <Entrada
             value={busca}
             onChange={(e) => setBusca(e.target.value)}

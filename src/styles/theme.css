@@ -13,7 +13,10 @@
   --c-menu: #0d1c33;
   --c-menu-ativo: #1c2f4d;
   --c-menu-tinta: #cdd6e3;
-  --c-menu-apagado: #8f9fb7;
+  --c-menu-apagado: #9dacc2;
+  /* Item aberto: o laranja da marca, com o mesmo texto do botão principal. */
+  --c-menu-aba: #ff6600;
+  --c-menu-aba-tinta: #0d1c33;
 
   /* Chão de concreto e fichas brancas: a separação vem do risco, não da sombra. */
   --c-canvas: #eceff3;
@@ -75,7 +78,7 @@
 
 .dark {
   --c-menu: #081120;
-  --c-menu-ativo: #182945;
+  --c-menu-ativo: #14233c;
 
   --c-canvas: #0a1526;
   --c-surface: #0f1e35;
@@ -135,6 +138,12 @@
   --color-menu-ativo: var(--c-menu-ativo);
   --color-menu-tinta: var(--c-menu-tinta);
   --color-menu-apagado: var(--c-menu-apagado);
+  --color-menu-aba: var(--c-menu-aba);
+  --color-menu-aba-tinta: var(--c-menu-aba-tinta);
+
+  /* Sai rápido e assenta: a resposta ao toque chega antes. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
 
   --color-canvas: var(--c-canvas);
   --color-surface: var(--c-surface);
@@ -511,10 +520,66 @@ select option:disabled {
   overflow: hidden;
 }
 
-/* Rolagem do menu: discreta sobre o azul-marinho. */
+/* Rolagem do menu: sem barra, que afastaria a aba da página. Quem avisa que
+   há mais itens é a ponta esmaecida, só do lado em que eles existem. */
 .menu-rolagem {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--menu-topo, 0px),
+    #000 calc(100% - var(--menu-fim, 0px)),
+    transparent
+  );
+}
+.menu-rolagem::-webkit-scrollbar {
+  display: none;
+}
+
+/* Itens de um grupo que acabou de abrir: descem do nome do grupo. */
+@keyframes tec-grupo {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@utility grupo-abrindo {
+  animation: tec-grupo 180ms var(--ease-out);
+}
+
+/* Gaveta do celular: entra e sai pela borda de onde veio. */
+@keyframes tec-gaveta {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tec-fundo {
+  from {
+    opacity: 0;
+  }
+}
+/* Nome próprio na saída: com o mesmo nome o navegador não recomeça a animação. */
+@keyframes tec-gaveta-sai {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tec-fundo-sai {
+  to {
+    opacity: 0;
+  }
+}
+@utility gaveta-entrando {
+  animation: tec-gaveta 260ms var(--ease-gaveta);
+}
+@utility gaveta-saindo {
+  animation: tec-gaveta-sai 180ms var(--ease-gaveta) forwards;
+}
+@utility fundo-entrando {
+  animation: tec-fundo 200ms ease;
+}
+@utility fundo-saindo {
+  animation: tec-fundo-sai 180ms ease forwards;
 }
 
 /*

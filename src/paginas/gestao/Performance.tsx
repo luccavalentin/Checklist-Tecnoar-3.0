@@ -501,7 +501,7 @@ export function Performance() {
                   const v = valorIndicador(l)
                   return (
                     <li key={l.usuario_id} className="flex items-center gap-3">
-                      <span className="w-44 shrink-0 truncate text-[12.5px] text-ink-2">{l.nome_completo}</span>
+                      <span className="w-28 shrink-0 truncate text-[12.5px] text-ink-2 sm:w-44">{l.nome_completo}</span>
                       <div className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2">
                         {v !== null && v !== 0 && (
                           <div
@@ -510,7 +510,7 @@ export function Performance() {
                           />
                         )}
                       </div>
-                      <span className="num w-24 shrink-0 text-right text-[12.5px] text-ink">
+                      <span className="num w-16 shrink-0 text-right text-[12.5px] text-ink sm:w-24">
                         {v === null
                           ? 'Sem dados'
                           : indicador === 'conformidade_5s'

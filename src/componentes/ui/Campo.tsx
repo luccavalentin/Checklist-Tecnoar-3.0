@@ -206,7 +206,7 @@ export function Segmentado<T extends string>({
               // monitor 30 px é densidade boa, no celular é mira. Mesmo
               // recurso já usado nas Abas da central.
               'max-lg:min-h-11',
-              ativo ? 'bg-surface-2 font-semibold text-ink' : 'text-ink-2 hover:text-ink',
+              ativo ? 'bg-surface-2 font-semibold text-ink' : 'text-ink-2 hover:text-ink active:bg-surface-2',
             )}
           >
             {o.icone}
