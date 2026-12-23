@@ -145,9 +145,11 @@ comment on column public.empresa_fiscal.procedimento_split is
 
 do $$
 begin
+  -- `tg_set_updated_at` existe no banco real; o esqueleto do teste do SOS não
+  -- tem. Sem ela, fica sem o carimbo — o resto da migração não depende dele.
   if not exists (
     select 1 from pg_trigger where tgname = 'empresa_fiscal_updated_at'
-  ) then
+  ) and to_regprocedure('public.tg_set_updated_at()') is not null then
     create trigger empresa_fiscal_updated_at before update on public.empresa_fiscal
       for each row execute function public.tg_set_updated_at();
   end if;
